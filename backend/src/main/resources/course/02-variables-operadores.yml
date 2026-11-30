@@ -62,6 +62,45 @@ lessons:
       boolean aprobado = notaMedia >= 5;
       System.out.println("Alumnos: " + numeroAlumnos + ", media: " + notaMedia + ", aprobado: " + aprobado);
       ```
+
+      ## Cómo resolver los ejercicios
+
+      ### Ficha de alumno
+
+      1. Elige el tipo de cada dato: texto → `String`, número entero → `int`, número con decimales → `double`, sí/no → `boolean`.
+      2. Declara y da valor a cada variable: `String nombre = "Marta";`
+      3. Muestra cada línea concatenando el texto fijo con la variable: `"Edad: " + edad`.
+
+      Cuidado: `false` va **sin comillas** (es un `boolean`, no un texto) y `8.25` lleva **punto**, no coma.
+
+      ### Inicial y símbolo
+
+      - Un `char` va entre **comillas simples**: `char inicial = 'A';`
+      - Si sumas un número a un `char`, Java lo convierte a `int` (el código del carácter). Para volver a obtener una letra necesitas un **cast**:
+
+      ```java
+      char letra = 'C';
+      char siguiente = (char) (letra + 1);   // 'D'
+      ```
+
+      Si escribes solo `letra + 5` en el `println` verás un número (por ejemplo, 70), no la letra.
+
+      ### Jugando con una frase
+
+      Usa los métodos de `String` y guarda cada resultado en una variable:
+
+      | Necesitas | Método |
+      |-----------|--------|
+      | Longitud | `frase.length()` |
+      | Trozo de texto | `frase.substring(inicio, fin)` (el `fin` **no** se incluye) |
+      | Cambiar una palabra | `frase.replace("viejo", "nuevo")` |
+      | Mayúsculas | `frase.toUpperCase()` |
+      | ¿Empieza por...? | `frase.startsWith("...")` |
+
+      Para el `substring` cuenta las posiciones empezando en **0**: en `"Programar en Java"`, la `J` está en la posición 13. Puedes calcularla con `frase.indexOf("Java")`.
+
+      > Los métodos de `String` **no cambian** la frase original: devuelven una nueva. Por eso la línea *En mayúsculas* parte de la frase original.
+
     quiz:
       - question: ¿Qué tipo usarías para guardar el precio de un producto, por ejemplo 19.99?
         options: ["int", "double", "char", "boolean"]
@@ -302,6 +341,40 @@ lessons:
       ## Precedencia
 
       Igual que en matemáticas: primero `*`, `/`, `%`; después `+`, `-`; luego relacionales; luego `&&` y por último `||`. Ante la duda, **usa paréntesis**.
+
+      ## Cómo resolver los ejercicios
+
+      ### Calculadora básica
+
+      Cada línea combina texto y operaciones. Igual que en la suma en pantalla, pon la operación **entre paréntesis**:
+
+      ```java
+      System.out.println(a + " + " + b + " = " + (a + b));
+      ```
+
+      Recuerda: con dos `int`, `/` es la **división entera** (17 / 5 = 3) y `%` es el **resto** (17 % 5 = 2).
+
+      ### Segundos a horas
+
+      Es el patrón clásico de repartir una cantidad en unidades:
+
+      ```java
+      int horas = segundos / 3600;          // cuántas horas enteras caben
+      int resto = segundos % 3600;          // lo que sobra
+      int minutos = resto / 60;
+      int segs = resto % 60;
+      ```
+
+      Comprueba con el ejemplo: 7385 / 3600 = 2 h, sobran 185 s → 3 min y 5 s.
+
+      ### Minutos a años y días
+
+      Sigue la pista del enunciado paso a paso y guarda cada resultado en su variable:
+
+      1. `minutosEnAno = 60 * 24 * 365`
+      2. `anos = minutos / minutosEnAno`
+      3. `dias = (minutos / 60 / 24) % 365` — primero pasas a días totales y luego te quedas con los que no completan un año.
+
     quiz:
       - question: ¿Cuánto vale `17 % 5`?
         options: ["3", "2", "3.4", "12"]
@@ -514,6 +587,20 @@ lessons:
       double area = Math.PI * Math.pow(radio, 2);
       System.out.printf("Área: %.2f%n", area);   // Área: 28,27
       ```
+
+      ## Cómo resolver los ejercicios
+
+      ### Hipotenusa
+
+      Teorema de Pitágoras: la hipotenusa es la raíz cuadrada de la suma de los cuadrados de los catetos.
+
+      ```java
+      double cuadrado = Math.pow(lado, 2);   // lado²
+      double raiz = Math.sqrt(valor);        // √valor
+      ```
+
+      Combina las dos en una expresión y muestra el resultado con `"La hipotenusa es " + hipotenusa`. Como trabajas con `double`, Java mostrará `10.0` (con `.0`), justo lo que se pide.
+
     quiz:
       - question: ¿Qué valor tiene `(int) 7.9`?
         options: ["8", "7", "7.9", "Error de compilación"]

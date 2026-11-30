@@ -72,6 +72,17 @@ lessons:
           }
       }
       ```
+
+      ## Cómo resolver los ejercicios
+
+      ### Empleados y jefes
+
+      - `Empleado`: constructor que guarda `nombre` y `sueldoBase`; `sueldo()` devuelve `sueldoBase`; `toString()` devuelve `nombre + ": " + sueldo() + " €"`. Importante: usa `sueldo()` (el método), **no** el atributo, para que funcione el polimorfismo.
+      - `Jefe extends Empleado`: el constructor llama **primero** a `super(nombre, sueldoBase)` y después guarda `plus`.
+      - `@Override public double sueldo()` en `Jefe` devuelve `super.sueldo() + plus`.
+
+      Como `toString()` llama a `sueldo()`, al mostrar un `Jefe` se usa automáticamente su versión con el plus. No hace falta reescribir `toString()` en `Jefe`.
+
     quiz:
       - question: ¿Cuántas superclases directas puede tener una clase en Java?
         options: ["Ninguna", "Una", "Dos", "Ilimitadas"]
@@ -233,6 +244,16 @@ lessons:
           p.traerPelota();
       }
       ```
+
+      ## Cómo resolver los ejercicios
+
+      ### Figuras geométricas
+
+      - `abstract class Figura` con `public abstract double area();` (sin cuerpo) y `getNombre()`, que cada subclase puede sobrescribir o devolver desde un atributo.
+      - Cada subclase guarda sus medidas y **implementa** `area()`: círculo `Math.PI * r * r`; rectángulo `base * altura`; triángulo `base * altura / 2`.
+      - En el `main`, recorre el array `Figura[]` con un for-each: cada `f.area()` ejecuta la versión de su clase real (polimorfismo). Muestra con `printf("%s: %.2f%n", f.getNombre(), f.area())`.
+      - Para la mayor, guarda la figura con más área mientras recorres.
+
     quiz:
       - question: ¿Se puede hacer `new` de una clase abstracta?
         options: ["Sí, siempre", "No", "Solo si no tiene métodos abstractos", "Solo desde main"]
@@ -437,6 +458,16 @@ lessons:
 
       - `Comparable<T>`: define el orden natural (`compareTo`) para que `Arrays.sort` y `Collections.sort` sepan ordenar tus objetos.
       - `Runnable`, `Comparator<T>`, `Iterable<T>`...
+
+      ## Cómo resolver los ejercicios
+
+      ### Pagos de una empresa
+
+      - `interface Pagable { double calcularPago(); }`
+      - `class Factura implements Pagable`: guarda el importe y `calcularPago()` devuelve `importe * 1.21`.
+      - `class Nomina implements Pagable`: devuelve el sueldo.
+      - En el `main`, recorre los pagos (de tipo `Pagable`) con un for-each sumando `p.calcularPago()`. No necesitas saber si cada uno es factura o nómina: eso es lo bueno de la interfaz.
+
     quiz:
       - question: ¿Cuántas interfaces puede implementar una clase?
         options: ["Ninguna", "Solo una", "Varias", "Solo dos"]
@@ -557,6 +588,42 @@ lessons:
       - `super.pedirDatos()` reutiliza la parte común y después cada subclase pide lo suyo.
 
       > En la versión de clase la opción *Salir* nunca ponía `salir = true`. Revisa siempre que tus menús puedan terminar.
+
+      ## Cómo resolver los ejercicios
+
+      **Esqueleto de cualquier programa con menú** (móntalo primero y comprueba que entra y sale bien):
+
+      ```java
+      boolean salir = false;
+      do {
+          // 1. mostrar el menú
+          // 2. leer la opción
+          switch (opcion) {
+              case 1: metodoOpcion1(datos); break;
+              // ...
+              case N: System.out.println("Mensaje de despedida"); salir = true; break;
+              default: System.out.println("Opción no válida");
+          }
+      } while (!salir);
+      ```
+
+      Después implementa **una opción cada vez** y pruébala con *Ejecutar* antes de pasar a la siguiente.
+
+      ### Concesionario de coches y motos
+
+      **Las clases:**
+
+      - `Vehiculo` con los datos comunes, un constructor que recibe el id y `pedirDatos()` / `mostrarDatos()` para la parte común.
+      - `Coche` y `Moto` **sobrescriben** los dos métodos: primero llaman a `super.pedirDatos()` / `super.mostrarDatos()` y después añaden lo suyo (caballos o cilindrada).
+
+      **El programa:**
+
+      - Id: si la lista está vacía, 1; si no, el id del último + 1 (`vehiculos.get(vehiculos.size() - 1).getId() + 1`).
+      - Crear: `Vehiculo v = opcion == 1 ? new Coche(id) : new Moto(id);` y después `v.pedirDatos()` (se ejecuta la versión de la subclase).
+      - Mostrar: recorre la lista y filtra con `instanceof Coche` o `instanceof Moto`. Usa un `boolean hay` para mostrar `No hay coches` si no se encontró ninguno.
+
+      Para validar el año y el precio puedes usar `Lecturas.leerEnteroEnRango(..., 1900, 2025)` y `Lecturas.leerDoubleMayorQue(..., 0)`.
+
     exercises:
       - id: clase-herencia-concesionario
         title: "Concesionario de coches y motos"

@@ -78,6 +78,17 @@ lessons:
       ```
 
       > No elimines elementos de una lista mientras la recorres con for-each: lanza `ConcurrentModificationException`. Usa `removeIf` o recórrela por índice desde el final.
+
+      ## Cómo resolver los ejercicios
+
+      ### Lista de la compra
+
+      1. `ArrayList<String> lista = new ArrayList<>();`
+      2. Lee productos en un bucle hasta `fin` (compáralo con `equalsIgnoreCase`).
+      3. Antes de añadir, comprueba si ya está con `lista.contains(producto)`; si está, el aviso; si no, `add`.
+      4. Al terminar, ordena con `Collections.sort(lista)` (o `lista.sort(null)`).
+      5. Muestra la cabecera con `lista.size()` y cada producto con un for-each: `"- " + p`.
+
     quiz:
       - question: ¿Cómo se obtiene el número de elementos de un ArrayList `lista`?
         options: ["lista.length", "lista.length()", "lista.size()", "lista.count()"]
@@ -218,6 +229,23 @@ lessons:
           contador.put(palabra, contador.getOrDefault(palabra, 0) + 1);
       }
       ```
+
+      ## Cómo resolver los ejercicios
+
+      ### Frecuencia de palabras
+
+      1. Pasa la frase a minúsculas y sepárala en palabras con `split("\\s+")`.
+      2. Usa un `TreeMap<String, Integer>`: es un mapa que **mantiene las claves ordenadas** alfabéticamente.
+      3. Para contar, el patrón de siempre:
+
+      ```java
+      for (String p : palabras) {
+          frecuencia.put(p, frecuencia.getOrDefault(p, 0) + 1);
+      }
+      ```
+
+      4. Recorre el mapa con `entrySet()` y muestra `clave + ": " + valor`.
+
     quiz:
       - question: ¿Qué devuelve `get` si la clave no existe?
         options: ["0", "Una excepción", "null", "\"\""]
@@ -327,6 +355,44 @@ lessons:
       agenda.remove("Ana");                    // devuelve null si no existía
       for (Map.Entry<String, Integer> e : agenda.entrySet()) { ... }
       ```
+
+      ## Cómo resolver los ejercicios
+
+      **Esqueleto de cualquier programa con menú** (móntalo primero y comprueba que entra y sale bien):
+
+      ```java
+      boolean salir = false;
+      do {
+          // 1. mostrar el menú
+          // 2. leer la opción
+          switch (opcion) {
+              case 1: metodoOpcion1(datos); break;
+              // ...
+              case N: System.out.println("Mensaje de despedida"); salir = true; break;
+              default: System.out.println("Opción no válida");
+          }
+      } while (!salir);
+      ```
+
+      Después implementa **una opción cada vez** y pruébala con *Ejecutar* antes de pasar a la siguiente.
+
+      ### Gestión de tareas
+
+      - La opción es una **letra**: `leer.readLine().toUpperCase().charAt(0)` y en el `switch`, `case 'A':` (comillas simples).
+      - **B (insertar)**: `tareas.add(posicion, tarea)` desplaza las demás hacia abajo. La posición empieza en 0.
+      - **C (mostrar)**: el número que ve el usuario es `i + 1`.
+      - **D (completar)**: el usuario da el número empezando en 1, así que eliminas `tareas.remove(numero - 1)`.
+      - **E**: `tareas.size()`; **F**: `tareas.contains(tarea)`; **G**: `tareas.clear()`.
+
+      ### Agenda de teléfonos
+
+      - `Map<String, Integer> agenda = new HashMap<>();` (nombre → teléfono).
+      - **Añadir y modificar** usan el mismo método: `put` añade o sustituye.
+      - **Buscar**: `containsKey(nombre)` o `getOrDefault(nombre, -1)` para saber si existe.
+      - **Eliminar**: `remove(nombre)` devuelve `null` si no existía, así sabes qué mensaje mostrar.
+      - **Mostrar todos**: `for (Map.Entry<String, Integer> e : agenda.entrySet())` y `e.getKey() + ":" + e.getValue()`.
+      - Para leer el teléfono, un método que repita mientras no sea un número (`try/catch` de `NumberFormatException`).
+
     exercises:
       - id: clase-colecciones-tareas
         title: "Gestión de tareas"

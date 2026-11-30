@@ -87,6 +87,16 @@ lessons:
           // ...
       }
       ```
+
+      ## Cómo resolver los ejercicios
+
+      ### Rectángulos
+
+      - **Atributos**: dos `double` (`base`, `altura`).
+      - **Constructor**: recibe los dos valores y los guarda con `this.base = base;` (el `this` distingue el atributo del parámetro).
+      - **Métodos**: `area()` devuelve `base * altura`; `perimetro()` devuelve `2 * (base + altura)`. No llevan `static` porque trabajan con los datos **de cada objeto**.
+      - **main**: lee la base y la altura, crea el objeto con `new Rectangulo(base, altura)` y muestra `r.area()` y `r.perimetro()`.
+
     quiz:
       - question: ¿Qué palabra crea un objeto nuevo?
         options: ["class", "new", "this", "create"]
@@ -267,6 +277,20 @@ lessons:
       ```
 
       `@Override` indica que estás **sobrescribiendo** un método heredado (lo verás en herencia).
+
+      ## Cómo resolver los ejercicios
+
+      ### Cuenta bancaria encapsulada
+
+      El `main` ya está hecho: tu trabajo es que la clase **proteja sus datos**.
+
+      - Atributos `private`: solo los métodos de la clase pueden cambiarlos.
+      - `ingresar`: **primero valida** y, si la cantidad no es positiva, `throw new IllegalArgumentException("Cantidad no válida");`. Si es válida, súmala.
+      - `retirar`: dos validaciones en orden: cantidad no positiva y, después, cantidad mayor que el saldo (`"Saldo insuficiente"`).
+      - `toString()`: `return "Titular: " + titular + " | Saldo: " + saldo + " €";`
+
+      Fíjate en cómo el `main` usa la clase para saber qué nombres y tipos exactos espera.
+
     quiz:
       - question: ¿Qué modificador hace que un atributo solo sea accesible desde su propia clase?
         options: ["public", "protected", "private", "static"]
@@ -464,6 +488,17 @@ lessons:
           }
       }
       ```
+
+      ## Cómo resolver los ejercicios
+
+      ### Contador de productos
+
+      - `private static int contador = 0;` es **uno solo para toda la clase**, compartido por todos los productos.
+      - En el **constructor**: `contador++;` y después `codigo = contador;`. Así el primero recibe 1, el segundo 2...
+      - `toString()` → `"#" + codigo + " " + nombre`.
+      - `public static int getTotal()` devuelve `contador`. Como es `static`, se llama con el nombre de la clase: `Producto.getTotal()`.
+      - En el `main`: array `Producto[] productos = new Producto[n];`, un bucle para crearlos y otro (o el mismo) para mostrarlos con `println(productos[i])`, que usa `toString()` automáticamente.
+
     quiz:
       - question: Si un atributo es static, ¿cuántas copias hay?
         options: ["Una por objeto", "Una para toda la clase", "Ninguna", "Dos"]
@@ -588,6 +623,50 @@ lessons:
       Los cálculos (`calcularSubtotal`, `calcularIva`, `calcularTotal`) son **métodos de la clase**: el `main` no necesita saber cómo se calculan.
 
       > Cuidado con dos errores típicos de este ejercicio: recorrer los arrays hasta `length` en vez de hasta `numConceptos`, y olvidar las llaves de un `if` dentro de un `for` (la segunda instrucción se ejecuta siempre).
+
+      ## Cómo resolver los ejercicios
+
+      **Esqueleto de cualquier programa con menú** (móntalo primero y comprueba que entra y sale bien):
+
+      ```java
+      boolean salir = false;
+      do {
+          // 1. mostrar el menú
+          // 2. leer la opción
+          switch (opcion) {
+              case 1: metodoOpcion1(datos); break;
+              // ...
+              case N: System.out.println("Mensaje de despedida"); salir = true; break;
+              default: System.out.println("Opción no válida");
+          }
+      } while (!salir);
+      ```
+
+      Después implementa **una opción cada vez** y pruébala con *Ejecutar* antes de pasar a la siguiente.
+
+      ### Gestión de facturas
+
+      **La clase `Factura`:**
+
+      - `añadirConcepto(concepto, importe)`: si `numConceptos == conceptos.length` devuelve `false`; si no, guarda en la posición `numConceptos` de **los dos arrays** y aumenta el contador.
+      - Los cálculos recorren solo hasta `numConceptos` (no hasta `length`, que incluiría huecos vacíos): `calcularSubtotal()`, `calcularIva()` (21 % del subtotal) y `calcularTotal()`.
+      - `mostrarDesglose()`: cabecera, cliente, una línea por concepto con `printf(" - %s: %.2f €%n", ...)`, y subtotal, IVA y total.
+
+      **El programa:**
+
+      - Las facturas en un `ArrayList<Factura>`; el id de la nueva es `facturas.size() + 1`.
+      - Un método `buscar(facturas, id)` que devuelva la factura o `null` evita repetir el mismo bucle en las opciones 2 y 3.
+      - **Factura más alta**: guarda la mejor hasta ahora y compárala con cada una. Las llaves del `if` dentro del `for` son imprescindibles:
+
+      ```java
+      Factura masAlta = null;
+      for (Factura f : facturas) {
+          if (masAlta == null || f.calcularTotal() > masAlta.calcularTotal()) {
+              masAlta = f;
+          }
+      }
+      ```
+
     exercises:
       - id: clase-poo-facturas
         title: "Gestión de facturas"

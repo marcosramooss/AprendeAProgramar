@@ -61,6 +61,84 @@ lessons:
       ```
 
       > Cuando corrijas un ejercicio, la plataforma comprueba que tu programa **muestra el resultado correcto**. Los mensajes con los que pides datos ("Introduce tu edad") pueden tener el texto que quieras.
+
+      ## Cómo resolver los ejercicios
+
+      Todos estos ejercicios siguen el **mismo esquema**:
+
+      1. **Pedir** cada dato con `System.out.print("Introduce ...: ")`.
+      2. **Leer** con `leer.readLine()` y **convertir** al tipo que necesitas.
+      3. **Calcular** en variables con nombres claros.
+      4. **Mostrar** el resultado con el formato exacto.
+
+      | Quiero un... | Conversión |
+      |--------------|------------|
+      | `int` | `Integer.parseInt(leer.readLine())` |
+      | `double` | `Double.parseDouble(leer.readLine())` |
+      | `String` | `leer.readLine()` (no hace falta convertir) |
+
+      > El texto con el que pides los datos no se corrige: puedes escribir el que quieras. Lo que se comprueba es el resultado final.
+
+      ### Suma de dos números
+
+      Lee dos `int` y muestra `"La suma de " + a + " y " + b + " es " + (a + b)`. Los paréntesis de la suma son obligatorios.
+
+      ### Precio con IVA
+
+      ```java
+      final double IVA = 0.21;                       // constante: no cambia
+      double total = precio + precio * IVA;          // o precio * (1 + IVA)
+      System.out.printf("Precio con IVA: %.2f%n", total);
+      ```
+
+      `%.2f` muestra 2 decimales y `%n` hace el salto de línea.
+
+      ### Media de tres notas
+
+      Si sumas tres `int` y divides entre `3`, la división es **entera** y pierdes los decimales. Soluciones:
+
+      ```java
+      double media = (n1 + n2 + n3) / 3.0;          // dividir entre un double
+      double media2 = (double) (n1 + n2 + n3) / 3;   // o convertir antes de dividir
+      ```
+
+      ### Centígrados a Fahrenheit
+
+      `9 / 5` con enteros vale `1`. Escribe `9.0 / 5` (o `1.8`). Lee la temperatura como `double` para que se muestre `100.0`.
+
+      ### Área de un triángulo (Herón)
+
+      1. Lee los tres lados como `double`.
+      2. Calcula `p` (el semiperímetro).
+      3. Aplica la fórmula con `Math.sqrt(p * (p - a) * (p - b) * (p - c))`.
+
+      Prueba con 3, 4 y 5: el área debe salir 6.0.
+
+      ### Evaluar la edad
+
+      Cada pregunta es una **expresión booleana** guardada en su variable:
+
+      ```java
+      boolean mayorDeEdad = edad >= 18;
+      boolean edadLaboral = edad >= 18 && edad < 65;   // las dos condiciones a la vez
+      boolean exactamente18 = edad == 18;              // == compara, = asigna
+      ```
+
+      Al mostrarlas, Java escribe `true` o `false`.
+
+      ### Recibo de compra
+
+      Es el más largo: hazlo **por partes** y comprueba cada una con *Ejecutar*.
+
+      1. Pide nombre y precio de cada producto (tres pares de variables).
+      2. `subtotal` = suma de los tres precios.
+      3. `descuento` = `subtotal * porcentaje / 100`.
+      4. `iva` = 21 % del precio **ya descontado**: `(subtotal - descuento) * 0.21`.
+      5. `total` = `subtotal - descuento + iva`.
+      6. Muestra las líneas con `printf("%.2f", ...)` para los importes calculados. El signo del descuento es parte del texto: `"Descuento (%.1f%%): -%.2f €%n"`.
+
+      > En `printf`, para escribir el símbolo `%` hay que poner `%%`.
+
     quiz:
       - question: ¿Qué tipo devuelve siempre `leer.readLine()`?
         options: ["int", "String", "char", "Depende de lo que escriba el usuario"]
@@ -585,6 +663,39 @@ lessons:
       ## ¿BufferedReader o Lecturas?
 
       Los dos son válidos y producen la misma salida. Aprende primero `BufferedReader leer` (es lo que hay "por debajo") y usa `Lecturas` cuando quieras programas más cortos y robustos, como en los ejercicios de ficheros y los proyectos finales.
+
+      ## Cómo resolver los ejercicios
+
+      ### Ficha validada
+
+      No necesitas comprobar nada a mano: los métodos de `Lecturas` repiten la pregunta mientras el dato no sea válido.
+
+      ```java
+      String nombre = Lecturas.leerString("Introduce tu nombre: ");
+      int edad = Lecturas.leerEnteroEnRango("Introduce tu edad: ", 0, 120);
+      double altura = Lecturas.leerDouble("Introduce tu altura: ");
+      ```
+
+      Después, una sola línea de salida concatenando las tres variables con `", "`, `" años, "` y `" m"`.
+
+      ### Sumar mientras quiera
+
+      Es un bucle `do-while`: el cuerpo se ejecuta **al menos una vez** y la condición es la respuesta del usuario.
+
+      ```java
+      do {
+          // leer un número, sumarlo y contarlo
+      } while (Lecturas.leerSiNo("¿Quieres introducir otro número?"));
+      ```
+
+      Necesitas **dos acumuladores** que empiezan en 0: `suma` y `contador` (`contador++` en cada vuelta).
+
+      ### Nota por módulo
+
+      - `leerOpcion` recibe un **array** con las opciones válidas y devuelve la opción **con el formato del array**, aunque el usuario la escriba en minúsculas. Por eso basta con mostrar lo que devuelve.
+      - La nota se lee con `leerEnteroEnRango(..., 0, 10)`.
+      - El texto entre paréntesis se decide con un `if` o un ternario: `nota >= 5 ? "Aprobado" : "Suspenso"`.
+
     quiz:
       - question: ¿Qué devuelve `Lecturas.leerSiNo("¿Continuar?")` si el usuario escribe `s`?
         options: ["\"s\"", "true", "false", "1"]

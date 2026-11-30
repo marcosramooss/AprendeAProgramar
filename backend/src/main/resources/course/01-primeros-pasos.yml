@@ -120,6 +120,29 @@ lessons:
       - Dejar una llave sin cerrar → *reached end of file while parsing*.
 
       Pruébalo: rompe el programa a propósito en el editor y mira cómo te avisa el compilador.
+
+      ## Cómo resolver los ejercicios
+
+      Antes de escribir, fíjate en **tres cosas** que la corrección comprueba al pie de la letra: las mayúsculas, los signos (¡ ! :) y los saltos de línea.
+
+      ### Saluda al mundo
+
+      1. Deja la estructura que te dan: `package`, `public class` y el `main`.
+      2. Dentro del `main` escribe **una sola instrucción** `System.out.println(...)` con el texto entre comillas dobles.
+
+      ```java
+      System.out.println("Texto exacto aquí");
+      ```
+
+      Errores típicos: olvidar el `;`, escribir `system` en minúscula o usar comillas simples (`'Hola'` es un error: las comillas simples son para un solo carácter).
+
+      ### Tarjeta de presentación
+
+      - Son **tres líneas**, así que necesitas **tres `println`** (cada uno termina con un salto de línea).
+      - Copia los textos tal cual, incluido el espacio después de los dos puntos: `"Nombre: Ada Lovelace"`.
+
+      > Truco: si te sale todo en una línea, has usado `print` en lugar de `println`.
+
     quiz:
       - question: ¿Cómo debe llamarse el fichero que contiene `public class Calculadora`?
         options: ["calculadora.java", "Calculadora.java", "Calculadora.class", "Cualquier nombre"]
@@ -272,6 +295,31 @@ lessons:
       | `%n` | Salto de línea |
 
       > Con configuración regional española, `printf` usa **coma decimal** (`3,14`). En los ejercicios de esta plataforma `3,14` y `3.14` se consideran equivalentes.
+
+      ## Cómo resolver los ejercicios
+
+      ### Suma en pantalla
+
+      La clave es que **Java haga la suma**. Al concatenar con `+`, Java lee de izquierda a derecha:
+
+      ```java
+      System.out.println("Total: " + 2 + 3);    // Total: 23   (concatena "2" y luego "3")
+      System.out.println("Total: " + (2 + 3));  // Total: 5    (los paréntesis se calculan antes)
+      ```
+
+      Así que la línea del resultado necesita el texto `"15 + 27 = "` y después `(15 + 27)` entre paréntesis. La segunda línea es un `println` normal.
+
+      ### Tabla con tabuladores
+
+      - `\t` es **un** carácter tabulador dentro del texto. No lo sustituyas por espacios: la corrección espera exactamente un tabulador.
+      - Una línea por fila: tres `println`.
+
+      ```java
+      System.out.println("Columna1\tColumna2");
+      ```
+
+      Error típico: escribir `/t` (barra al revés). La secuencia de escape siempre empieza por `\`.
+
     quiz:
       - question: ¿Qué muestra este código?
         code: 'System.out.println("Total: " + 4 + 6);'

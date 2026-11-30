@@ -69,6 +69,21 @@ lessons:
       ## Ámbito de las variables
 
       Las variables declaradas dentro de un método **solo existen dentro de él** (variables locales). Si dos métodos necesitan el mismo dato, se lo pasas como parámetro.
+
+      ## Cómo resolver los ejercicios
+
+      ### Saludo personalizado
+
+      Un método `void` no devuelve nada: **hace** algo (aquí, mostrar el saludo).
+
+      ```java
+      public static void saludar(String nombre) {
+          // un println que use el parámetro nombre
+      }
+      ```
+
+      En el `main`: pide el nombre, léelo y **llama** al método pasándoselo: `saludar(nombre);`. Recuerda que el método va **fuera** del `main` pero **dentro** de la clase, y que debe ser `static` para llamarlo desde el `main`.
+
     quiz:
       - question: ¿Qué significa `void` en la cabecera de un método?
         options: ["Que no recibe parámetros", "Que no devuelve ningún valor", "Que es privado", "Que está vacío"]
@@ -207,6 +222,33 @@ lessons:
           return "Suspenso";       // sin esta línea: "missing return statement"
       }
       ```
+
+      ## Cómo resolver los ejercicios
+
+      ### Cubo y paridad
+
+      - `cubo` **devuelve** un `int`: `return n * n * n;`
+      - `esPar` **devuelve** un `boolean`: `return n % 2 == 0;` (la comparación ya es `true` o `false`; no hace falta un `if`).
+      - En el `main` usa lo que devuelven: `cubo(n)` dentro del texto y `esPar(n) ? "par" : "impar"`.
+
+      ### Cuenta bancaria con métodos
+
+      La clave es entender que **los métodos no pueden cambiar el `saldo` del `main` directamente**: reciben una copia del valor. Por eso los que modifican el saldo lo **devuelven** y el `main` lo guarda:
+
+      ```java
+      saldo = ingresar(saldo, cantidad);   // el main guarda el nuevo saldo
+      ```
+
+      | Método | Devuelve | Qué hace |
+      |--------|----------|----------|
+      | `ingresar` | nuevo saldo | suma y muestra el saldo nuevo |
+      | `retirar` | nuevo saldo (o el mismo) | solo resta si hay suficiente |
+      | `consultarSaldo` | nada (`void`) | muestra |
+      | `comprobarVideojuego` | nada | compara con 60 y muestra cuánto falta |
+      | `simularAhorro` | nada | bucle de `meses` vueltas sumando en una variable **local** |
+
+      En la simulación usa una copia (`double simulado = saldo;`) para no tocar el saldo real.
+
     quiz:
       - question: ¿Qué tipo de retorno debe tener un método que calcula la media de varios números?
         options: ["void", "int", "double", "boolean"]
@@ -527,6 +569,36 @@ lessons:
       ```
 
       > Sin caso base, o si el problema no se hace más pequeño, se produce un **StackOverflowError**: la pila de llamadas se llena.
+
+      ## Cómo resolver los ejercicios
+
+      Todo método recursivo tiene dos partes. Escríbelas **antes** de programar:
+
+      1. **Caso base**: el problema más pequeño, que se responde sin volver a llamar al método.
+      2. **Caso recursivo**: cómo se resuelve un problema usando el mismo método con un problema **más pequeño**.
+
+      ### Suma de naturales
+
+      - Caso base: `sumar(1)` es 1 (o `sumar(0)` es 0).
+      - Caso recursivo: `sumar(n)` es `n + sumar(n - 1)`.
+
+      Traza `sumar(3)` en papel: 3 + sumar(2) → 3 + 2 + sumar(1) → 3 + 2 + 1.
+
+      ### ¿Es binario?
+
+      Mira la **última cifra** con `n % 10` y quítala con `n / 10`:
+
+      - Caso base: si `n` es 0, ya has revisado todas las cifras → `true`.
+      - Si la última cifra no es 0 ni 1 → `false`.
+      - Si no → `esBinario(n / 10)`.
+
+      ### Fibonacci
+
+      - Casos base: `fibonacci(0) = 0` y `fibonacci(1) = 1`.
+      - Caso recursivo: `fibonacci(n - 1) + fibonacci(n - 2)`.
+
+      Para mostrar los N primeros términos, el `main` hace un **`for`** de 0 a N-1 llamando al método en cada vuelta y escribiendo cada resultado seguido de un espacio.
+
     quiz:
       - question: ¿Qué ocurre si un método recursivo no tiene caso base?
         options: ["Devuelve 0", "Se produce un StackOverflowError", "El compilador lo impide", "Se ejecuta una sola vez"]
@@ -801,6 +873,21 @@ lessons:
       if (respuesta.equalsIgnoreCase("SI")) { ... }  // BIEN, ignora mayúsculas
       if (respuesta == "si") { ... }                 // MAL
       ```
+
+      ## Cómo resolver los ejercicios
+
+      ### Palíndromo
+
+      - `invertir`: recorre el texto desde el final (`charAt(i)` con `i` bajando) y ve añadiendo cada carácter a un `String` o, mejor, a un `StringBuilder` (que además tiene `reverse()`).
+      - `esPalindromo`: primero limpia el texto (sin espacios y en minúsculas) y compara la versión limpia con su inversa usando `equals`.
+      - La línea `Invertido` muestra el texto original invertido **tal cual** (con mayúsculas y espacios) y la longitud es la del texto original.
+
+      ### Generador de acrónimos
+
+      1. Quita los espacios de los extremos (`trim()`) y separa en palabras con `split("\\s+")`: el `\\s+` trata **varios espacios seguidos** como un único separador.
+      2. Recorre las palabras y quédate con la primera letra de cada una: `palabra.charAt(0)`.
+      3. Júntalas en un `StringBuilder` y pásalas a mayúsculas.
+
     quiz:
       - question: ¿Qué devuelve `"Programacion".charAt(3)`?
         options: ["'o'", "'g'", "'r'", "'P'"]

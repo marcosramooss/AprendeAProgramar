@@ -21,6 +21,41 @@ lessons:
       - Elige el **tipo de dato adecuado** para cada valor (`String`, `int`, `double`, `boolean`, `char`).
 
       > Consejo: haz primero lo que piden los ejemplos de ejecución y después revisa los casos raros (opciones incorrectas, empates...).
+
+      ## Cómo resolver los ejercicios
+
+      ### Programa 1: guardar concursante
+
+      - Tipos: `String` nombre, `int` año, `boolean` expulsado (compara la respuesta con "Sí"/"Si" usando `equalsIgnoreCase`), `double` puntuación.
+      - La opción va en un `char`: `leer.readLine().charAt(0)`.
+      - Tres caminos con `if / else if / else`: `S`, `N` y cualquier otro carácter. La edad es `2025 - año`.
+
+      ### Programa 2: votaciones
+
+      - Primero valida usuario **y** contraseña (`equals` y `&&`). Si fallan, el mensaje y fin.
+      - Los nombres de los concursantes en dos variables `String` iniciales; úsalas al pedir los votos y al mostrar.
+      - Porcentaje entero: `votos1 * 100 / total` (con `int` ya sale entero). Ganador con `if / else if / else` para el empate.
+
+      ### Programa 3: reparto de temas
+
+      El orden de las condiciones lo es todo:
+
+      ```java
+      if (favorito == 'S' || porcentaje >= 80) {
+          tipo = "Solitario";
+      } else if (porcentaje < 60 || !duoAntes) {
+          tipo = "Dúo";
+      } else {
+          tipo = "Grupo";
+      }
+      ```
+
+      ### Programa 4: pase de micros
+
+      - Nombre y apellido **en una sola variable**. La posición del espacio: `indexOf(' ')`.
+      - El nombre corto es `substring(0, espacio + 2) + "."` (incluye el espacio y la primera letra del apellido).
+      - Media de las tres notas con `printf("%.2f")`.
+
     exercises:
       - id: examen-ot-1
         title: "Programa 1: guardar concursante"
@@ -371,6 +406,35 @@ lessons:
       ```
 
       > La solución que verás al pulsar *Ver solución* es la del profesor. La opción 4 usa números aleatorios, así que las pruebas automáticas no la comprueban: pruébala tú con **Ejecutar**.
+
+      ## Cómo resolver los ejercicios
+
+      **Cómo afrontar un examen con menú:**
+
+      1. Lee **todo** el enunciado y subraya los mensajes exactos: la corrección los busca tal cual.
+      2. Monta el menú vacío y comprueba que entra, repite y sale.
+      3. Haz las opciones **en orden de dificultad**, no en el orden del menú: asegura primero las fáciles.
+      4. Prueba cada opción con *Ejecutar* y los ejemplos del enunciado antes de seguir.
+      5. Al final, revisa los casos raros: opción no válida, datos incorrectos, listas vacías.
+
+      ### Opción 1: perfil
+
+      - ID: `nombre.substring(0, 3).toUpperCase() + genero.substring(0, 2).toLowerCase() + edad`.
+      - Precio: empieza en el precio base, suma `perfiles * 3`, suma 5 si es 4K y, **después**, si hay más de 5 perfiles multiplica por 0.9.
+      - Contenido y plan: dos cadenas de `if / else if` por tramos.
+
+      ### Opción 2: maratón
+
+      Un `for` hasta el total de capítulos que también para si se introduce 0: añade una variable `seguir` a la condición (`i <= total && seguir`). El capítulo en el que se escribe 0 **cuenta como visto** (el contador aumenta en esa vuelta).
+
+      ### Opción 3: calificar
+
+      Tres bucles: temporadas (fuera), capítulos (dentro) y un `do-while` para validar cada nota (0-10). Lleva una suma por temporada (se reinicia en cada temporada) y una suma total.
+
+      ### Opción 4: recomendaciones
+
+      Dos números aleatorios del 1 al 5 con `(int) (Math.random() * 5) + 1`, un `switch` para el adjetivo y otro para el sustantivo, y un `do-while` que repite mientras la respuesta no sea `N`.
+
     exercises:
       - id: examen-calasanz-plus
         title: "CALASANZ+"
@@ -745,6 +809,36 @@ lessons:
           }
       }
       ```
+
+      ## Cómo resolver los ejercicios
+
+      **Cómo afrontar un examen con menú:**
+
+      1. Lee **todo** el enunciado y subraya los mensajes exactos: la corrección los busca tal cual.
+      2. Monta el menú vacío y comprueba que entra, repite y sale.
+      3. Haz las opciones **en orden de dificultad**, no en el orden del menú: asegura primero las fáciles.
+      4. Prueba cada opción con *Ejecutar* y los ejemplos del enunciado antes de seguir.
+      5. Al final, revisa los casos raros: opción no válida, datos incorrectos, listas vacías.
+
+      ### Estructuras de datos
+
+      ```java
+      String[] participantes = new String[6];
+      String[] tentadores = new String[6];
+      int[][] matriz = new int[6][6];      // [participante][tentador]
+      ```
+
+      Créalas en el `main` y pásalas a cada método: los cambios se mantienen porque los arrays se pasan por referencia.
+
+      ### Pistas por opción
+
+      1. **Carga**: dos bucles de 6 con un `do-while` dentro para rechazar nombres vacíos (`nombre.isBlank()`).
+      2. **Actualizar**: valida cada índice (0-5) con un `while`; suma el grado y, si pasa de 100, déjalo en 100.
+      3. **Estadísticas**: el más infiel es la **fila** con mayor suma; la mayor conexión es la **celda** con mayor valor (guarda también su fila y columna). La tabla se alinea con `printf("%-12s", texto)` y `printf("%-12d", numero)`.
+      4. **Alarma**: recorre toda la matriz y muestra cada celda `>= umbral`. Usa un `boolean hayAlarma` para el mensaje de noche tranquila.
+
+      Envuelve la lectura de la opción en un `try/catch(NumberFormatException)` para el mensaje de número no válido.
+
     exercises:
       - id: examen-isla-java
         title: "La isla de Java"
@@ -1093,6 +1187,30 @@ lessons:
       ## Un detalle importante: varios lectores de teclado
 
       En la solución del profesor hay un `BufferedReader` en `Principal` y **otro** dentro de `Pokemon`. En la consola de Eclipse funciona porque cada lector recibe la línea que escribes. AprendeAProgramar también entrega la entrada **línea a línea**, así que funciona igual; aun así, lo más limpio es **un único lector compartido** (por ejemplo, un `static` en una clase).
+
+      ## Cómo resolver los ejercicios
+
+      **Cómo afrontar un examen con menú:**
+
+      1. Lee **todo** el enunciado y subraya los mensajes exactos: la corrección los busca tal cual.
+      2. Monta el menú vacío y comprueba que entra, repite y sale.
+      3. Haz las opciones **en orden de dificultad**, no en el orden del menú: asegura primero las fáciles.
+      4. Prueba cada opción con *Ejecutar* y los ejemplos del enunciado antes de seguir.
+      5. Al final, revisa los casos raros: opción no válida, datos incorrectos, listas vacías.
+
+      ### La clase Pokemon
+
+      - Atributos privados; `ataques` es un `String[4]` con su contador `numAtaques`.
+      - `pedirDatos(pokedex)`: el id se repite mientras esté fuera de 1-1025 **o** esté repetido (un método `estaRepetido` que recorra la Pokédex). Cada dato con su `do-while` de validación.
+      - `enseñarAtaque(ataque)`: si `numAtaques < 4`, guarda en `ataques[numAtaques++]` y devuelve `true`; si no, `false`.
+      - `mostrarDatos()`: las cuatro líneas del formato; el estado depende de `nivel >= 50`.
+
+      ### El programa
+
+      - `ArrayList<Pokemon> pokedex`.
+      - Buscar por tipo: valida que sea uno de los cuatro (`equalsIgnoreCase`) y muestra los que coincidan, con un `boolean` para el mensaje de "no encontrados".
+      - Enseñar ataque: busca por id; si no aparece, el mensaje de error.
+
     exercises:
       - id: examen-pokedex
         title: "Pokédex del Profesor Oak"
@@ -1461,6 +1579,33 @@ lessons:
       El Ayuntamiento de Salamanca necesita gestionar la Navidad: cartas a los Reyes Magos, la decoración de las calles, un generador de villancicos y las ventas del mercadillo. Reúne **todo** lo de la primera evaluación: condiciones, bucles anidados con salida anticipada, arrays, una matriz y métodos.
 
       > La solución es la del profesor. La opción 3 (villancicos) usa números aleatorios: las pruebas automáticas no la comprueban, pruébala con **Ejecutar**.
+
+      ## Cómo resolver los ejercicios
+
+      **Cómo afrontar un examen con menú:**
+
+      1. Lee **todo** el enunciado y subraya los mensajes exactos: la corrección los busca tal cual.
+      2. Monta el menú vacío y comprueba que entra, repite y sale.
+      3. Haz las opciones **en orden de dificultad**, no en el orden del menú: asegura primero las fáciles.
+      4. Prueba cada opción con *Ejecutar* y los ejemplos del enunciado antes de seguir.
+      5. Al final, revisa los casos raros: opción no válida, datos incorrectos, listas vacías.
+
+      ### Opción 1: carta
+
+      - Código: `nombre.substring(0, 2).toUpperCase() + edad + Character.toLowerCase(nombre.charAt(nombre.length() - 1))`.
+      - Si no ha sido bueno, el presupuesto se queda en el 70 % (`* 0.7`).
+      - Categoría y tipo de lista: dos cadenas de `if / else if` por tramos.
+
+      ### Opción 2: decoración
+
+      Dos `for` anidados (calles y adornos) con una variable `finalizarAntes` en la condición de **ambos**. Para cada adorno, un bucle que pide el tipo hasta que sea válido o sea `FIN`. Cuenta el total y cada tipo por separado.
+
+      ### Opciones 4, 5 y 6: mercadillo
+
+      - Puestos y productos en dos `String[4]` y las ventas en un `int[4][4]` (filas = puestos, columnas = productos).
+      - Ventas: busca el **índice** del puesto y del producto recorriendo cada array; si alguno no aparece, el mensaje y `return`. Valida la cantidad (1-100) y súmala en `ventas[puesto][producto]`.
+      - Estadísticas: suma de cada fila (puesto con más ventas), de cada columna (producto más vendido) y la celda mayor.
+
     exercises:
       - id: examen-recuperacion-navidad
         title: "Gestión navideña"
@@ -2098,6 +2243,29 @@ lessons:
       ```
 
       > Basado en el examen de herencia del curso. La versión de clase estaba sin terminar (el villano no pedía todos sus datos y algunas condiciones con `||` nunca se cumplían); esta es una versión completa.
+
+      ## Cómo resolver los ejercicios
+
+      **Cómo afrontar un examen con menú:**
+
+      1. Lee **todo** el enunciado y subraya los mensajes exactos: la corrección los busca tal cual.
+      2. Monta el menú vacío y comprueba que entra, repite y sale.
+      3. Haz las opciones **en orden de dificultad**, no en el orden del menú: asegura primero las fáciles.
+      4. Prueba cada opción con *Ejecutar* y los ejemplos del enunciado antes de seguir.
+      5. Al final, revisa los casos raros: opción no válida, datos incorrectos, listas vacías.
+
+      ### La jerarquía
+
+      - `abstract class Personaje` con los datos comunes y un `pedirDatos(personajes)` que pide alias (repitiendo si está repetido), nombre, nivel (1-100) y fecha.
+      - **La fecha**: lee el texto y conviértelo con `LocalDate.parse(texto, DateTimeFormatter.ofPattern("dd/MM/yyyy"))` dentro de un bucle con `try/catch(DateTimeParseException)`.
+      - `Heroe` y `Villano` sobrescriben `pedirDatos` y `mostrarDatos`, llamando primero a la versión del padre con `super`.
+
+      ### Pistas por opción
+
+      1. **Registrar**: decide con el tipo si creas `new Heroe()` o `new Villano()` y guárdalo en una variable `Personaje`.
+      2. **Identidad secreta**: `if (p instanceof Heroe && ((Heroe) p).isIdentidadSecreta())`.
+      3. **Batalla**: busca el villano por alias (`buscar(lista, alias)`), comprueba que sea `instanceof Villano`, busca a su enemigo con el alias guardado en el villano y compara los niveles de poder.
+
     exercises:
       - id: examen-shield
         title: "SHIELD: héroes y villanos"
@@ -2390,6 +2558,30 @@ lessons:
       Las estadísticas recorren la lista una sola vez acumulando minutos y guardando el contenido más largo.
 
       > Basado en la práctica *Spotify* de clase, reescrita con ids consecutivos (la original los generaba al azar) y mensajes revisados.
+
+      ## Cómo resolver los ejercicios
+
+      **Cómo afrontar un examen con menú:**
+
+      1. Lee **todo** el enunciado y subraya los mensajes exactos: la corrección los busca tal cual.
+      2. Monta el menú vacío y comprueba que entra, repite y sale.
+      3. Haz las opciones **en orden de dificultad**, no en el orden del menú: asegura primero las fáciles.
+      4. Prueba cada opción con *Ejecutar* y los ejemplos del enunciado antes de seguir.
+      5. Al final, revisa los casos raros: opción no válida, datos incorrectos, listas vacías.
+
+      ### La jerarquía
+
+      - `abstract class Contenido` con id, título, categoría, duración y `enPlaylist`, y los métodos comunes `pedirDatos()` y `mostrarDatos()`.
+      - `Cancion` y `Podcast` amplían ambos métodos con `super` y sus propios datos.
+      - La categoría se valida contra un array de opciones (con `Lecturas.leerOpcion` es inmediato).
+
+      ### Pistas por opción
+
+      1. **Añadir**: un bucle de "cuántos"; el id es `biblioteca.size() + 1`.
+      2. **Por categoría**: recorre y filtra con `getCategoria().equals(...)`.
+      3. **Playlist**: el id te da la posición (`id - 1`); comprueba que existe y si ya estaba.
+      4. **Estadísticas**: **un solo recorrido** acumulando minutos totales, minutos en playlist y guardando el contenido más largo.
+
     exercises:
       - id: examen-spotify
         title: "Biblioteca de Spotify"

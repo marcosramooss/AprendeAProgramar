@@ -56,6 +56,38 @@ lessons:
       ```
 
       Este patrón se llama **lectura con centinela**: el valor `0` indica el final.
+
+      ## Cómo resolver los ejercicios
+
+      ### Suma hasta cero
+
+      Es el patrón del **valor centinela**: un valor especial (el 0) marca el final.
+
+      ```java
+      int numero = Integer.parseInt(leer.readLine());    // 1. leer ANTES del bucle
+      while (numero != 0) {                               // 2. comprobar
+          // 3. procesar: contador++ y suma += numero
+          numero = Integer.parseInt(leer.readLine());     // 4. leer el siguiente AL FINAL
+      }
+      ```
+
+      Si lees solo dentro del bucle al principio, acabarás sumando y contando también el 0. Muestra el resultado **después** del bucle.
+
+      ### Validar la edad
+
+      Un `do-while` encaja porque siempre hay que pedir la edad al menos una vez:
+
+      ```java
+      do {
+          // pedir y leer la edad
+          if (edad < 0 || edad > 120) {
+              System.out.println("Edad no válida");
+          }
+      } while (edad < 0 || edad > 120);
+      ```
+
+      Declara `edad` **antes** del `do` para poder usarla en la condición del `while`.
+
     quiz:
       - question: ¿Cuántas veces se ejecuta como mínimo el cuerpo de un do-while?
         options: ["0", "1", "2", "Depende de la condición"]
@@ -253,6 +285,42 @@ lessons:
       * * * *
       * * * *
       ```
+
+      ## Cómo resolver los ejercicios
+
+      ### Tabla de multiplicar
+
+      Un `for` de 1 a 10 y, en cada vuelta, una línea con el número, la `x`, el contador y el producto:
+
+      ```java
+      for (int i = 1; i <= 10; i++) {
+          System.out.println(n + " x " + i + " = " + (n * i));
+      }
+      ```
+
+      ### ¿Es primo?
+
+      Idea: un número es primo si **ningún** número entre 2 y n-1 lo divide.
+
+      1. Supón que es primo: `boolean primo = true;`
+      2. Recorre los posibles divisores; si alguno divide (`n % i == 0`), ya no es primo y puedes salir con `break`.
+      3. Después del bucle, decide el mensaje según `primo`.
+
+      > Optimización: basta con probar divisores hasta la raíz cuadrada (`i * i <= n`).
+
+      ### Triángulo de asteriscos
+
+      Bucles **anidados**: el exterior recorre las filas (1 a n) y el interior escribe tantos `*` como el número de fila. Al terminar cada fila, `System.out.println()` para bajar de línea.
+
+      ```java
+      for (int fila = 1; fila <= n; fila++) {
+          for (int j = 1; j <= fila; j++) {
+              System.out.print("*");
+          }
+          System.out.println();
+      }
+      ```
+
     quiz:
       - question: ¿Cuántas veces se ejecuta este bucle?
         code: for (int i = 0; i < 5; i++) { }
@@ -533,6 +601,38 @@ lessons:
       ```
 
       Cuando aprendas **métodos**, cada opción del menú pasará a ser un método y el `main` quedará mucho más limpio.
+
+      ## Cómo resolver los ejercicios
+
+      ### Tienda de figuras
+
+      Monta primero el **esqueleto del menú** y comprueba que funciona (entrar, elegir 5 y salir). Después rellena cada opción.
+
+      ```java
+      boolean salir = false;
+      do {
+          // mostrar menú y leer opcion
+          switch (opcion) {
+              case 1: ... break;
+              case 5:
+                  System.out.println("¡Hasta luego!");
+                  salir = true;
+                  break;
+              default:
+                  System.out.println("Opción no válida");
+          }
+      } while (!salir);
+      ```
+
+      Pistas por opción:
+
+      1. **IVA**: `iva = precio * 0.21` y `final = precio + iva`.
+      2. **Descuento**: la condición es *más de 3* → `figuras > 3`. En los dos casos se muestra el precio final (con o sin descuento).
+      3. **Envío gratis**: si `importe >= 50`, mensaje de felicitación; si no, `50 - importe`.
+      4. **Tabla**: un `for` de 1 a 10 dentro del `case`, con `printf("%d unidades: %.2f€ (con IVA: %.2f€)%n", u, precio * u, precio * u * 1.21)`.
+
+      Pide los datos **dentro** de cada `case`: así solo se piden cuando hacen falta.
+
     quiz:
       - question: ¿Dónde declaras el saldo de una cuenta en un programa con menú para que no se pierda entre opciones?
         options: ["Dentro del case", "Dentro del do, antes del switch", "Antes del bucle do-while", "Da igual"]
@@ -719,6 +819,48 @@ lessons:
       contador++;
       suma += numero;
       ```
+
+      ## Cómo resolver los ejercicios
+
+      ### Múltiplos de 5
+
+      Empieza en 5 y suma de 5 en 5 mientras no pases de N. Escribe todo en la misma línea con `print` y cierra la línea al final con el total:
+
+      ```java
+      System.out.print("Múltiplos de 5:");
+      // bucle: System.out.print(" " + multiplo); contador++;
+      System.out.println(" (" + contador + " en total)");
+      ```
+
+      Así, si N es menor que 5, el bucle no se ejecuta y sale `(0 en total)` sin hacer nada especial.
+
+      ### Múltiplos de 2, 3 y 5
+
+      Patrón de centinela (el 0). Ser múltiplo de los tres a la vez es cumplir **las tres** condiciones con `&&` (o, lo que es lo mismo, ser múltiplo de 30).
+
+      ### El mayor y el menor
+
+      - Inicializa `mayor = Integer.MIN_VALUE` y `menor = Integer.MAX_VALUE`: así el primer número siempre los sustituye.
+      - `do-while` porque se pide al menos un número; la condición es la respuesta: `respuesta.equalsIgnoreCase("s")`.
+
+      ### Cada vez mayor
+
+      Necesitas recordar el **último número introducido** (haya fallado o no):
+
+      1. Lee el inicial y guárdalo en `ultimo`; `total` empieza en 1.
+      2. Mientras el número no sea 0: súmalo al total; si es **menor o igual** que `ultimo`, muestra `Fallo es menor.` y cuenta el fallo; después `ultimo = numero`.
+
+      ### ¿Vocal o no?
+
+      - El carácter es `leer.readLine().charAt(0)`. El bucle termina cuando es `' '` (un espacio).
+      - Para saber si es vocal sin un `if` enorme: `"aeiouAEIOU".indexOf(c) >= 0`.
+
+      ### Palíndromos
+
+      1. Prepara una versión "limpia": sin espacios (`replace(" ", "")`) y en minúsculas.
+      2. Construye la cadena al revés recorriéndola desde el final (`i = length() - 1` hasta 0).
+      3. Compara las dos con `equals`. En el mensaje muestra la frase **original** entre comillas: `"\"" + frase + "\""`.
+
     exercises:
       - id: clase-wh-25
         title: Múltiplos de 5
@@ -1093,6 +1235,59 @@ lessons:
       ```
 
       > Cuidado con el **desbordamiento**: un factorial crece muy rápido. Con `int` solo llegas a `12!`; usa `long` para llegar a `20!`.
+
+      ## Cómo resolver los ejercicios
+
+      ### Pares e impares hasta 165
+
+      Un `for` de 1 a 165 con **dos acumuladores**; dentro, un `if (i % 2 == 0)` decide a cuál sumar. No pide datos.
+
+      ### Diez números
+
+      Un `for` de 10 vueltas que lee un número en cada una. Lleva cuatro variables: suma y cantidad de pares, suma y cantidad de impares. Al final, la media de impares solo si hay alguno (si no, dividirías entre 0):
+
+      ```java
+      if (cantidadImpares == 0) { ... } else {
+          System.out.printf("Media de los impares: %.2f%n", (double) sumaImpares / cantidadImpares);
+      }
+      ```
+
+      ### ¿Cuántas cifras tiene?
+
+      Divide entre 10 hasta llegar a 0 y cuenta las divisiones. Usa un `do-while` para que el 0 cuente como una cifra, y trabaja con una **copia** del número para poder mostrar el original al final.
+
+      ### Factorial
+
+      - Si es negativo, mensaje de error.
+      - Si no, `long factorial = 1;` y multiplica por 2, 3, ..., n. Con `long` llegas hasta 20!; con `int` te desbordarías en 13!.
+      - `0! = 1` sale solo: el bucle no se ejecuta.
+
+      ### Producto entre dos límites
+
+      Si el primero es mayor que el segundo, **intercámbialos** con una variable auxiliar antes del bucle:
+
+      ```java
+      int aux = desde;
+      desde = hasta;
+      hasta = aux;
+      ```
+
+      Y multiplica de `desde` a `hasta` (ambos incluidos) en un `long`.
+
+      ### Fila de asteriscos
+
+      `print("*")` dentro del bucle (sin salto de línea) y un único `println()` al terminar.
+
+      ### Escalera de números
+
+      Bucles anidados: la fila `f` escribe el número `f` exactamente `f` veces. Comprueba el rango (0 a 10) antes de dibujar.
+
+      ### De A hasta B
+
+      1. Valida primero: si `b <= a`, error.
+      2. En el mismo bucle muestra cada número con `print(i + " ")` y cuenta los pares.
+      3. `println()` para cerrar la línea y después la cantidad de pares.
+
     exercises:
       - id: clase-for-39
         title: Pares e impares hasta 165
@@ -1529,6 +1724,29 @@ lessons:
       int billetes = cantidad / 500;   // cuántos caben
       cantidad = cantidad % 500;       // lo que queda por repartir
       ```
+
+      ## Cómo resolver los ejercicios
+
+      ### Caja registradora
+
+      1. **Validar el dinero entregado** con un `do-while`: repetir mientras `entregado <= importe`, mostrando el aviso.
+      2. `cambio = entregado - importe`.
+      3. **Repartir en monedas** de mayor a menor con división entera y resto:
+
+      ```java
+      int monedas500 = cambio / 500;   // cuántas caben
+      cambio = cambio % 500;           // lo que queda
+      // lo mismo con 100, 50 y 25; lo que quede son monedas de 1
+      ```
+
+      4. Muestra solo las monedas que se usan (`if (monedas500 > 0)`).
+
+      Comprueba con el ejemplo: 368 → 3 de 100 (quedan 68) → 1 de 50 (quedan 18) → 0 de 25 → 18 de 1.
+
+      ### Total de la compra
+
+      Centinela con el código: lee el código antes del bucle; dentro pide cantidad y precio, acumula `total += cantidad * precio` y lee el siguiente código al final. El total con `printf("%.2f")`.
+
     exercises:
       - id: clase-mas-51
         title: Caja registradora

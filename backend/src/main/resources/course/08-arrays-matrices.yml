@@ -97,6 +97,30 @@ lessons:
       ## El famoso String[] args
 
       Ahora ya entiendes la cabecera de `main`: es un método que no devuelve nada (`void`) y que recibe **un array de String**, `args`, con los argumentos escritos al lanzar el programa por consola (`java Programa uno dos`).
+
+      ## Cómo resolver los ejercicios
+
+      ### Estadísticas de notas
+
+      1. Lee cuántas notas hay y crea el array con ese tamaño: `double[] notas = new double[n];`
+      2. Un `for` para **rellenarlo** leyendo cada nota.
+      3. Otro recorrido para calcular a la vez la suma, el máximo, el mínimo y los aprobados:
+
+      ```java
+      double max = notas[0], min = notas[0];   // empieza con el primer elemento, no con 0
+      for (int i = 0; i < notas.length; i++) {
+          suma += notas[i];
+          if (notas[i] > max) max = notas[i];
+          // mínimo y aprobados igual
+      }
+      ```
+
+      La media con `printf("%.2f")`. Inicializar el mínimo a 0 es un error típico: ninguna nota sería menor.
+
+      ### Invertir un array
+
+      El método crea un array **nuevo** del mismo tamaño y copia "cruzando" posiciones: la posición `i` del nuevo recibe la `v.length - 1 - i` del original. Para mostrarlos, `Arrays.toString(array)` (necesita `import java.util.Arrays;`).
+
     quiz:
       - question: En `int[] v = new int[10];`, ¿cuál es el índice del último elemento?
         options: ["10", "9", "11", "1"]
@@ -348,6 +372,24 @@ lessons:
       ```
 
       Es la forma de **"hacer crecer"** un array cuando se te queda pequeño.
+
+      ## Cómo resolver los ejercicios
+
+      ### Ranking de puntuaciones
+
+      Es un ejercicio de **array que crece**:
+
+      1. Empieza con `int[] puntos = new int[2];` y un contador `n = 0` (cuántas hay de verdad).
+      2. Al leer cada puntuación (hasta `-1`), si el array está lleno (`n == puntos.length`), duplícalo:
+
+      ```java
+      puntos = Arrays.copyOf(puntos, puntos.length * 2);   // copia lo que había y añade huecos
+      ```
+
+      3. Guarda en `puntos[n]` y haz `n++`.
+      4. Al terminar, **recorta** al tamaño real (`Arrays.copyOf(puntos, n)`): si no, ordenarías también los ceros de los huecos.
+      5. `Arrays.sort(...)` y la mejor es la **última** posición del array ordenado.
+
     quiz:
       - question: ¿Qué muestra el código?
         code: |
@@ -532,6 +574,33 @@ lessons:
           diagonal += m[i][i];
       }
       ```
+
+      ## Cómo resolver los ejercicios
+
+      ### Suma de filas y columnas
+
+      1. Crea la matriz con `new int[filas][columnas]` y rellénala con dos `for` anidados (filas fuera, columnas dentro).
+      2. **Suma de cada fila**: para cada fila `i`, recorre sus columnas `j` acumulando `m[i][j]`; la suma se reinicia a 0 en cada fila.
+      3. **Suma de cada columna**: el recorrido se invierte: columnas fuera y filas dentro.
+
+      ```java
+      for (int j = 0; j < m[0].length; j++) {
+          int suma = 0;
+          for (int i = 0; i < m.length; i++) {
+              suma += m[i][j];
+          }
+          // mostrar "Columna " + (j + 1) + ": " + suma
+      }
+      ```
+
+      Muestra los números de fila y columna empezando en 1 (`i + 1`).
+
+      ### Matriz traspuesta
+
+      - Si `m` tiene `f` filas y `c` columnas, la traspuesta tiene **`c` filas y `f` columnas**: `new int[m[0].length][m.length]`.
+      - Cada elemento cambia de sitio: `t[j][i] = m[i][j]`.
+      - `mostrar`: una línea por fila con los números separados por un espacio (puedes usar `print(x + " ")` y un `println()` al final de cada fila).
+
     quiz:
       - question: En `int[][] m = new int[4][6];`, ¿cuánto vale `m.length`?
         options: ["6", "4", "24", "10"]
@@ -715,6 +784,37 @@ lessons:
           for (int c = 0; c < butacas[f].length; c++)
               butacas[f][c] = 'L';
       ```
+
+      ## Cómo resolver los ejercicios
+
+      **Esqueleto de cualquier programa con menú** (móntalo primero y comprueba que entra y sale bien):
+
+      ```java
+      boolean salir = false;
+      do {
+          // 1. mostrar el menú
+          // 2. leer la opción
+          switch (opcion) {
+              case 1: metodoOpcion1(datos); break;
+              // ...
+              case N: System.out.println("Mensaje de despedida"); salir = true; break;
+              default: System.out.println("Opción no válida");
+          }
+      } while (!salir);
+      ```
+
+      Después implementa **una opción cada vez** y pruébala con *Ejecutar* antes de pasar a la siguiente.
+
+      ### Reservas del cine
+
+      1. **Inicializa** la matriz `char[6][8]` con `'L'` en todas las butacas (dos `for` anidados) antes del menú.
+      2. **Mapa**: para cada fila, `print(f + "|")` y después cada butaca seguida de `"|"`; `println()` al final de la fila.
+      3. **Reservar**: pide fila y columna. Primero comprueba que existen (`fila >= 0 && fila < 6 && col >= 0 && col < 8`); si no, el mensaje de que no existen. Si existe: si es `'L'`, cámbiala a `'X'`; si ya es `'X'`, está ocupada.
+      4. **Cancelar**: igual, pero al revés (`'X'` → `'L'`).
+      5. **Contar**: recorre toda la matriz contando `'L'` y `'X'`.
+
+      Como los arrays se pasan por referencia, si haces un método por opción (`reservarAsiento(butacas)`), los cambios se mantienen al volver al menú.
+
     exercises:
       - id: clase-arrays-cine
         title: "Reservas del cine"

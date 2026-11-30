@@ -317,6 +317,28 @@ lessons:
       | Contar un carácter | `pos == texto.length()` → `0` | `(coincide ? 1 : 0) + contar(texto, c, pos + 1)` |
       | Cuenta atrás | `n == 0` → mostrar "¡Despegue!" | mostrar `n` y `cuentaAtras(n - 1)` |
       | Fibonacci | `n <= 1` → `n` | `fib(n - 1) + fib(n - 2)` |
+
+      ## Cómo resolver los ejercicios
+
+      ### Contar un carácter (recursivo)
+
+      El parámetro `pos` indica por dónde vas del texto:
+
+      - Caso base: `pos == texto.length()` → ya no quedan caracteres → 0.
+      - Caso recursivo: `(texto.charAt(pos) == letra ? 1 : 0) + contarCaracter(texto, letra, pos + 1)`.
+
+      La primera llamada desde el `main` empieza en `pos = 0`. La letra se lee con `leer.readLine().charAt(0)`.
+
+      ### Primos en un rango
+
+      - `esPrimo(n)`: `false` si es menor que 2; después busca un divisor entre 2 y la raíz de `n`.
+      - En el `main`, un `for` del primer al segundo número mostrando con `print(i + " ")` los que cumplan `esPrimo(i)`.
+
+      ### Factorial, cuadrado y raíz
+
+      - `factorial(n)` recursivo en `long`: caso base `n <= 1` → 1; si no, `n * factorial(n - 1)`.
+      - `Math.pow(f, 2)` y `Math.sqrt(f)` devuelven `double`, por eso salen con decimales (`14400.0`).
+
     quiz:
       - question: Para contar recursivamente cuántas veces aparece una letra en un texto, ¿cuál es un buen caso base?
         options: ["Cuando la letra es una vocal", "Cuando la posición llega a texto.length()", "Cuando el texto empieza por la letra", "No necesita caso base"]
@@ -583,6 +605,40 @@ lessons:
       > Truco de examen: escribe primero `pedirEntero` / `pedirDecimal` y la excepción propia. Son casi iguales en todos los ejercicios y ya tienes la mitad hecha.
 
       En los ejercicios de abajo la plataforma comprueba los mensajes de resultado; los textos con los que pides datos pueden ser los que quieras.
+
+      ## Cómo resolver los ejercicios
+
+      Los cuatro ejercicios tienen **la misma estructura**. Si la montas bien una vez, sirve para todos:
+
+      1. **La excepción propia** (`extends RuntimeException`, con constructor que recibe el mensaje).
+      2. **Las variables de estado** en el `main` (ejemplares, plazas libres, mascota registrada, total del carrito...).
+      3. **El menú** con `do-while` y `switch`, y en cada `case` un `try/catch` para la excepción propia: así el error se muestra y el menú continúa.
+      4. **Un método por opción** que reciba lo que necesita y **devuelva** el nuevo valor del estado.
+      5. **El método recursivo** del ejercicio.
+
+      ### Biblioteca
+
+      - `prestar(disponibles)`: si es 0, lanza la excepción; si no, devuelve `disponibles - 1`.
+      - `pedirEntero(mensaje)`: bucle con `try/catch(NumberFormatException)` que además rechaza negativos.
+      - **Penalización recursiva día a día**: el día `d` cuesta 0,20 si `d >= 15` y 0,10 si no. `penalizacion(d) = coste del día d + penalizacion(d - 1)`, con caso base `penalizacion(0) = 0`.
+
+      ### Parking
+
+      - Guarda `totalPlazas` y `libres`. Entrada: si `libres == 0` lanza la excepción; si no, `libres - 1`.
+      - Salida: si `libres == totalPlazas` no hay coches. Importe: `Math.min(horas * 1.5, 15)`.
+
+      ### Clínica veterinaria
+
+      - Guarda `nombreMascota` (empieza en `null`) y `edad`.
+      - Cita: compara con `equalsIgnoreCase`; si no coincide, lanza la excepción con el nombre.
+      - **Edad humana recursiva**: `edadHumana(1) = 15`, `edadHumana(2) = 15 + 9 = 24` y, desde el tercer año, `edadHumana(n) = edadHumana(n - 1) + 4`.
+
+      ### Carrito de la compra
+
+      - Lleva `total` y `numProductos`.
+      - Código: pásalo a mayúsculas y compara con `VERANO10` y `BIENVENIDA5`; cualquier otro lanza la excepción.
+      - **Plazos recursivos**: si el total es 0 o menos, 0 plazos; si no, `1 + plazos(total - 50)`.
+
     quiz:
       - question: En un menú, ¿dónde va el try/catch de tu excepción propia para que el programa no termine?
         options: ["Rodeando todo el do-while", "Alrededor de la llamada al método, dentro del case", "Dentro de la clase de la excepción", "No hace falta capturarla"]

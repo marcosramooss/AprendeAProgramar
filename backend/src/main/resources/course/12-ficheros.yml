@@ -48,6 +48,37 @@ lessons:
       ```
 
       Y si el formato es `CLAVE: valor`, parte por `": "` y quédate con la posición 1.
+
+      ## Cómo resolver los ejercicios
+
+      ### Notas de los alumnos
+
+      1. Comprueba que existe: `if (!new File("alumnos.txt").exists())` → mensaje y `return`.
+      2. Abre el fichero con `try (BufferedReader br = new BufferedReader(new FileReader("alumnos.txt")))`.
+      3. Cada alumno ocupa **6 líneas**. Lee la primera en la condición del `while` y las otras cinco dentro:
+
+      ```java
+      String linea;
+      while ((linea = br.readLine()) != null) {
+          int expediente = Integer.parseInt(linea.split(":")[1].trim());   // "NUMERO DE EXPEDIENTE: 12"
+          String nombre = br.readLine().split(":")[1].trim();               // "NOMBRE: adrian"
+          br.readLine();                                                     // "NOTAS:" (se salta)
+          // tres readLine() más para las notas
+      }
+      ```
+
+      4. Cuenta los alumnos y muestra el total al final.
+
+      ### Acta de las elecciones
+
+      1. Abre a la vez el lector de `candidatos.txt` y un `PrintWriter` sobre `acta_final.txt` (ambos en el mismo `try (...; ...)`).
+      2. Por cada línea: `split("-")` → `[id, nombre, partido, votos]`. Monta el texto `nombre + "..." + partido + "..." + votos + " votos"`, muéstralo **y** escríbelo con `pw.println(...)`.
+      3. Acumula los votos (`long`) y guarda el ganador (el de más votos; con `>` estricto, en caso de empate se queda el primero).
+      4. Al terminar el bucle escribe las tres líneas finales en el acta.
+      5. **Después de cerrar el escritor** (fuera del `try`), vuelve a abrir el acta para leerla y mostrarla. Si la lees antes de cerrarla, puede estar vacía.
+
+      Captura `FileNotFoundException` para el caso de que no exista `candidatos.txt`.
+
     quiz:
       - question: "¿Qué devuelve `readLine()` cuando ya no quedan líneas en el fichero?"
         options: ["Una cadena vacía", "null", "-1", "Lanza EOFException"]
@@ -365,6 +396,18 @@ lessons:
       ## Leer lo que acabas de escribir
 
       Una forma sencilla de comprobar que has escrito bien es volver a abrir el fichero con un `BufferedReader` y mostrar su contenido.
+
+      ## Cómo resolver los ejercicios
+
+      ### Fumigaciones de los granjeros
+
+      1. Pide los datos (con `Lecturas` es muy cómodo: `leerEnteroEnRango(..., 1, 4)` y `leerDoubleMayorQue(..., 0)`).
+      2. **Añade** al fichero sin borrar lo anterior: `new FileWriter("granjeros.txt", true)`. Escribe las tres líneas con el formato exacto (`NOMBRE: ...`, `TIPO FUMIGACION: ...`, `METROS: ...`).
+      3. Cierra el escritor (el `try-with-resources` lo hace al salir) y **después** lee todo el fichero.
+      4. Cada granjero son tres líneas: por cada una, `split(": ")[1]` te da el valor.
+      5. Precio = metros × precio del tipo; si los metros pasan de 10.000, multiplica por `0.93`.
+      6. Guarda los precios y nombres de los tipos en arrays y acumula los totales en `double[] totales = new double[4]`, usando `tipo - 1` como índice.
+
     quiz:
       - question: "¿Qué hace `new FileWriter(\"datos.txt\", true)` si `datos.txt` ya tiene contenido?"
         options: ["Lo borra", "Añade lo nuevo al final", "Lanza una excepción", "Escribe al principio"]
@@ -550,6 +593,19 @@ lessons:
       ```
 
       > `readObject()` devuelve un `Object`: hay que convertirlo (*cast*) al tipo real y capturar también `ClassNotFoundException`.
+
+      ## Cómo resolver los ejercicios
+
+      ### Inventario en un fichero binario
+
+      1. `class Producto implements Serializable` con sus atributos, constructor, getters y un `toString()` con el formato pedido (`String.format("%s - %.2f € - stock %d", ...)`).
+      2. Lee los productos en un `ArrayList<Producto>`.
+      3. **Guarda la lista entera** de una vez: `oos.writeObject(productos);`
+      4. **Léela** después en otro `try`: `(ArrayList<Producto>) ois.readObject()`. Captura `IOException | ClassNotFoundException`.
+      5. Recorre la lista leída mostrando cada producto y acumulando `precio * stock`.
+
+      > Lo importante es mostrar la lista **leída del fichero**, no la que tienes en memoria: así compruebas que se ha guardado bien.
+
     quiz:
       - question: "¿Qué debe hacer una clase para poder guardar sus objetos con `ObjectOutputStream`?"
         options: ["Extender de File", "Implementar Serializable", "Tener un constructor vacío", "Sobrescribir toString"]

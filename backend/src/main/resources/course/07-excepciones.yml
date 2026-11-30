@@ -102,6 +102,34 @@ lessons:
           }
       } while (!valido);
       ```
+
+      ## Cómo resolver los ejercicios
+
+      ### División segura
+
+      Hay **dos errores distintos** y cada uno se trata de una forma:
+
+      1. **Algo que no es un número** → `NumberFormatException` al hacer `parseInt`. Como hay que volver a pedir **ese** número, usa un bucle por cada dato:
+
+      ```java
+      boolean ok = false;
+      while (!ok) {
+          try {
+              // pedir y parsear el número
+              ok = true;                       // solo llega aquí si no hubo excepción
+          } catch (NumberFormatException e) {
+              System.out.println("Debes introducir un número entero");
+          }
+      }
+      ```
+
+      2. **Divisor 0** → `ArithmeticException` al dividir dos `int`. Encierra la división en su propio `try/catch` y muestra el mensaje.
+
+      ### Letra en una posición
+
+      - La posición se pide con el mismo bucle de validación (`NumberFormatException` → `La posición debe ser un número`).
+      - `palabra.charAt(posicion)` lanza `StringIndexOutOfBoundsException` si la posición no existe: captúrala y usa la posición en el mensaje.
+
     quiz:
       - question: ¿De qué clase heredan las excepciones no verificadas (unchecked)?
         options: ["Error", "IOException", "RuntimeException", "Throwable directamente"]
@@ -364,6 +392,16 @@ lessons:
           }
       }
       ```
+
+      ## Cómo resolver los ejercicios
+
+      ### Validar edad con IllegalArgumentException
+
+      - En `validarEdad`, **lanza** la excepción con su mensaje cuando no se cumple la regla: `throw new IllegalArgumentException("La edad no puede ser negativa");`
+      - En el `main`, llama al método dentro del `try`. Si no se lanza nada, la línea siguiente muestra `Edad válida: X`.
+      - En el `catch`, usa el mensaje de la excepción: `"Error: " + e.getMessage()`.
+      - El `finally` se ejecuta **siempre**, haya error o no: ahí va `Programa finalizado`.
+
     quiz:
       - question: ¿Cuándo se ejecuta el bloque finally?
         options: ["Solo si hay excepción", "Solo si no hay excepción", "Siempre que se haya entrado en el try", "Nunca si hay un catch"]
@@ -530,6 +568,44 @@ lessons:
       ```
 
       Sea cual sea el tipo, el mensaje debe **explicar claramente qué ha pasado**.
+
+      ## Cómo resolver los ejercicios
+
+      ### Crear la excepción
+
+      Para que sea **unchecked** (no obliga a poner `throws`), hereda de `RuntimeException` y pasa el mensaje al constructor del padre:
+
+      ```java
+      class StockInsuficienteException extends RuntimeException {
+          public StockInsuficienteException(String mensaje) {
+              super(mensaje);
+          }
+      }
+      ```
+
+      Puedes escribirla en el mismo fichero, **sin** `public`, debajo de la clase principal.
+
+      ### Tienda con control de stock
+
+      - `vender(stock, unidades)`: si `unidades > stock`, `throw new StockInsuficienteException("Stock insuficiente. Quedan " + stock + " unidades");`. Si no, devuelve `stock - unidades`.
+      - En el `case` de vender: `try { stock = vender(stock, unidades); ... } catch (StockInsuficienteException e) { println(e.getMessage()); }`. Como el `catch` está dentro del menú, el programa **continúa**.
+
+      ### Validador de contraseñas
+
+      1. En `validarClave`, comprueba los requisitos **en el orden del enunciado** y lanza la excepción en el primero que falle.
+      2. Para saber si hay una mayúscula, minúscula o número, recorre la clave con `Character.isUpperCase(c)`, `Character.isLowerCase(c)` y `Character.isDigit(c)`, guardando el resultado en tres `boolean`.
+      3. En el `main`, un bucle que pide la clave hasta que `validarClave` no lance nada:
+
+      ```java
+      boolean valida = false;
+      while (!valida) {
+          try {
+              validarClave(clave);   // si lanza, no se ejecuta la línea de abajo
+              valida = true;
+          } catch (ClaveInvalidaException e) { ... }
+      }
+      ```
+
     quiz:
       - question: ¿De qué clase heredarías una excepción propia para una nota fuera de rango?
         options: ["Error", "RuntimeException", "Throwable", "String"]

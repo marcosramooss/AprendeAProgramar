@@ -60,6 +60,33 @@ lessons:
       ```
 
       Si el bloque tiene una sola instrucción, las llaves son opcionales, pero **es buena práctica ponerlas siempre**.
+
+      ## Cómo resolver los ejercicios
+
+      ### Par o impar
+
+      Un número es par si el **resto** de dividirlo entre 2 es 0:
+
+      ```java
+      if (numero % 2 == 0) {
+          // par
+      } else {
+          // impar
+      }
+      ```
+
+      Funciona también con negativos: `-3 % 2` vale `-1`, que no es 0, así que es impar.
+
+      ### Año bisiesto
+
+      Traduce la regla a Java por partes:
+
+      - divisible entre 4 → `año % 4 == 0`
+      - no divisible entre 100 → `año % 100 != 0`
+      - divisible entre 400 → `año % 400 == 0`
+
+      Y combínalas: *(4 **y** no 100) **o** 400*. Comprueba tu condición con estos casos: 2024 sí, 1900 no, 2000 sí, 2023 no.
+
     quiz:
       - question: ¿Qué muestra este código si `n` vale 0?
         code: |
@@ -242,6 +269,39 @@ lessons:
       String resultado = nota >= 5 ? "Aprobado" : "Suspenso";
       int mayor = a > b ? a : b;
       ```
+
+      ## Cómo resolver los ejercicios
+
+      ### Calificación
+
+      1. **Primero** descarta lo imposible: `if (nota < 0 || nota > 10)` → `Nota no válida`.
+      2. Después encadena los tramos de **menor a mayor**. Como Java comprueba en orden, cada `else if` ya sabe que los anteriores no se cumplieron:
+
+      ```java
+      } else if (nota < 5) {
+          ...
+      } else if (nota < 6) {     // aquí ya sabemos que nota >= 5
+          ...
+      ```
+
+      Lee la nota como `double` (las pruebas usan valores como 7.5 o 4.99). Cuidado con los límites: 5 es *Suficiente* y 9 es *Sobresaliente*.
+
+      ### El mayor de tres
+
+      Compara cada número con los otros dos:
+
+      ```java
+      if (a >= b && a >= c) {
+          mayor = a;
+      } else if (b >= c) {       // a no es el mayor: queda entre b y c
+          mayor = b;
+      } else {
+          mayor = c;
+      }
+      ```
+
+      Usa `>=` para que funcione cuando hay empates (4, 4, 1) y prueba también con negativos.
+
     quiz:
       - question: Con `nota = 8`, ¿qué se muestra?
         code: |
@@ -461,6 +521,29 @@ lessons:
       ```
 
       `switch` es la base de los **menús** que harás en muchos ejercicios: el usuario elige una opción numérica y el programa ejecuta la acción correspondiente.
+
+      ## Cómo resolver los ejercicios
+
+      ### Calculadora con operador
+
+      1. Lee los dos números como `int` y el operador como `String`.
+      2. Haz un `switch` sobre el operador con un `case` por cada símbolo: `case "+":`.
+      3. En el caso de la división, **antes de dividir** comprueba con un `if` que el divisor no sea 0.
+      4. El `default` recoge cualquier otro símbolo: `Operador no válido`.
+
+      ```java
+      switch (operador) {
+          case "+":
+              System.out.println("Resultado: " + (n1 + n2));
+              break;
+          // ... resto de casos
+          default:
+              System.out.println("Operador no válido");
+      }
+      ```
+
+      No olvides el `break` en cada caso: sin él se ejecutarían también los siguientes.
+
     quiz:
       - question: ¿Qué pasa si olvidas el `break` en un case del switch clásico?
         options: ["Error de compilación", "Se ejecuta también el código de los case siguientes", "El programa termina", "No pasa nada"]
@@ -575,6 +658,56 @@ lessons:
       5. Traduce esos pasos a Java.
 
       > Recuerda: el orden de los `else if` importa, y los `String` se comparan con `equals`.
+
+      ## Cómo resolver los ejercicios
+
+      ### División con control de errores
+
+      Lee los dos números como `double`. Antes de dividir: `if (divisor == 0)` → mensaje de error; si no, `printf("Resultado: %.2f%n", dividendo / divisor)`.
+
+      ### Entrar al sistema
+
+      Las dos condiciones a la vez con `&&`, y los `String` con `equals`:
+
+      ```java
+      if (usuario.equals("alumno") && contraseña.equals("daw1programacion")) { ... }
+      ```
+
+      ### Interés de la cuenta corriente
+
+      1. Decide el porcentaje con `if / else if` comparando con los límites **superiores** de cada tramo (`saldo <= 1_000_000`, `<= 2_000_000`, `<= 5_000_000`, el resto).
+      2. Calcula `interes = saldo * porcentaje / 100`.
+      3. Muéstralo con `printf("Interés (%d%%): %.2f €%n", porcentaje, interes)`.
+
+      > En Java puedes escribir `1_000_000` con guiones bajos para que se lea mejor; vale lo mismo que `1000000`.
+
+      ### Tipo de triángulo
+
+      Comprueba primero el caso **más restrictivo**: los tres iguales (`a == b && b == c`). Después, si hay **algún** par igual (`a == b || a == c || b == c`) es isósceles. Si no, escaleno.
+
+      ### Signo del zodiaco
+
+      - Un `switch` sobre el mes con un caso por mes.
+      - Dentro de cada caso eliges entre dos signos según el día: `signo = dia < 21 ? "Capricornio" : "Acuario";`
+      - El `default` (mes imposible) y un día fuera de 1-31 deben acabar en `Fecha no válida`.
+
+      ### ¿Es una fecha correcta?
+
+      Divide el problema en dos pasos:
+
+      1. **Calcular cuántos días tiene el mes** (`diasMes`): 30 para 4, 6, 9 y 11; para febrero, 29 si el año es bisiesto y 28 si no; 31 para el resto.
+      2. **Comprobar** que el mes esté entre 1 y 12 y el día entre 1 y `diasMes`.
+
+      Muestra el resultado con un ternario: `(valida ? "VÁLIDA" : "INVÁLIDA")`. Prueba 29/2/2023 (no válida) y 29/2/2024 (válida).
+
+      ### ¿Puede salir al recreo?
+
+      1. `edad = 2025 - añoNacimiento`.
+      2. Empieza suponiendo `puedeSalir = edad >= 18`.
+      3. **Solo** si la edad está entre 15 y 17 pregunta por la autorización y cambia `puedeSalir` según la respuesta.
+
+      Para leer un `char`: `leer.readLine().toUpperCase().charAt(0)` (así da igual que escriba `s` o `S`).
+
     exercises:
       - id: clase-if-04
         title: División con control de errores
@@ -1038,6 +1171,59 @@ lessons:
           salario = 35 * 12 + 5 * 15 + (horas - 40) * 18;
       }
       ```
+
+      ## Cómo resolver los ejercicios
+
+      ### ¿Puede ver la película?
+
+      Toda la regla cabe en una condición: `edad >= 18 || (edad >= 13 && permiso == 'S')`. Guárdala en un `boolean` y muéstralo.
+
+      ### Descuento de socio
+
+      1. Decide el **porcentaje** según el tramo del importe y, dentro de cada tramo, según si es socio (un ternario es perfecto).
+      2. Aplica el descuento al final: `total = importe - importe * descuento / 100`.
+
+      Cuidado con los límites: 50 y 100 están en el tramo del medio (`importe <= 100`).
+
+      ### Nota final con recuperación
+
+      1. Media de las tres notas (con `double`).
+      2. `if (media >= 5)` → Aprobado.
+      3. `else if` **alguna** nota es 7 o más (`n1 >= 7 || n2 >= 7 || n3 >= 7`) → Recuperación.
+      4. `else` → Repetir.
+
+      Muestra la media con `printf("Media: %.2f%n", media)`.
+
+      ### Club deportivo
+
+      Primero el tramo de edad con `if / else if`, y **dentro** de cada tramo decide por el nivel. Pasa el nivel a minúsculas (`toLowerCase()`) para comparar sin importar cómo lo escriba el usuario.
+
+      ### Calculadora de salarios
+
+      Los tramos **se suman**: las primeras 35 horas siempre se pagan a 12 € aunque haya trabajado 45.
+
+      ```java
+      if (horas <= 35) {
+          salario = horas * 12;
+      } else if (horas <= 40) {
+          salario = 35 * 12 + (horas - 35) * 15;
+      } else {
+          salario = 35 * 12 + 5 * 15 + (horas - 40) * 18;
+      }
+      ```
+
+      El bonus del festivo se suma **después**, en un `if` aparte.
+
+      ### Parking Calasanz
+
+      1. Según el tipo (`M`, `C`, `F`) guarda los **tres precios** en variables: primera hora, horas 2-4 y desde la 5. Si el tipo no es válido, muestra el error y termina (`return;`).
+      2. Coste = primera hora + horas intermedias + resto:
+         - horas intermedias: `Math.min(horas - 1, 3)` (como mucho 3).
+         - resto: `horas - 4` si son más de 4.
+      3. Si es fin de semana, multiplica el total por `1.2`.
+
+      Comprueba a mano: coche 4 h → 3 + 3×2 = 9 €; en fin de semana, 10.80 €.
+
     exercises:
       - id: clase-ifa-01
         title: ¿Puede ver la película?
@@ -1452,6 +1638,38 @@ lessons:
               System.out.println("Mes no válido");
       }
       ```
+
+      ## Cómo resolver los ejercicios
+
+      Los cuatro ejercicios comparan **una variable** con **valores concretos**, así que todos son un `switch` con su `default` para los valores no válidos.
+
+      ### Día de la semana
+
+      Un `case` por número (1 a 7) y en el `default` → `Día no válido`. No olvides los `break`.
+
+      ### Estación del año
+
+      Agrupa los meses que muestran lo mismo escribiendo varios `case` seguidos:
+
+      ```java
+      case 12: case 1: case 2:
+          System.out.println("Invierno");
+          break;
+      ```
+
+      ### Días de cada mes
+
+      Tres grupos: febrero (28), los meses de 30 días (4, 6, 9, 11) y los de 31. Puedes construir el texto con la variable del mes: `"El mes " + mes + " tiene 30 días"`.
+
+      ### Menú de áreas
+
+      1. Muestra las 4 líneas del menú con `println`.
+      2. Lee la opción y haz el `switch`.
+      3. **Dentro de cada caso** pide los datos que necesita esa figura (radio, lado o base y altura). Así no pides datos que no se usan.
+      4. Muestra el área con `printf("Área del círculo: %.2f%n", Math.PI * radio * radio)`.
+
+      > Las variables declaradas dentro de un `case` deben tener nombres distintos en cada caso (o encerrar el caso entre llaves `{ }`).
+
     exercises:
       - id: clase-sw-20
         title: Día de la semana
