@@ -1,0 +1,679 @@
+id: ficheros
+title: Ficheros
+description: Guarda y recupera datos en ficheros de texto y binarios para que no se pierdan al cerrar el programa.
+icon: file-text
+level: Avanzado
+lessons:
+  - id: ficheros-lectura
+    title: "Leer ficheros de texto"
+    summary: "File, FileReader, BufferedReader, try-with-resources y split."
+    minutes: 25
+    content: |
+      ## El fichero y su ruta
+
+      `File` representa un fichero (exista o no). Con una **ruta relativa** como `"alumnos.txt"`, Java lo busca en la carpeta desde la que se ejecuta el programa: en Eclipse, la carpeta del proyecto; aquí, la carpeta de trabajo donde la app coloca los ficheros de datos del ejercicio.
+
+      ```java
+      File f = new File("alumnos.txt");
+      if (!f.exists()) {
+          System.out.println("No existe el fichero");
+      }
+      ```
+
+      ## Leer línea a línea
+
+      `FileReader` lee caracteres del fichero y `BufferedReader` añade `readLine()`, que devuelve `null` al llegar al final:
+
+      ```java
+      try (BufferedReader br = new BufferedReader(new FileReader("alumnos.txt"))) {
+          String linea;
+          while ((linea = br.readLine()) != null) {
+              System.out.println(linea);
+          }
+      } catch (IOException e) {
+          System.out.println("Error al leer: " + e.getMessage());
+      }
+      ```
+
+      > **try-with-resources**: lo que se abre entre los paréntesis del `try` se **cierra solo** al terminar, aunque haya un error. Así no hace falta llamar a `close()`.
+
+      ## Partir cada línea
+
+      Si cada línea tiene varios datos separados por un carácter, `split` los separa en un array:
+
+      ```java
+      String linea = "3-Ada Lovelace-P.C.D.-19000";
+      String[] datos = linea.split("-");   // ["3", "Ada Lovelace", "P.C.D.", "19000"]
+      int votos = Integer.parseInt(datos[3]);
+      ```
+
+      Y si el formato es `CLAVE: valor`, parte por `": "` y quédate con la posición 1.
+    quiz:
+      - question: "¿Qué devuelve `readLine()` cuando ya no quedan líneas en el fichero?"
+        options: ["Una cadena vacía", "null", "-1", "Lanza EOFException"]
+        answer: 1
+        explanation: "Por eso el bucle típico es `while ((linea = br.readLine()) != null)`."
+      - question: "¿Qué ventaja tiene abrir el fichero dentro de los paréntesis del `try`?"
+        options: ["Es más rápido", "Se cierra automáticamente al terminar", "No hace falta capturar IOException", "Permite escribir y leer a la vez"]
+        answer: 1
+        explanation: "Es el *try-with-resources*: cierra el recurso aunque se produzca una excepción."
+    exercises:
+      - id: ficheros-notas-alumnos
+        title: "Notas de los alumnos"
+        difficulty: media
+        statement: |
+          El fichero `alumnos.txt` guarda los expedientes de los alumnos con este formato (puedes verlo en la pestaña de ficheros de datos):
+
+          ```text
+          NUMERO DE EXPEDIENTE: 12
+          NOMBRE: adrian
+          NOTAS:
+          3
+          4
+          5
+          ```
+
+          Lee el fichero y muestra la media de cada alumno con dos decimales y, al final, cuántos alumnos se han leído:
+
+          ```text
+          La media de adrian (expediente 12) es 4.00
+          La media de pepe (expediente 34) es 8.17
+          Alumnos leídos: 2
+          ```
+
+          Si el fichero no existe, muestra `No existe el fichero alumnos.txt`.
+        starterCode: |
+          package Ficheros;
+
+          import java.io.*;
+
+          public class NotasAlumnos {
+
+              public static void main(String[] args) {
+                  // Lee el fichero alumnos.txt
+
+              }
+          }
+        solution: |
+          package Ficheros;
+
+          import java.io.*;
+
+          public class NotasAlumnos {
+
+              public static void main(String[] args) {
+                  File fichero = new File("alumnos.txt");
+                  if (!fichero.exists()) {
+                      System.out.println("No existe el fichero alumnos.txt");
+                      return;
+                  }
+
+                  int contador = 0;
+                  try (BufferedReader br = new BufferedReader(new FileReader(fichero))) {
+                      String linea;
+                      while ((linea = br.readLine()) != null) {
+                          if (linea.isBlank()) {
+                              continue;
+                          }
+                          int expediente = Integer.parseInt(linea.split(":")[1].trim());
+                          String nombre = br.readLine().split(":")[1].trim();
+                          br.readLine(); // línea "NOTAS:"
+                          double suma = 0;
+                          for (int i = 0; i < 3; i++) {
+                              suma += Double.parseDouble(br.readLine().trim());
+                          }
+                          System.out.printf("La media de %s (expediente %d) es %.2f%n", nombre, expediente, suma / 3);
+                          contador++;
+                      }
+                  } catch (IOException e) {
+                      System.out.println("Error al leer el fichero: " + e.getMessage());
+                  }
+                  System.out.println("Alumnos leídos: " + contador);
+              }
+          }
+        files:
+          "alumnos.txt": |
+            NUMERO DE EXPEDIENTE: 12
+            NOMBRE: adrian
+            NOTAS:
+            3
+            4
+            5
+            NUMERO DE EXPEDIENTE: 34
+            NOMBRE: pepe
+            NOTAS:
+            7.5
+            8
+            9
+        hints:
+          - "Cada alumno ocupa 6 líneas: lee la primera en el `while` y las otras cinco dentro."
+          - "`linea.split(\":\")[1].trim()` se queda con lo que va después de los dos puntos."
+        tests:
+          - name: "Fichero del ejercicio"
+            input: ""
+            expected: |
+              La media de adrian (expediente 12) es 4.00
+              La media de pepe (expediente 34) es 8.17
+              Alumnos leídos: 2
+          - name: "Otro fichero"
+            input: ""
+            expected: |
+              La media de lucia (expediente 1) es 9.00
+              La media de hugo (expediente 2) es 5.17
+              La media de eva (expediente 3) es 0.33
+              Alumnos leídos: 3
+            files:
+              "alumnos.txt": |
+                NUMERO DE EXPEDIENTE: 1
+                NOMBRE: lucia
+                NOTAS:
+                10
+                9
+                8
+                NUMERO DE EXPEDIENTE: 2
+                NOMBRE: hugo
+                NOTAS:
+                4.0
+                5.0
+                6.5
+                NUMERO DE EXPEDIENTE: 3
+                NOMBRE: eva
+                NOTAS:
+                0
+                0
+                1
+          - name: "Un solo alumno"
+            input: ""
+            expected: |
+              La media de marcos (expediente 99) es 7.00
+              Alumnos leídos: 1
+            hidden: true
+            files:
+              "alumnos.txt": |
+                NUMERO DE EXPEDIENTE: 99
+                NOMBRE: marcos
+                NOTAS:
+                7
+                7
+                7
+      - id: ficheros-acta-elecciones
+        title: "Acta de las elecciones (examen UT5)"
+        difficulty: dificil
+        statement: |
+          Ejercicio basado en el **examen de ficheros** del curso. El fichero `candidatos.txt` tiene un candidato por línea: `id-nombre-partido-votos`.
+
+          1. Lee el fichero y muestra cada candidato con el formato `nombre...partido...votos votos`.
+          2. Escribe esas mismas líneas en `acta_final.txt`, seguidas de `------`, `Votos totales: N` y `GANADOR: nombre partido` (el que tenga más votos; si empatan, el primero).
+          3. Muestra `Acta guardada en acta_final.txt`, después `--- CONTENIDO DEL ACTA ---` y **lee el acta** para mostrar su contenido.
+
+          ```text
+          Brais Moure...Partido JavaScriptero...12500 votos
+          ...
+          Acta guardada en acta_final.txt
+          --- CONTENIDO DEL ACTA ---
+          Brais Moure...Partido JavaScriptero...12500 votos
+          ...
+          ------
+          Votos totales: 65000
+          GANADOR: Ada Lovelace P.C.D.
+          ```
+
+          Si no existe `candidatos.txt`, muestra `No existe el fichero candidatos.txt`.
+        starterCode: |
+          package Ficheros;
+
+          import java.io.*;
+
+          public class ActaElecciones {
+
+              public static void main(String[] args) {
+                  // Lee candidatos.txt y escribe acta_final.txt
+
+              }
+          }
+        solution: |
+          package Ficheros;
+
+          import java.io.*;
+
+          public class ActaElecciones {
+
+              public static void main(String[] args) {
+                  long votosTotales = 0;
+                  long maxVotos = -1;
+                  String ganador = "";
+
+                  try (BufferedReader br = new BufferedReader(new FileReader("candidatos.txt"));
+                       PrintWriter acta = new PrintWriter(new FileWriter("acta_final.txt"))) {
+                      String linea;
+                      while ((linea = br.readLine()) != null) {
+                          if (linea.isBlank()) {
+                              continue;
+                          }
+                          String[] datos = linea.trim().split("-");
+                          String nombre = datos[1];
+                          String partido = datos[2];
+                          long votos = Long.parseLong(datos[3]);
+
+                          String resumen = nombre + "..." + partido + "..." + votos + " votos";
+                          System.out.println(resumen);
+                          acta.println(resumen);
+
+                          votosTotales += votos;
+                          if (votos > maxVotos) {
+                              maxVotos = votos;
+                              ganador = nombre + " " + partido;
+                          }
+                      }
+                      acta.println("------");
+                      acta.println("Votos totales: " + votosTotales);
+                      acta.println("GANADOR: " + ganador);
+                  } catch (FileNotFoundException e) {
+                      System.out.println("No existe el fichero candidatos.txt");
+                      return;
+                  } catch (IOException e) {
+                      System.out.println("Error con los ficheros: " + e.getMessage());
+                      return;
+                  }
+
+                  System.out.println("Acta guardada en acta_final.txt");
+                  System.out.println("--- CONTENIDO DEL ACTA ---");
+                  try (BufferedReader br = new BufferedReader(new FileReader("acta_final.txt"))) {
+                      String linea;
+                      while ((linea = br.readLine()) != null) {
+                          System.out.println(linea);
+                      }
+                  } catch (IOException e) {
+                      System.out.println("Error al leer el acta: " + e.getMessage());
+                  }
+              }
+          }
+        files:
+          "candidatos.txt": |
+            1-Brais Moure-Partido JavaScriptero-12500
+            2-Linus Torvalds-Alianza Java Enterprise-18500
+            3-Ada Lovelace-P.C.D.-19000
+            4-Grace Hopper-COBOL Unido-15000
+        hints:
+          - "Puedes abrir el lector y el escritor en el mismo `try (...; ...)`."
+          - "Usa `long` para los votos y `split(\"-\")` para separar los datos."
+        tests:
+          - name: "Fichero del ejercicio"
+            input: ""
+            expected: |
+              Ada Lovelace...P.C.D....19000 votos
+              Acta guardada en acta_final.txt
+              --- CONTENIDO DEL ACTA ---
+              Brais Moure...Partido JavaScriptero...12500 votos
+              Linus Torvalds...Alianza Java Enterprise...18500 votos
+              Ada Lovelace...P.C.D....19000 votos
+              Grace Hopper...COBOL Unido...15000 votos
+              ------
+              Votos totales: 65000
+              GANADOR: Ada Lovelace P.C.D.
+          - name: "Empate"
+            input: ""
+            expected: |
+              --- CONTENIDO DEL ACTA ---
+              Votos totales: 750
+              GANADOR: Ana Pérez Verde
+            files:
+              "candidatos.txt": |
+                1-Ana Pérez-Verde-300
+                2-Luis Gil-Azul-300
+                3-Eva Sanz-Rojo-150
+          - name: "Muchos votos"
+            input: ""
+            expected: |
+              Votos totales: 10000000000
+              GANADOR: Mayoría Absoluta Partido Único
+            hidden: true
+            files:
+              "candidatos.txt": |
+                1-Mayoría Absoluta-Partido Único-9999999999
+                2-Oposición-Otros-1
+
+  - id: ficheros-escritura
+    title: "Escribir ficheros de texto"
+    summary: "FileWriter, PrintWriter y la diferencia entre sobrescribir y añadir."
+    minutes: 20
+    content: |
+      ## Escribir con PrintWriter
+
+      `FileWriter` escribe caracteres en un fichero y `PrintWriter` añade los cómodos `println` y `printf`:
+
+      ```java
+      try (PrintWriter pw = new PrintWriter(new FileWriter("granjeros.txt"))) {
+          pw.println("NOMBRE: " + nombre);
+          pw.println("METROS: " + metros);
+      } catch (IOException e) {
+          System.out.println("Error al escribir");
+      }
+      ```
+
+      Si el fichero no existe, **se crea**.
+
+      ## Sobrescribir o añadir
+
+      | Constructor | Qué hace |
+      |-------------|----------|
+      | `new FileWriter("f.txt")` | Borra el contenido anterior y empieza de cero. |
+      | `new FileWriter("f.txt", true)` | **Añade** al final (*append*), conservando lo que había. |
+
+      > Cierra siempre el escritor (o usa *try-with-resources*): hasta que se cierra o se llama a `flush()`, lo escrito puede quedarse en memoria y no llegar al fichero.
+
+      ## Leer lo que acabas de escribir
+
+      Una forma sencilla de comprobar que has escrito bien es volver a abrir el fichero con un `BufferedReader` y mostrar su contenido.
+    quiz:
+      - question: "¿Qué hace `new FileWriter(\"datos.txt\", true)` si `datos.txt` ya tiene contenido?"
+        options: ["Lo borra", "Añade lo nuevo al final", "Lanza una excepción", "Escribe al principio"]
+        answer: 1
+        explanation: "El segundo parámetro `true` activa el modo *append*."
+    exercises:
+      - id: ficheros-fumigaciones
+        title: "Fumigaciones de los granjeros"
+        difficulty: dificil
+        statement: |
+          Una empresa fumiga campos. Hay 4 tipos de fumigación y cada uno cuesta por metro cuadrado:
+
+          | Tipo | Fumigación | €/m² |
+          |------|------------|------|
+          | 1 | Malas Hierbas | 18 |
+          | 2 | Langostas | 36 |
+          | 3 | Gusanos | 54 |
+          | 4 | Todo | 90 |
+
+          Los campos de **más de 10.000 m²** tienen un **7 % de descuento**.
+
+          1. Pide el nombre del granjero, el tipo (1-4) y los metros (mayor que 0).
+          2. **Añade** sus datos al final de `granjeros.txt` (si no existe, se crea) con este formato y muestra `Granjero guardado en granjeros.txt`:
+             ```text
+             NOMBRE: Ana
+             TIPO FUMIGACION: 1
+             METROS: 100.0
+             ```
+          3. Lee **todo** el fichero y muestra la factura de cada granjero y el total por tipo:
+             ```text
+             --- FACTURAS ---
+             Pepe (Langostas): 18000.00 €
+             Ana (Malas Hierbas): 1800.00 €
+             --- TOTALES POR TIPO ---
+             Malas Hierbas: 1800.00 €
+             Langostas: 18000.00 €
+             Gusanos: 0.00 €
+             Todo: 0.00 €
+             ```
+        starterCode: |
+          package Ficheros;
+
+          import java.io.*;
+
+          public class Fumigaciones {
+
+              public static void main(String[] args) {
+                  // Pide los datos, añádelos a granjeros.txt y muestra las facturas
+
+              }
+          }
+        solution: |
+          package Ficheros;
+
+          import java.io.*;
+
+          public class Fumigaciones {
+
+              static final String[] TIPOS = {"Malas Hierbas", "Langostas", "Gusanos", "Todo"};
+              static final double[] PRECIOS = {18, 36, 54, 90};
+
+              public static void main(String[] args) {
+                  String nombre = Lecturas.leerString("Nombre del granjero: ");
+                  int tipo = Lecturas.leerEnteroEnRango("Tipo de fumigación (1-4): ", 1, 4);
+                  double metros = Lecturas.leerDoubleMayorQue("Metros cuadrados: ", 0);
+
+                  try (PrintWriter pw = new PrintWriter(new FileWriter("granjeros.txt", true))) {
+                      pw.println("NOMBRE: " + nombre);
+                      pw.println("TIPO FUMIGACION: " + tipo);
+                      pw.println("METROS: " + metros);
+                  } catch (IOException e) {
+                      System.out.println("Error al escribir en el fichero");
+                      return;
+                  }
+                  System.out.println("Granjero guardado en granjeros.txt");
+
+                  double[] totales = new double[4];
+                  System.out.println("--- FACTURAS ---");
+                  try (BufferedReader br = new BufferedReader(new FileReader("granjeros.txt"))) {
+                      String linea;
+                      while ((linea = br.readLine()) != null) {
+                          if (linea.isBlank()) {
+                              continue;
+                          }
+                          String granjero = linea.split(": ")[1];
+                          int t = Integer.parseInt(br.readLine().split(": ")[1]);
+                          double m = Double.parseDouble(br.readLine().split(": ")[1]);
+
+                          double precio = m * PRECIOS[t - 1];
+                          if (m > 10000) {
+                              precio = precio * 0.93; // 7 % de descuento
+                          }
+                          totales[t - 1] += precio;
+                          System.out.printf("%s (%s): %.2f €%n", granjero, TIPOS[t - 1], precio);
+                      }
+                  } catch (IOException e) {
+                      System.out.println("Error al leer el fichero");
+                  }
+
+                  System.out.println("--- TOTALES POR TIPO ---");
+                  for (int i = 0; i < TIPOS.length; i++) {
+                      System.out.printf("%s: %.2f €%n", TIPOS[i], totales[i]);
+                  }
+              }
+          }
+        hints:
+          - "Abre el `FileWriter` con `true` para no borrar a los granjeros anteriores."
+          - "Guarda los precios y nombres de los tipos en dos arrays y usa `tipo - 1` como índice."
+          - "Un 7 % de descuento es multiplicar por `0.93`."
+        tests:
+          - name: "Fichero con granjeros"
+            input: "Ana\n1\n100\n"
+            expected: |
+              Granjero guardado en granjeros.txt
+              Pepe (Langostas): 18000.00 €
+              Juan (Todo): 1674000.00 €
+              Ana (Malas Hierbas): 1800.00 €
+              Malas Hierbas: 1800.00 €
+              Langostas: 18000.00 €
+              Gusanos: 0.00 €
+              Todo: 1674000.00 €
+            files:
+              "granjeros.txt": |
+                NOMBRE: Pepe
+                TIPO FUMIGACION: 2
+                METROS: 500.0
+                NOMBRE: Juan
+                TIPO FUMIGACION: 4
+                METROS: 20000.0
+          - name: "Sin fichero previo"
+            input: "Luis\n3\n50\n"
+            expected: |
+              Granjero guardado en granjeros.txt
+              Luis (Gusanos): 2700.00 €
+              Gusanos: 2700.00 €
+          - name: "Datos no válidos y descuento"
+            input: "Rosa\n7\n2\n-10\n10001\n"
+            expected: |
+              ERROR: El valor debe estar entre 1 y 4.
+              ERROR: El valor debe ser mayor que 0.0.
+              Rosa (Langostas): 334833.48 €
+              Langostas: 334833.48 €
+            hidden: true
+
+  - id: ficheros-binarios
+    title: "Ficheros binarios y objetos"
+    summary: "Guardar y recuperar objetos con ObjectOutputStream y Serializable."
+    minutes: 20
+    content: |
+      ## Texto o binario
+
+      Un fichero de **texto** se puede abrir con el Bloc de notas. Un fichero **binario** guarda los datos tal y como están en memoria: ocupa menos y se lee más rápido, pero solo lo entiende un programa.
+
+      ## Datos primitivos
+
+      `DataOutputStream` y `DataInputStream` escriben y leen tipos primitivos **en el mismo orden**:
+
+      ```java
+      try (DataOutputStream dos = new DataOutputStream(new FileOutputStream("datos.dat"))) {
+          dos.writeUTF("Ratón");
+          dos.writeDouble(15.5);
+          dos.writeInt(10);
+      }
+      ```
+
+      ## Objetos completos
+
+      Para guardar objetos, su clase debe implementar **`Serializable`**. Después, `ObjectOutputStream.writeObject` guarda el objeto entero (¡incluso un `ArrayList` con todos sus elementos!) y `ObjectInputStream.readObject` lo recupera:
+
+      ```java
+      class Producto implements Serializable {
+          private static final long serialVersionUID = 1L;
+          ...
+      }
+
+      try (ObjectOutputStream oos = new ObjectOutputStream(new FileOutputStream("productos.dat"))) {
+          oos.writeObject(productos);
+      }
+
+      try (ObjectInputStream ois = new ObjectInputStream(new FileInputStream("productos.dat"))) {
+          ArrayList<Producto> leidos = (ArrayList<Producto>) ois.readObject();
+      }
+      ```
+
+      > `readObject()` devuelve un `Object`: hay que convertirlo (*cast*) al tipo real y capturar también `ClassNotFoundException`.
+    quiz:
+      - question: "¿Qué debe hacer una clase para poder guardar sus objetos con `ObjectOutputStream`?"
+        options: ["Extender de File", "Implementar Serializable", "Tener un constructor vacío", "Sobrescribir toString"]
+        answer: 1
+        explanation: "Sin `implements Serializable`, `writeObject` lanza `NotSerializableException`."
+    exercises:
+      - id: ficheros-inventario-binario
+        title: "Inventario en un fichero binario"
+        difficulty: media
+        statement: |
+          Pide cuántos productos hay (1-10) y, para cada uno, su nombre, precio (mayor que 0) y stock (0-10000). Guárdalos en un `ArrayList<Producto>`.
+
+          1. Guarda la lista completa en `productos.dat` con `ObjectOutputStream` y muestra `Inventario guardado en productos.dat`.
+          2. **Vuelve a leerla** del fichero con `ObjectInputStream` y muestra cada producto y el valor total (precio × stock):
+
+          ```text
+          --- INVENTARIO LEÍDO DEL FICHERO ---
+          Ratón - 15.50 € - stock 10
+          Teclado - 30.00 € - stock 2
+          Valor total del inventario: 215.00 €
+          ```
+        starterCode: |
+          package Ficheros;
+
+          import java.io.*;
+          import java.util.ArrayList;
+
+          public class InventarioBinario {
+
+              public static void main(String[] args) {
+                  // Guarda los productos en productos.dat y vuelve a leerlos
+
+              }
+          }
+        solution: |
+          package Ficheros;
+
+          import java.io.*;
+          import java.util.ArrayList;
+
+          public class InventarioBinario {
+
+              public static void main(String[] args) {
+                  ArrayList<Producto> productos = new ArrayList<>();
+                  int cantidad = Lecturas.leerEnteroEnRango("¿Cuántos productos? (1-10): ", 1, 10);
+                  for (int i = 1; i <= cantidad; i++) {
+                      String nombre = Lecturas.leerString("Nombre del producto " + i + ": ");
+                      double precio = Lecturas.leerDoubleMayorQue("Precio: ", 0);
+                      int stock = Lecturas.leerEnteroEnRango("Stock: ", 0, 10000);
+                      productos.add(new Producto(nombre, precio, stock));
+                  }
+
+                  try (ObjectOutputStream oos = new ObjectOutputStream(new FileOutputStream("productos.dat"))) {
+                      oos.writeObject(productos);
+                  } catch (IOException e) {
+                      System.out.println("Error al guardar: " + e.getMessage());
+                      return;
+                  }
+                  System.out.println("Inventario guardado en productos.dat");
+
+                  try (ObjectInputStream ois = new ObjectInputStream(new FileInputStream("productos.dat"))) {
+                      @SuppressWarnings("unchecked")
+                      ArrayList<Producto> leidos = (ArrayList<Producto>) ois.readObject();
+                      System.out.println("--- INVENTARIO LEÍDO DEL FICHERO ---");
+                      double valorTotal = 0;
+                      for (Producto p : leidos) {
+                          System.out.println(p);
+                          valorTotal += p.getPrecio() * p.getStock();
+                      }
+                      System.out.printf("Valor total del inventario: %.2f €%n", valorTotal);
+                  } catch (IOException | ClassNotFoundException e) {
+                      System.out.println("Error al leer: " + e.getMessage());
+                  }
+              }
+          }
+
+          class Producto implements Serializable {
+              private static final long serialVersionUID = 1L;
+
+              private String nombre;
+              private double precio;
+              private int stock;
+
+              public Producto(String nombre, double precio, int stock) {
+                  this.nombre = nombre;
+                  this.precio = precio;
+                  this.stock = stock;
+              }
+
+              public double getPrecio() {
+                  return precio;
+              }
+
+              public int getStock() {
+                  return stock;
+              }
+
+              @Override
+              public String toString() {
+                  return String.format("%s - %.2f € - stock %d", nombre, precio, stock);
+              }
+          }
+        hints:
+          - "La clase `Producto` debe implementar `Serializable`."
+          - "Sobrescribe `toString()` en `Producto` para mostrarlo con el formato pedido."
+        tests:
+          - name: "Dos productos"
+            input: "2\nRatón\n15.5\n10\nTeclado\n30\n2\n"
+            expected: |
+              Inventario guardado en productos.dat
+              --- INVENTARIO LEÍDO DEL FICHERO ---
+              Ratón - 15.50 € - stock 10
+              Teclado - 30.00 € - stock 2
+              Valor total del inventario: 215.00 €
+          - name: "Sin stock"
+            input: "1\nMonitor\n199.99\n0\n"
+            expected: |
+              Monitor - 199.99 € - stock 0
+              Valor total del inventario: 0.00 €
+          - name: "Datos no válidos"
+            input: "0\n1\nCable\n0\n2,5\n4\n"
+            expected: |
+              ERROR: El valor debe estar entre 1 y 10.
+              ERROR: El valor debe ser mayor que 0.0.
+              Cable - 2.50 € - stock 4
+              Valor total del inventario: 10.00 €
+            hidden: true
