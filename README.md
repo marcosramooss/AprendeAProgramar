@@ -9,7 +9,7 @@
 Plataforma web para aprender a programar en **Java desde cero**: teoría clara, apuntes, tests
 y **62 ejercicios corregidos automáticamente** sobre una **JVM real**.
 
-[![CI](https://github.com/marcosramooss/aprendeaprogramar/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/marcosramooss/aprendeaprogramar/actions/workflows/ci.yml)
+[![CI](https://github.com/marcosramooss/AprendeAProgramar/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/marcosramooss/AprendeAProgramar/actions/workflows/ci.yml)
 ![Java 21](https://img.shields.io/badge/Java-21-ED8B00?logo=openjdk&logoColor=white)
 ![Spring Boot 3.5](https://img.shields.io/badge/Spring%20Boot-3.5-6DB33F?logo=springboot&logoColor=white)
 ![React 19](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
