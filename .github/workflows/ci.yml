@@ -32,3 +32,42 @@ jobs:
           npm ci
           npm test
           npm run build
+
+  e2e:
+    name: Extremo a extremo
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: e2e/package-lock.json
+      - name: Compilar la app (backend + web)
+        working-directory: backend
+        run: chmod +x mvnw && ./mvnw -B -Papp -DskipTests package
+      - name: Arrancar la app
+        run: |
+          nohup java -jar backend/target/aprendeaprogramar.jar > app.log 2>&1 &
+          for i in $(seq 1 60); do curl -sf http://localhost:8080/actuator/health && break; sleep 2; done
+      - name: Instalar Playwright
+        working-directory: e2e
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+      - name: Pruebas en el navegador
+        working-directory: e2e
+        run: npx playwright test
+      - name: Guardar trazas si falla
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-trazas
+          path: |
+            e2e/test-results
+            app.log

@@ -58,10 +58,15 @@ public class GradingService {
                 String name = t.name() != null ? t.name() : "Prueba " + (i + 1);
                 if (t.hidden()) {
                     results.add(new TestResult(i + 1, name, true, ok, r.status(), null, null, null, null,
-                            ok ? null : hintFor(r, true), r.timeMs()));
+                            ok ? null : hintFor(r, true), r.timeMs(), null));
                 } else {
+                    OutputComparison.Result comparison = !ok && r.status() == ExecutionStatus.OK
+                            ? OutputComparison.compare(r.stdout(), t.expected(), t.match())
+                            : null;
                     results.add(new TestResult(i + 1, name, false, ok, r.status(), t.input(), t.expected(),
-                            clip(r.stdout()), clip(r.stderr()), ok ? null : hintFor(r, false), r.timeMs()));
+                            clip(r.stdout()), clip(r.stderr()),
+                            ok || (comparison != null && r.hint() == null) ? null : hintFor(r, false), r.timeMs(),
+                            comparison));
                 }
             }
             boolean all = passed == tests.size();

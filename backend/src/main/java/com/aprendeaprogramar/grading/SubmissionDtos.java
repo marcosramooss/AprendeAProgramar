@@ -30,7 +30,9 @@ public final class SubmissionDtos {
             String actual,
             String stderr,
             String hint,
-            long timeMs) {
+            long timeMs,
+            /** Comparación línea a línea; solo en pruebas visibles que fallan por la salida. */
+            OutputComparison.Result comparison) {
     }
 
     public record SubmissionResult(

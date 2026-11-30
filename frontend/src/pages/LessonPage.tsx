@@ -1,11 +1,13 @@
 import clsx from 'clsx';
 import { ArrowLeft, ArrowRight, BookOpen, CheckCircle2, Circle, Clock, Code2, Trophy } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { useLesson } from '../api/queries';
+import { ExamBar, ExamResultCard, ExamStart } from '../components/ExamBar';
 import { ExerciseWorkspace } from '../components/ExerciseWorkspace';
 import { Markdown } from '../components/Markdown';
 import { Quiz } from '../components/Quiz';
+import { useExam } from '../store/exam';
 import { useProgress } from '../store/progress';
 import { toastXp } from '../store/toasts';
 
@@ -14,6 +16,13 @@ export function LessonPage() {
   const { data: lesson, isLoading, error } = useLesson(lessonId);
   const [tab, setTab] = useState<'teoria' | 'practica'>('teoria');
   const [activeExercise, setActiveExercise] = useState(0);
+  const [searchParams] = useSearchParams();
+  const exerciseParam = searchParams.get('ej');
+  const examActive = useExam((s) => !!s.active && s.active.lessonId === lessonId);
+  const otherExam = useExam((s) => (s.active && s.active.lessonId !== lessonId ? s.active.lessonId : null));
+  const examPassed = useExam((s) => s.active?.passed);
+  const [openedAt] = useState(() => Date.now());
+  const isDone = (id: string) => (examActive ? !!examPassed?.[id] : !!solved[id]);
 
   const quizAnswers = useProgress((s) => (lessonId ? s.quiz[lessonId] : undefined));
   const solved = useProgress((s) => s.solved);
@@ -27,6 +36,20 @@ export function LessonPage() {
     window.scrollTo(0, 0);
     if (lessonId) setLastLesson(lessonId);
   }, [lessonId, setLastLesson]);
+
+  // ?ej=<id> abre directamente la práctica en ese ejercicio (enlaces del repaso de errores).
+  useEffect(() => {
+    if (!lesson || !exerciseParam) return;
+    const i = lesson.exercises.findIndex((e) => e.id === exerciseParam);
+    if (i >= 0) {
+      setActiveExercise(i);
+      setTab('practica');
+    }
+  }, [lesson, exerciseParam]);
+
+  useEffect(() => {
+    if (examActive) setTab('practica');
+  }, [examActive]);
 
   const quizDone = !!lesson && lesson.quiz.every((_, i) => quizAnswers?.[i]?.correct);
   const exercisesDone = !!lesson && lesson.exercises.every((e) => solved[e.id]);
@@ -69,9 +92,15 @@ export function LessonPage() {
 
   return (
     <div className="lesson-page">
-      {hasExercises && (
+      {examActive && <ExamBar lesson={lesson} />}
+      {hasExercises && !examActive && (
         <div className="lesson-tabs" role="tablist">
-          <button role="tab" aria-selected={tab === 'teoria'} className={clsx(tab === 'teoria' && 'active')} onClick={() => setTab('teoria')}>
+          <button
+            role="tab"
+            aria-selected={tab === 'teoria'}
+            className={clsx(tab === 'teoria' && 'active')}
+            onClick={() => setTab('teoria')}
+          >
             <BookOpen size={16} /> Teoría
           </button>
           <button
@@ -91,8 +120,8 @@ export function LessonPage() {
         </div>
       )}
 
-      <div className={clsx('lesson-layout', hasExercises ? 'split' : 'single')}>
-        <article className={clsx('lesson-article', tab !== 'teoria' && 'mobile-hidden')}>
+      <div className={clsx('lesson-layout', examActive ? 'exam' : hasExercises ? 'split' : 'single')}>
+        <article className={clsx('lesson-article', tab !== 'teoria' && 'mobile-hidden')} hidden={examActive}>
           <nav className="breadcrumb" aria-label="Ruta">
             <Link to="/temario">Temario</Link>
             <span>/</span>
@@ -127,12 +156,13 @@ export function LessonPage() {
             </div>
             <ul>
               <li className={clsx(quizDone && 'ok')}>
-                {quizDone ? <CheckCircle2 size={16} /> : <Circle size={16} />} Responde bien todas las preguntas del test
+                {quizDone ? <CheckCircle2 size={16} /> : <Circle size={16} />} Responde bien todas las preguntas del
+                test
               </li>
               {hasExercises && (
                 <li className={clsx(exercisesDone && 'ok')}>
-                  {exercisesDone ? <CheckCircle2 size={16} /> : <Circle size={16} />} Resuelve los ejercicios ({solvedCount}/
-                  {lesson.exercises.length})
+                  {exercisesDone ? <CheckCircle2 size={16} /> : <Circle size={16} />} Resuelve los ejercicios (
+                  {solvedCount}/{lesson.exercises.length})
                   {!exercisesDone && (
                     <button className="link-btn mobile-only" onClick={() => setTab('practica')}>
                       Ir a la práctica
@@ -156,7 +186,10 @@ export function LessonPage() {
               <span />
             )}
             {lesson.next ? (
-              <Link to={`/leccion/${lesson.next.id}`} className={clsx('lesson-nav-link next', completedAt && 'primary')}>
+              <Link
+                to={`/leccion/${lesson.next.id}`}
+                className={clsx('lesson-nav-link next', completedAt && 'primary')}
+              >
                 <span>
                   <span className="muted small">Siguiente</span>
                   <strong>{lesson.next.title}</strong>
@@ -177,6 +210,17 @@ export function LessonPage() {
 
         {hasExercises && exercise && (
           <aside className={clsx('lesson-practice', tab !== 'practica' && 'mobile-hidden')} aria-label="Práctica">
+            <ExamResultCard lessonId={lesson.id} since={openedAt} />
+            {!examActive && !otherExam && (
+              <div className="practice-tools">
+                <ExamStart lesson={lesson} />
+              </div>
+            )}
+            {otherExam && (
+              <p className="callout small">
+                Tienes un examen en curso en <Link to={`/leccion/${otherExam}`}>otra lección</Link>.
+              </p>
+            )}
             {lesson.exercises.length > 1 && (
               <div className="exercise-switcher" role="tablist" aria-label="Ejercicios">
                 {lesson.exercises.map((e, i) => (
@@ -184,16 +228,16 @@ export function LessonPage() {
                     key={e.id}
                     role="tab"
                     aria-selected={i === activeExercise}
-                    className={clsx(i === activeExercise && 'active', solved[e.id] && 'solved')}
+                    className={clsx(i === activeExercise && 'active', isDone(e.id) && 'solved')}
                     onClick={() => setActiveExercise(i)}
                   >
-                    {solved[e.id] ? <CheckCircle2 size={14} /> : <span className="ex-num">{i + 1}</span>}
+                    {isDone(e.id) ? <CheckCircle2 size={14} /> : <span className="ex-num">{i + 1}</span>}
                     <span className="ex-title">{e.title}</span>
                   </button>
                 ))}
               </div>
             )}
-            <ExerciseWorkspace key={exercise.id} exercise={exercise} />
+            <ExerciseWorkspace key={exercise.id} exercise={exercise} examMode={examActive} />
           </aside>
         )}
       </div>

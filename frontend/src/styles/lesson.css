@@ -888,6 +888,208 @@
   margin-top: 3px;
 }
 
+/* ---------- Modo examen ---------- */
+.lesson-layout.exam {
+  max-width: 980px;
+  margin: 0 auto;
+}
+
+.lesson-layout.exam .lesson-practice {
+  position: static;
+  height: auto;
+  overflow: visible;
+  border-left: none;
+  background: transparent;
+}
+
+.exam-bar {
+  position: sticky;
+  top: var(--topbar-h);
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  padding: 10px clamp(16px, 3vw, 28px);
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+
+.exam-bar > svg {
+  color: var(--accent, var(--warning));
+}
+
+.exam-bar .btn {
+  margin-left: auto;
+}
+
+.exam-clock {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  font-size: 15px;
+}
+
+.exam-bar.urgent .exam-clock {
+  color: var(--danger);
+}
+
+.practice-tools {
+  display: flex;
+  justify-content: flex-end;
+  padding: 10px 16px 0;
+}
+
+.practice-tools:has(.exam-dialog) {
+  display: block;
+}
+
+.exam-dialog {
+  display: grid;
+  gap: 10px;
+}
+
+.exam-dialog p {
+  margin: 6px 0 10px;
+}
+
+.exam-durations {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.exam-result {
+  grid-template-columns: auto 1fr auto;
+  margin: 12px 16px 0;
+}
+
+.exam-note {
+  margin: 12px 0 0;
+}
+
+.solution.outline {
+  border-style: dashed;
+}
+
+/* ---------- Comparación esperado / obtenido ---------- */
+.comparison {
+  margin-bottom: 10px;
+}
+
+.comparison-summary {
+  display: flex;
+  gap: 8px;
+  margin: 0 0 8px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--danger-soft);
+  border: 1px solid color-mix(in srgb, var(--danger) 30%, transparent);
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+
+.comparison-summary svg {
+  color: var(--danger);
+  flex: none;
+  margin-top: 3px;
+}
+
+.comparison-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 13px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.comparison-table th {
+  text-align: left;
+  font-weight: 600;
+  font-size: 12px;
+  color: var(--text-muted);
+  padding: 6px 10px;
+  background: var(--surface-2);
+  border-bottom: 1px solid var(--border);
+}
+
+.comparison-table th:last-child {
+  width: 78px;
+}
+
+.comparison-table td {
+  padding: 5px 10px;
+  vertical-align: top;
+  border-bottom: 1px solid var(--border);
+  overflow-wrap: anywhere;
+}
+
+.comparison-table tr:last-child td {
+  border-bottom: none;
+}
+
+.comparison-table code {
+  white-space: pre-wrap;
+  background: none;
+  padding: 0;
+}
+
+.comparison-table mark {
+  background: color-mix(in srgb, var(--warning) 35%, transparent);
+  color: inherit;
+  border-radius: 3px;
+  padding: 0 1px;
+}
+
+.comparison-table mark.gap {
+  display: inline-block;
+  width: 2px;
+  height: 1.1em;
+  vertical-align: text-bottom;
+  background: var(--danger);
+}
+
+.comparison-table .line-no {
+  display: inline-block;
+  min-width: 1.6em;
+  margin-right: 6px;
+  color: var(--text-muted);
+  font-size: 11px;
+  text-align: right;
+}
+
+.comparison-table .line-state {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.comparison-table .line-ok .line-state {
+  color: var(--success);
+}
+
+.comparison-table .line-diff,
+.comparison-table .line-missing,
+.comparison-table .line-extra {
+  background: color-mix(in srgb, var(--danger) 7%, transparent);
+}
+
+.comparison-table .line-diff .line-state,
+.comparison-table .line-missing .line-state,
+.comparison-table .line-extra .line-state {
+  color: var(--danger);
+}
+
+.full-output > summary {
+  cursor: pointer;
+  font-size: 13px;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+}
+
 /* ---------- Responsive ---------- */
 
 @media (max-width: 1080px) {

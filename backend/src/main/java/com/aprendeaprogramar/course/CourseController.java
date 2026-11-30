@@ -39,4 +39,11 @@ public class CourseController {
     public Solution solution(@PathVariable String id) {
         return service.solution(id);
     }
+
+    /** Estructura de la solución sin el código de cada paso: pista intermedia que no resta XP. */
+    @GetMapping("/exercises/{id}/outline")
+    public Solution outline(@PathVariable String id) {
+        Solution s = service.solution(id);
+        return new Solution(s.exerciseId(), SolutionOutline.of(s.code()));
+    }
 }

@@ -1,0 +1,13 @@
+{
+  "name": "aprendeaprogramar-e2e",
+  "private": true,
+  "description": "Pruebas de extremo a extremo: abren la app en un navegador real.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.1"
+  }
+}

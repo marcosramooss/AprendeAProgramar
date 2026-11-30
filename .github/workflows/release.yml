@@ -94,8 +94,23 @@ jobs:
       - name: Compilar el JAR
         working-directory: backend
         run: chmod +x mvnw && ./mvnw -B -Papp -DskipTests package
+      - name: Notas de la versión (sección del CHANGELOG)
+        if: startsWith(github.ref, 'refs/tags/')
+        shell: bash
+        run: |
+          v="${GITHUB_REF_NAME#v}"
+          awk -v h="## [$v]" 'index($0, h) == 1 {f=1; next} /^## / || /^\[/ {f=0} f' CHANGELOG.md > notas.md
+          [ -s notas.md ] || echo "Versión $v." > notas.md
+          {
+            echo
+            echo '---'
+            echo
+            echo '**Descargas:** instalador para Windows (`.exe`), macOS (`.dmg`) y Linux (`.deb`), todos con Java incluido, o `aprendeaprogramar.jar` si ya tienes Java 21. Si el sistema avisa de que la aplicación no está reconocida, mira [cómo abrirla](https://github.com/marcosramooss/AprendeAProgramar#aplicación-no-reconocida-cómo-abrirla).'
+          } >> notas.md
+          cat notas.md
       - name: Adjuntar a la Release
         if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
         with:
+          body_path: notas.md
           files: backend/target/aprendeaprogramar.jar

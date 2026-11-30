@@ -17,6 +17,7 @@ import { LessonPage } from './pages/LessonPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { NotesPage } from './pages/NotesPage';
 import { PlaygroundPage } from './pages/PlaygroundPage';
+import { ProgressPage } from './pages/ProgressPage';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -34,6 +35,7 @@ const router = createBrowserRouter([
       { path: '/apuntes', element: <NotesPage /> },
       { path: '/apuntes/:lessonId', element: <NotesPage /> },
       { path: '/playground', element: <PlaygroundPage /> },
+      { path: '/progreso', element: <ProgressPage /> },
       { path: '*', element: <NotFoundPage /> },
     ],
   },

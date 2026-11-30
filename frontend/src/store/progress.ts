@@ -8,6 +8,21 @@ export interface QuizAnswer {
   firstTry: boolean;
 }
 
+export interface FailureInfo {
+  at: string;
+  reason: string;
+}
+
+export interface ExamResult {
+  lessonId: string;
+  lessonTitle: string;
+  at: string;
+  minutes: number;
+  passed: number;
+  total: number;
+  score: number;
+}
+
 export interface SolvedInfo {
   at: string;
   attempts: number;
@@ -24,6 +39,9 @@ interface ProgressState {
   quiz: Record<string, Record<number, QuizAnswer>>;
   activity: string[];
   lastLessonId?: string;
+  /** Último fallo de cada ejercicio sin resolver, para el repaso de errores. */
+  failures: Record<string, FailureInfo>;
+  exams: ExamResult[];
 
   touch: () => void;
   setLastLesson: (lessonId: string) => void;
@@ -31,6 +49,9 @@ interface ProgressState {
   resetCode: (key: string) => void;
   answerQuiz: (lessonId: string, index: number, choice: number, correct: boolean) => number;
   registerAttempt: (exerciseId: string) => void;
+  registerFailure: (exerciseId: string, reason: string) => void;
+  saveExam: (result: ExamResult) => void;
+  importData: (data: unknown) => void;
   markSolved: (exerciseId: string, xp: number) => number;
   markSolutionViewed: (exerciseId: string) => void;
   completeLesson: (lessonId: string) => number;
@@ -47,7 +68,36 @@ const initial = {
   quiz: {},
   activity: [] as string[],
   lastLessonId: undefined,
+  failures: {},
+  exams: [] as ExamResult[],
 };
+
+/** Campos que se guardan al exportar el progreso. */
+export const PROGRESS_KEYS = Object.keys(initial) as (keyof typeof initial)[];
+export const EXPORT_FORMAT = 'aprendeaprogramar-progreso';
+
+/** Comprueba y limpia un progreso importado; lanza un Error con un mensaje legible si no es válido. */
+export function parseImport(data: unknown): Partial<typeof initial> {
+  if (!data || typeof data !== 'object') throw new Error('El archivo no contiene un progreso válido.');
+  const obj = data as Record<string, unknown>;
+  const body = (obj.format === EXPORT_FORMAT ? obj.progress : obj) as Record<string, unknown> | undefined;
+  if (!body || typeof body !== 'object' || typeof body.xp !== 'number' || typeof body.solved !== 'object') {
+    throw new Error('El archivo no es una copia de progreso de AprendeAProgramar.');
+  }
+  const out: Record<string, unknown> = {};
+  for (const k of PROGRESS_KEYS) {
+    const v = body[k];
+    if (v === undefined) continue;
+    const expected = initial[k];
+    const ok = Array.isArray(expected)
+      ? Array.isArray(v)
+      : expected === undefined
+        ? typeof v === 'string'
+        : typeof v === typeof expected && !Array.isArray(v);
+    if (ok) out[k] = v;
+  }
+  return out as Partial<typeof initial>;
+}
 
 function withActivity(activity: string[]): string[] {
   const today = dayKey();
@@ -84,7 +134,10 @@ export const useProgress = create<ProgressState>()(
           activity: withActivity(s.activity),
           quiz: {
             ...s.quiz,
-            [lessonId]: { ...lessonQuiz, [index]: { choice, correct, firstTry: previous ? previous.firstTry : firstTry } },
+            [lessonId]: {
+              ...lessonQuiz,
+              [index]: { choice, correct, firstTry: previous ? previous.firstTry : firstTry },
+            },
           },
         }));
         return gained;
@@ -95,6 +148,13 @@ export const useProgress = create<ProgressState>()(
           attempts: { ...s.attempts, [exerciseId]: (s.attempts[exerciseId] ?? 0) + 1 },
           activity: withActivity(s.activity),
         })),
+
+      registerFailure: (exerciseId, reason) =>
+        set((s) => ({ failures: { ...s.failures, [exerciseId]: { at: new Date().toISOString(), reason } } })),
+
+      saveExam: (result) => set((s) => ({ exams: [...s.exams, result].slice(-50) })),
+
+      importData: (data) => set({ ...initial, ...parseImport(data) }),
 
       markSolved: (exerciseId, xp) => {
         const s = get();

@@ -1,6 +1,14 @@
 import clsx from 'clsx';
-import { AlertTriangle, CheckCircle2, Clock, Lightbulb, Lock, Terminal, XCircle } from 'lucide-react';
-import type { CompilerDiagnostic, ExecutionResult, ExecutionStatus, SubmissionResult, TestResult } from '../api/types';
+import { AlertTriangle, CheckCircle2, Clock, Lightbulb, Lock, Search, Terminal, XCircle } from 'lucide-react';
+import type {
+  CompilerDiagnostic,
+  ExecutionResult,
+  ExecutionStatus,
+  LineState,
+  OutputComparison,
+  SubmissionResult,
+  TestResult,
+} from '../api/types';
 
 const STATUS: Record<ExecutionStatus, { label: string; tone: string }> = {
   OK: { label: 'Ejecutado', tone: 'ok' },
@@ -124,19 +132,15 @@ function TestCard({ test }: { test: TestResult }) {
                 <pre>{test.input}</pre>
               </div>
             )}
-            <div className="io-grid">
-              <div className="io">
-                <span className="io-label">Salida esperada</span>
-                <pre>{test.expected}</pre>
-              </div>
-              <div className="io">
-                <span className="io-label">Tu salida</span>
-                <pre className={clsx(!test.passed && 'mismatch')}>
-                  {test.actual || <span className="muted">(vacía)</span>}
-                  {test.stderr && <span className="stderr">{test.stderr}</span>}
-                </pre>
-              </div>
-            </div>
+            {test.comparison && <ComparisonView comparison={test.comparison} />}
+            {test.comparison ? (
+              <details className="full-output">
+                <summary>Ver la salida completa</summary>
+                <OutputPanes test={test} />
+              </details>
+            ) : (
+              <OutputPanes test={test} />
+            )}
           </div>
         )}
         {test.hint && (
@@ -146,6 +150,102 @@ function TestCard({ test }: { test: TestResult }) {
         )}
       </details>
     </li>
+  );
+}
+
+function OutputPanes({ test }: { test: TestResult }) {
+  return (
+    <div className="io-grid">
+      <div className="io">
+        <span className="io-label">Salida esperada</span>
+        <pre>{test.expected}</pre>
+      </div>
+      <div className="io">
+        <span className="io-label">Tu salida</span>
+        <pre className={clsx(!test.passed && 'mismatch')}>
+          {test.actual || <span className="muted">(vacía)</span>}
+          {test.stderr && <span className="stderr">{test.stderr}</span>}
+        </pre>
+      </div>
+    </div>
+  );
+}
+
+const STATE_LABEL: Record<LineState, string> = {
+  OK: 'Coincide',
+  DIFF: 'Distinta',
+  MISSING: 'Falta',
+  EXTRA: 'Sobra',
+};
+
+/** Resumen de la primera diferencia y tabla línea a línea esperado / obtenido. */
+export function ComparisonView({ comparison }: { comparison: OutputComparison }) {
+  return (
+    <div className="comparison">
+      <p className="comparison-summary">
+        <Search size={14} /> {comparison.summary}
+      </p>
+      <table className="comparison-table">
+        <thead>
+          <tr>
+            <th scope="col">Se esperaba</th>
+            <th scope="col">Tu programa muestra</th>
+            <th scope="col">
+              <span className="sr-only">Estado</span>
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {comparison.lines.map((l, i) => (
+            <tr key={i} className={`line-${l.state.toLowerCase()}`}>
+              <td>
+                {l.expected == null ? (
+                  <span className="muted">—</span>
+                ) : (
+                  <LineText text={l.expected} other={l.state === 'DIFF' ? l.actual : null} />
+                )}
+              </td>
+              <td>
+                {l.actual == null ? (
+                  <span className="muted">(no aparece)</span>
+                ) : (
+                  <>
+                    {l.actualLine > 0 && <span className="line-no">{l.actualLine}</span>}
+                    <LineText text={l.actual} other={l.state === 'DIFF' ? l.expected : null} />
+                  </>
+                )}
+              </td>
+              <td className="line-state">{STATE_LABEL[l.state]}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+/** Muestra una línea resaltando la parte que cambia respecto a la otra (prefijo y sufijo comunes aparte). */
+function LineText({ text, other }: { text: string; other?: string | null }) {
+  const shown = text === '' ? '(línea vacía)' : text;
+  if (other == null || text === '') {
+    return <code className={clsx(text === '' && 'muted')}>{shown}</code>;
+  }
+  let start = 0;
+  while (start < text.length && start < other.length && text[start] === other[start]) start++;
+  let end = 0;
+  while (
+    end < text.length - start &&
+    end < other.length - start &&
+    text[text.length - 1 - end] === other[other.length - 1 - end]
+  )
+    end++;
+  const middle = text.slice(start, text.length - end);
+  return (
+    <code>
+      {text.slice(0, start)}
+      {middle ? <mark>{middle.replace(/ /g, '·')}</mark> : <mark className="gap" title="Aquí falta algo" />}
+      {text.slice(text.length - end)}
+    </code>
   );
 }
 

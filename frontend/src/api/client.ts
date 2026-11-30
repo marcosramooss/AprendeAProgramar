@@ -1,3 +1,4 @@
+import { useToasts } from '../store/toasts';
 import type { CourseOverview, ExecutionResult, LessonDetail, NotesOverview, Solution, SubmissionResult } from './types';
 
 export class ApiError extends Error {
@@ -9,8 +10,29 @@ export class ApiError extends Error {
   }
 }
 
+/** Si una petición tarda tanto, probablemente el servidor gratuito estaba dormido y está arrancando. */
+const SLOW_MS = 6000;
+/** Render duerme el servicio gratuito tras ~15 min sin uso: solo entonces tiene sentido el aviso. */
+const IDLE_MS = 10 * 60_000;
+let lastResponseAt = 0;
+let slowNoticeAt = 0;
+
+function notifySlowServer(startedAt: number) {
+  const idle = lastResponseAt === 0 || startedAt - lastResponseAt > IDLE_MS;
+  if (!idle || slowNoticeAt > lastResponseAt) return;
+  slowNoticeAt = Date.now();
+  useToasts.getState().push({
+    kind: 'info',
+    title: 'El servidor se está despertando…',
+    description: 'La versión online duerme si nadie la usa. La primera respuesta puede tardar hasta un minuto.',
+    duration: 15000,
+  });
+}
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   let response: Response;
+  const startedAt = Date.now();
+  const slowTimer = window.setTimeout(() => notifySlowServer(startedAt), SLOW_MS);
   try {
     response = await fetch(path, {
       ...init,
@@ -18,7 +40,10 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     });
   } catch {
     throw new ApiError('No se puede conectar con el servidor. Comprueba tu conexión.', 0);
+  } finally {
+    window.clearTimeout(slowTimer);
   }
+  lastResponseAt = Date.now();
   if (!response.ok) {
     let detail = `Error ${response.status}`;
     try {
@@ -45,4 +70,5 @@ export const api = {
       body: JSON.stringify({ code }),
     }),
   solution: (exerciseId: string) => request<Solution>(`/api/exercises/${encodeURIComponent(exerciseId)}/solution`),
+  outline: (exerciseId: string) => request<Solution>(`/api/exercises/${encodeURIComponent(exerciseId)}/outline`),
 };

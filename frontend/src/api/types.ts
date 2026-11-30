@@ -122,6 +122,21 @@ export interface TestResult {
   stderr?: string;
   hint?: string;
   timeMs: number;
+  comparison?: OutputComparison | null;
+}
+
+export type LineState = 'OK' | 'DIFF' | 'MISSING' | 'EXTRA';
+
+export interface LineCheck {
+  expected?: string | null;
+  actual?: string | null;
+  actualLine: number;
+  state: LineState;
+}
+
+export interface OutputComparison {
+  summary: string;
+  lines: LineCheck[];
 }
 
 export interface SubmissionResult {

@@ -63,8 +63,12 @@ corrige contra pruebas visibles y ocultas. No es una simulación: es Java de ver
 | ⌨️ **Autocompletado como en Eclipse** | Al escribir `.` aparecen los métodos con su firma (`String`, `ArrayList`, `HashMap`, `Math`, `System.out`… y las clases del propio alumno); **Ctrl+Espacio** muestra variables, clases y plantillas (`sysout`, `main`, `fori`, `foreach`, `try`, `leer`, `menu`…), y al elegir una clase de `java.util` o `java.io` se añade su `import`. |
 | 🧭 **Errores que se entienden** | Pistas en español para los errores de compilación y excepciones más comunes (`';' expected`, `cannot find symbol`, `NumberFormatException`…), marcados en la línea exacta. |
 | ✅ **Corrección flexible** | Ignora los mensajes con los que se piden datos, las mayúsculas, las tildes y la coma/punto decimal. |
+| 🔍 **Qué falla, línea a línea** | Si una prueba falla, compara lo esperado con lo que muestra tu programa, resalta la diferencia y la explica («solo cambian mayúsculas», «sobra una línea», «aparece en otro orden»…). |
+| 🪜 **Ayuda por niveles** | Pistas → **esquema de la solución** (la estructura sin el código de cada paso, sin perder XP) → solución completa. |
+| ⏱️ **Modo examen** | Reloj de 30 a 120 minutos, sin teoría, pistas ni solución, y nota sobre 10 al terminar. |
+| 📈 **Mi progreso** | Repaso de los ejercicios que más te han costado, historial de exámenes y **copia de seguridad** del progreso para pasarlo a otro equipo. |
 | 📝 **Apuntes con vista de IDE** | Resumen automático de cada lección con explorador de archivos, índice, búsqueda global (`/`) e impresión a PDF. |
-| 🧪 **Tests por lección** | Preguntas con explicación, pistas progresivas y solución (sin XP si se consulta antes de resolver). |
+| 🧪 **Tests por lección** | Preguntas con explicación al final de cada lección. |
 | 🏆 **Gamificación** | XP, niveles, racha diaria y lección siguiente sugerida. |
 | 🛝 **Playground** | Editor libre con plantillas para practicar lo que quieras. |
 | 🎨 **Cuidado al detalle** | Tema claro y oscuro, diseño adaptado a móvil y accesible por teclado. |
@@ -109,7 +113,10 @@ corrige contra pruebas visibles y ocultas. No es una simulación: es Java de ver
 ### Online, sin instalar nada
 
 Abre **https://aprendeaprogramar.onrender.com**. Está en el plan gratuito de Render: si nadie la ha
-usado en un rato, la primera visita tarda cerca de un minuto en despertar.
+usado en un rato, la primera visita tarda cerca de un minuto en despertar (la app lo avisa).
+
+Tu progreso se guarda en el navegador. Para pasarlo a otro equipo o a la versión instalada, usa
+**Progreso → Exportar progreso** y luego **Importar progreso** en el otro sitio.
 
 ### Descargar e instalar (recomendado)
 
@@ -120,11 +127,25 @@ sin conexión a Internet.
 | Sistema | Fichero | Cómo abrirlo |
 |---|---|---|
 | **Windows** | `AprendeAProgramar-x.y.z.exe` | Instálalo y abre *AprendeAProgramar* desde el menú Inicio o el escritorio. |
-| **macOS** | `AprendeAProgramar-x.y.z.dmg` | Arrastra la app a *Aplicaciones*. La primera vez: clic derecho → *Abrir* (no está firmada). |
+| **macOS** | `AprendeAProgramar-x.y.z.dmg` | Arrastra la app a *Aplicaciones* y ábrela como se explica abajo. |
 | **Linux** | `aprendeaprogramar_x.y.z_amd64.deb` | `sudo apt install ./aprendeaprogramar_*.deb` y ábrela desde el menú. |
 
 Al abrirla se inicia el servidor y **se abre tu navegador** en http://localhost:8080. Para cerrarla, cierra
 la ventana de la consola (en Windows) o sal de la app.
+
+#### «Aplicación no reconocida»: cómo abrirla
+
+Los instaladores no están firmados con un certificado de pago, así que el sistema avisa la primera vez.
+Es normal; el código es abierto y los instaladores se generan en GitHub Actions a partir de él.
+
+- **Windows (SmartScreen):** en «Windows protegió su PC» pulsa **Más información → Ejecutar de todas formas**.
+  Si tienes activado el *Control inteligente de aplicaciones* y lo bloquea sin opción, usa el `.jar` con Java 21
+  (`java -jar aprendeaprogramar.jar`) o la versión online.
+- **macOS (Gatekeeper):** clic derecho sobre la app → **Abrir** → **Abrir**. En macOS 15 o posterior, si no aparece
+  la opción: *Ajustes del Sistema → Privacidad y seguridad → Abrir igualmente*.
+- **Linux:** no hay aviso; si tu navegador marca el `.deb`, elige *Conservar*.
+
+Las novedades de cada versión están en el [CHANGELOG](CHANGELOG.md).
 
 > Los instaladores se generan solos con GitHub Actions cada vez que se publica una versión
 > (`git tag v1.2.0 && git push --tags`).
@@ -292,6 +313,7 @@ lessons:
 | `GET` | `/api/lessons/{id}` | Lección completa (sin tests ocultos ni soluciones) |
 | `POST` | `/api/run` | `{ code, stdin }` → compila y ejecuta |
 | `POST` | `/api/exercises/{id}/submit` | `{ code }` → corrige con todas las pruebas |
+| `GET` | `/api/exercises/{id}/outline` | Esquema de la solución (estructura sin el código de cada paso) |
 | `GET` | `/api/exercises/{id}/solution` | Solución propuesta |
 | `GET` | `/api/notes` | Apuntes resumidos de todo el temario |
 | `GET` | `/actuator/health` | Estado del servicio |

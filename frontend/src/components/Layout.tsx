@@ -1,4 +1,15 @@
-import { BookOpen, Code2, Flame, LayoutDashboard, Moon, NotebookText, Sparkles, Sun, TerminalSquare } from 'lucide-react';
+import {
+  BookOpen,
+  ChartNoAxesColumn,
+  Code2,
+  Flame,
+  LayoutDashboard,
+  Moon,
+  NotebookText,
+  Sparkles,
+  Sun,
+  TerminalSquare,
+} from 'lucide-react';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { useEffect } from 'react';
 import { computeStreak } from '../lib/gamification';
@@ -48,6 +59,10 @@ export function Layout() {
             <NavLink to="/playground">
               <TerminalSquare size={16} />
               <span>Playground</span>
+            </NavLink>
+            <NavLink to="/progreso">
+              <ChartNoAxesColumn size={16} />
+              <span>Progreso</span>
             </NavLink>
           </nav>
           <div className="topbar-right">

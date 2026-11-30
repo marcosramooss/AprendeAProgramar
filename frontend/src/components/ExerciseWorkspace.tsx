@@ -1,10 +1,11 @@
 import { useMutation } from '@tanstack/react-query';
 import type { ReactCodeMirrorRef } from '@uiw/react-codemirror';
 import clsx from 'clsx';
-import { CheckCircle2, Eye, Lightbulb, Loader2, Play, RotateCcw, Send, Sparkles } from 'lucide-react';
+import { CheckCircle2, Eye, Lightbulb, ListTree, Loader2, Play, RotateCcw, Send, Sparkles } from 'lucide-react';
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { api, ApiError } from '../api/client';
 import type { ExecutionResult, ExerciseView, SubmissionResult } from '../api/types';
+import { useExam } from '../store/exam';
 import { useProgress } from '../store/progress';
 import { toastXp } from '../store/toasts';
 import { jumpToLine } from '../lib/editor';
@@ -25,7 +26,21 @@ const FALLBACK = `public class Main {
 
 type Output = { kind: 'run'; data: ExecutionResult } | { kind: 'submit'; data: SubmissionResult } | null;
 
-export function ExerciseWorkspace({ exercise }: { exercise: ExerciseView }) {
+/** Motivo resumido del fallo de una entrega, para el repaso de errores. */
+function failureReason(r: SubmissionResult): string {
+  if (r.status === 'COMPILE_ERROR' && r.results.length === 0) {
+    const d = r.diagnostics.find((x) => x.severity === 'ERROR');
+    return d ? `No compila (línea ${d.line}): ${d.message}` : 'No compila';
+  }
+  const t = r.results.find((x) => !x.passed);
+  if (!t) return 'Falla alguna prueba';
+  if (t.status === 'TIMEOUT') return `«${t.name}»: tarda demasiado (¿bucle infinito?)`;
+  if (t.status === 'RUNTIME_ERROR') return `«${t.name}»: error de ejecución`;
+  if (t.comparison) return `«${t.name}»: ${t.comparison.summary}`;
+  return t.hidden ? `Falla la prueba oculta «${t.name}»` : `«${t.name}»: la salida no coincide`;
+}
+
+export function ExerciseWorkspace({ exercise, examMode = false }: { exercise: ExerciseView; examMode?: boolean }) {
   const codeKey = `ex:${exercise.id}`;
   const saved = useProgress((s) => s.code[codeKey]);
   const saveCode = useProgress((s) => s.saveCode);
@@ -35,6 +50,8 @@ export function ExerciseWorkspace({ exercise }: { exercise: ExerciseView }) {
   const registerAttempt = useProgress((s) => s.registerAttempt);
   const markSolved = useProgress((s) => s.markSolved);
   const markSolutionViewed = useProgress((s) => s.markSolutionViewed);
+  const registerFailure = useProgress((s) => s.registerFailure);
+  const markExamPassed = useExam((s) => s.markPassed);
   const touch = useProgress((s) => s.touch);
 
   const starter = exercise.starterCode ?? FALLBACK;
@@ -44,6 +61,7 @@ export function ExerciseWorkspace({ exercise }: { exercise: ExerciseView }) {
   const [error, setError] = useState<string | null>(null);
   const [hintsShown, setHintsShown] = useState(0);
   const [solution, setSolution] = useState<string | null>(null);
+  const [outline, setOutline] = useState<string | null>(null);
   const [confirmSolution, setConfirmSolution] = useState(false);
   const editorRef = useRef<ReactCodeMirrorRef | null>(null);
   const consoleRef = useRef<HTMLDivElement>(null);
@@ -55,6 +73,7 @@ export function ExerciseWorkspace({ exercise }: { exercise: ExerciseView }) {
     setError(null);
     setHintsShown(0);
     setSolution(null);
+    setOutline(null);
     setConfirmSolution(false);
   }, [exercise.id]);
 
@@ -91,6 +110,9 @@ export function ExerciseWorkspace({ exercise }: { exercise: ExerciseView }) {
       if (data.passed) {
         const gained = markSolved(exercise.id, data.xp);
         toastXp(gained, `Ejercicio «${exercise.title}» superado`);
+        if (examMode) markExamPassed(exercise.id);
+      } else {
+        registerFailure(exercise.id, failureReason(data));
       }
       showConsole();
     },
@@ -112,6 +134,16 @@ export function ExerciseWorkspace({ exercise }: { exercise: ExerciseView }) {
     }
   };
 
+  const revealOutline = async () => {
+    try {
+      const s = await api.outline(exercise.id);
+      setOutline(s.code);
+    } catch (e) {
+      setError(e instanceof ApiError ? e.message : 'No se pudo cargar el esquema');
+    }
+  };
+
+  const hintsDone = hintsShown >= exercise.hints.length;
   const diagnostics = output?.data.diagnostics ?? [];
 
   return (
@@ -120,7 +152,9 @@ export function ExerciseWorkspace({ exercise }: { exercise: ExerciseView }) {
         <div className="ws-title">
           <h3>{exercise.title}</h3>
           <div className="ws-badges">
-            <span className={`badge badge-${exercise.difficulty.toLowerCase()}`}>{DIFFICULTY_LABEL[exercise.difficulty]}</span>
+            <span className={`badge badge-${exercise.difficulty.toLowerCase()}`}>
+              {DIFFICULTY_LABEL[exercise.difficulty]}
+            </span>
             <span className="badge">
               <Sparkles size={11} /> {exercise.xp} XP
             </span>
@@ -182,60 +216,86 @@ export function ExerciseWorkspace({ exercise }: { exercise: ExerciseView }) {
               </details>
             ))}
             <p className="muted small">
-              Al pulsar <strong>Ejecutar</strong> tu programa encuentra estos ficheros en su carpeta de trabajo:
-              ábrelos con su nombre, por ejemplo <code>new FileReader("{exercise.files[0].name}")</code>.
+              Al pulsar <strong>Ejecutar</strong> tu programa encuentra estos ficheros en su carpeta de trabajo: ábrelos
+              con su nombre, por ejemplo <code>new FileReader("{exercise.files[0].name}")</code>.
             </p>
           </div>
         )}
 
-        <div className="assist">
-          {exercise.hints.slice(0, hintsShown).map((h, i) => (
-            <div className="hint" key={i}>
-              <Lightbulb size={15} />
-              <Markdown>{h}</Markdown>
+        {examMode ? (
+          <p className="muted small exam-note">Modo examen: sin pistas, esquema ni solución.</p>
+        ) : (
+          <div className="assist">
+            {exercise.hints.slice(0, hintsShown).map((h, i) => (
+              <div className="hint" key={i}>
+                <Lightbulb size={15} />
+                <Markdown>{h}</Markdown>
+              </div>
+            ))}
+            <div className="assist-actions">
+              {hintsShown < exercise.hints.length && (
+                <button className="btn btn-sm btn-ghost" onClick={() => setHintsShown(hintsShown + 1)}>
+                  <Lightbulb size={14} /> {hintsShown === 0 ? 'Ver una pista' : 'Otra pista'} ({hintsShown}/
+                  {exercise.hints.length})
+                </button>
+              )}
+              {hintsDone && !outline && !solution && (
+                <button
+                  className="btn btn-sm btn-ghost"
+                  onClick={revealOutline}
+                  title="Estructura de la solución sin el código de cada paso. No resta XP."
+                >
+                  <ListTree size={14} /> Ver el esquema
+                </button>
+              )}
+              {!solution && !confirmSolution && (
+                <button
+                  className="btn btn-sm btn-ghost"
+                  onClick={() => (solved ? revealSolution() : setConfirmSolution(true))}
+                >
+                  <Eye size={14} /> Ver solución
+                </button>
+              )}
             </div>
-          ))}
-          <div className="assist-actions">
-            {hintsShown < exercise.hints.length && (
-              <button className="btn btn-sm btn-ghost" onClick={() => setHintsShown(hintsShown + 1)}>
-                <Lightbulb size={14} /> {hintsShown === 0 ? 'Ver una pista' : 'Otra pista'} ({hintsShown}/{exercise.hints.length})
-              </button>
+            {outline && !solution && (
+              <div className="solution outline">
+                <div className="solution-head">
+                  <strong>Esquema de la solución</strong>
+                  <span className="muted small">Cada «// …» es un paso que te toca escribir.</span>
+                </div>
+                <Markdown>{'```java\n' + outline.trimEnd() + '\n```'}</Markdown>
+              </div>
             )}
-            {!solution && !confirmSolution && (
-              <button className="btn btn-sm btn-ghost" onClick={() => (solved ? revealSolution() : setConfirmSolution(true))}>
-                <Eye size={14} /> Ver solución
-              </button>
+            {confirmSolution && (
+              <div className="callout">
+                <span>
+                  Si ves la solución antes de resolverlo, el ejercicio no sumará XP. Inténtalo un poco más: equivocarse
+                  es parte de aprender.
+                </span>
+                <div className="callout-actions">
+                  <button className="btn btn-sm" onClick={() => setConfirmSolution(false)}>
+                    Seguir intentándolo
+                  </button>
+                  <button className="btn btn-sm btn-ghost" onClick={revealSolution}>
+                    Ver igualmente
+                  </button>
+                </div>
+              </div>
+            )}
+            {solution && (
+              <div className="solution">
+                <div className="solution-head">
+                  <strong>Solución propuesta</strong>
+                  <button className="btn btn-sm" onClick={() => updateCode(solution)}>
+                    Copiar al editor
+                  </button>
+                </div>
+                <Markdown>{'```java\n' + solution.trimEnd() + '\n```'}</Markdown>
+                {viewedSolution && !solved && <p className="muted small">Este ejercicio ya no sumará XP.</p>}
+              </div>
             )}
           </div>
-          {confirmSolution && (
-            <div className="callout">
-              <span>
-                Si ves la solución antes de resolverlo, el ejercicio no sumará XP. Inténtalo un poco más: equivocarse es parte
-                de aprender.
-              </span>
-              <div className="callout-actions">
-                <button className="btn btn-sm" onClick={() => setConfirmSolution(false)}>
-                  Seguir intentándolo
-                </button>
-                <button className="btn btn-sm btn-ghost" onClick={revealSolution}>
-                  Ver igualmente
-                </button>
-              </div>
-            </div>
-          )}
-          {solution && (
-            <div className="solution">
-              <div className="solution-head">
-                <strong>Solución propuesta</strong>
-                <button className="btn btn-sm" onClick={() => updateCode(solution)}>
-                  Copiar al editor
-                </button>
-              </div>
-              <Markdown>{'```java\n' + solution.trimEnd() + '\n```'}</Markdown>
-              {viewedSolution && !solved && <p className="muted small">Este ejercicio ya no sumará XP.</p>}
-            </div>
-          )}
-        </div>
+        )}
       </div>
 
       <div className="editor-shell">

@@ -52,6 +52,20 @@ public final class OutputMatcher {
         return true;
     }
 
+    /** Si dos líneas sueltas coinciden con las reglas del modo exacto ({@code lenient=false}) o flexible. */
+    static boolean lineEquals(String actual, String expected, boolean lenient) {
+        return normalize(actual, lenient).equals(normalize(expected, lenient));
+    }
+
+    /** Si una línea de la salida contiene la esperada, con las reglas del modo CONTAINS. */
+    static boolean lineContains(String actualLine, String expectedLine) {
+        return normalize(actualLine, true).contains(normalize(expectedLine, true));
+    }
+
+    static String normalizeLenient(String line) {
+        return normalize(line, true);
+    }
+
     static List<String> lines(String text, boolean lenient) {
         String t = text == null ? "" : text.replace("\r\n", "\n").replace('\r', '\n');
         List<String> result = Arrays.stream(t.split("\n", -1))
