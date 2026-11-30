@@ -165,6 +165,46 @@ class JavaCodeRunnerTest {
     }
 
     @Test
+    void variosLectoresDeTecladoNoSeRobanLaEntrada() {
+        ExecutionResult r = runner.compileAndRun("""
+                import java.io.*;
+                public class Varios {
+                    static String pedir(String msg) throws IOException {
+                        BufferedReader otro = new BufferedReader(new InputStreamReader(System.in));
+                        System.out.print(msg);
+                        return otro.readLine();
+                    }
+                    public static void main(String[] args) throws IOException {
+                        BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+                        String a = leer.readLine();
+                        String b = pedir("B: ");
+                        int c = Lecturas.leerEntero("C: ");
+                        java.util.Scanner sc = new java.util.Scanner(System.in);
+                        String d = sc.nextLine();
+                        System.out.println(a + "-" + b + "-" + c + "-" + d);
+                    }
+                }
+                """, "uno\ndos\n3\ncuatro\n");
+        assertThat(r.status()).isEqualTo(ExecutionStatus.OK);
+        assertThat(r.stdout()).contains("uno-dos-3-cuatro");
+    }
+
+    @Test
+    void elRastroDeLaExcepcionNoMuestraElLanzador() {
+        ExecutionResult r = runner.compileAndRun("""
+                public class Falla {
+                    public static void main(String[] args) {
+                        int[] v = new int[2];
+                        v[5] = 1;
+                    }
+                }
+                """, "");
+        assertThat(r.status()).isEqualTo(ExecutionStatus.RUNTIME_ERROR);
+        assertThat(r.stderr()).contains("Exception in thread \"main\" java.lang.ArrayIndexOutOfBoundsException")
+                .contains("at Falla.main").doesNotContain("aap.runtime").doesNotContain("reflect");
+    }
+
+    @Test
     void leeFicherosDeDatosConRutaRelativa() {
         ExecutionResult r = runner.compileAndRun("""
                 import java.io.*;

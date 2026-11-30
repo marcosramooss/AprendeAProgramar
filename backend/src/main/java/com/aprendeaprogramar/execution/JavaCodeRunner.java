@@ -69,6 +69,38 @@ public class JavaCodeRunner {
         }
         this.javaBinary = Path.of(System.getProperty("java.home"), "bin", "java");
         this.lecturasSource = loadResource("/runtime/Lecturas.java");
+        this.launcherDir = compileLauncher();
+    }
+
+    private static final String LAUNCHER = "aap.runtime.Lanzador";
+    private final Path launcherDir;
+
+    /**
+     * Compila una sola vez el lanzador que hace que System.in entregue la entrada
+     * línea a línea (como una consola) a los programas de los alumnos.
+     */
+    private Path compileLauncher() {
+        try {
+            Path dir = Files.createTempDirectory("aap-lanzador-");
+            Path src = dir.resolve("src").resolve("Lanzador.java");
+            Path out = dir.resolve("classes");
+            Files.createDirectories(src.getParent());
+            Files.createDirectories(out);
+            Files.writeString(src, loadResource("/runtime/Lanzador.java"), StandardCharsets.UTF_8);
+            DiagnosticCollector<JavaFileObject> collector = new DiagnosticCollector<>();
+            try (StandardJavaFileManager fm = compiler.getStandardFileManager(collector, Locale.ROOT, StandardCharsets.UTF_8)) {
+                boolean ok = compiler.getTask(null, fm, collector,
+                        List.of("-d", out.toString(), "-encoding", "UTF-8", "-proc:none"), null,
+                        fm.getJavaFileObjectsFromPaths(List.of(src))).call();
+                if (!ok) {
+                    throw new IllegalStateException("No se ha podido compilar el lanzador: " + collector.getDiagnostics());
+                }
+            }
+            Runtime.getRuntime().addShutdownHook(new Thread(() -> deleteRecursively(dir)));
+            return out;
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
     }
 
     private static String loadResource(String path) {
@@ -307,7 +339,8 @@ public class JavaCodeRunner {
                 "-Dstderr.encoding=UTF-8",
                 "-Duser.language=es",
                 "-Duser.country=ES",
-                "-cp", program.classesDir.toString(),
+                "-cp", program.classesDir + java.io.File.pathSeparator + launcherDir,
+                LAUNCHER,
                 program.mainClass);
         ProcessBuilder pb = new ProcessBuilder(cmd).directory(runDir.toFile());
         pb.environment().clear();
