@@ -686,3 +686,978 @@ lessons:
               Opción no válida
               ¡Hasta luego!
             hidden: true
+
+  - id: practica-while
+    title: "Práctica de clase: while y do-while"
+    summary: Bucles que repiten hasta que se cumple una condición.
+    minutes: 40
+    content: |
+      ## Ejercicios de while y do-while
+
+      Ejercicios de la relación **1.9 Estructuras de control** (bucles). La pregunta clave en cada uno es: **¿cuándo termina el bucle?**
+
+      - Al llegar a un valor (`N`).
+      - Cuando el usuario introduce un valor especial (`0`, `-1`, un espacio...).
+      - Cuando el usuario responde `n` a *¿Desea continuar?*.
+
+      ## Plantilla con valor centinela
+
+      ```java
+      int numero = Integer.parseInt(leer.readLine());
+      while (numero != 0) {
+          // procesar numero
+          numero = Integer.parseInt(leer.readLine());
+      }
+      ```
+
+      ## Contadores y acumuladores
+
+      ```java
+      int contador = 0;   // cuántos
+      int suma = 0;       // cuánto suman
+      ...
+      contador++;
+      suma += numero;
+      ```
+    exercises:
+      - id: clase-wh-25
+        title: Múltiplos de 5
+        difficulty: facil
+        statement: |
+          Pide un número `N` y muestra los múltiplos de 5 entre 1 y `N` en una sola línea, seguidos de cuántos hay:
+
+          ```text
+          Múltiplos de 5: 5 10 15 20 (4 en total)
+          ```
+        starterCode: &starterBucle |
+          package EstructurasControl;
+
+          import java.io.*;
+
+          public class Ejercicio {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+
+              }
+          }
+        solution: |
+          package EstructurasControl;
+
+          import java.io.*;
+
+          public class Ejercicio {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+
+                  System.out.print("Introduce N: ");
+                  int n = Integer.parseInt(leer.readLine());
+
+                  System.out.print("Múltiplos de 5:");
+                  int multiplo = 5;
+                  int contador = 0;
+                  while (multiplo <= n) {
+                      System.out.print(" " + multiplo);
+                      contador++;
+                      multiplo += 5;
+                  }
+                  System.out.println(" (" + contador + " en total)");
+              }
+          }
+        hints:
+          - Empieza en 5 y suma de 5 en 5 mientras no te pases de `N`.
+        tests:
+          - name: Hasta 20
+            input: "20\n"
+            expected: "Múltiplos de 5: 5 10 15 20 (4 en total)"
+          - name: Ninguno
+            input: "3\n"
+            expected: "Múltiplos de 5: (0 en total)"
+          - name: Hasta 27
+            input: "27\n"
+            expected: "Múltiplos de 5: 5 10 15 20 25 (5 en total)"
+            hidden: true
+      - id: clase-wh-27
+        title: Múltiplos de 2, 3 y 5
+        difficulty: facil
+        statement: |
+          Pide números hasta que se introduzca un `0` y cuenta cuántos son **a la vez** múltiplos de 2, 3 y 5:
+
+          ```text
+          Múltiplos de 2, 3 y 5: 2
+          ```
+        starterCode: *starterBucle
+        solution: |
+          package EstructurasControl;
+
+          import java.io.*;
+
+          public class Ejercicio {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+
+                  int contador = 0;
+                  System.out.print("Introduce un número (0 para terminar): ");
+                  int numero = Integer.parseInt(leer.readLine());
+                  while (numero != 0) {
+                      if (numero % 2 == 0 && numero % 3 == 0 && numero % 5 == 0) {
+                          contador++;
+                      }
+                      System.out.print("Introduce un número (0 para terminar): ");
+                      numero = Integer.parseInt(leer.readLine());
+                  }
+                  System.out.println("Múltiplos de 2, 3 y 5: " + contador);
+              }
+          }
+        hints:
+          - Lee el primer número antes del bucle y el siguiente al final de cada vuelta.
+        tests:
+          - name: Dos múltiplos
+            input: "30\n7\n60\n12\n0\n"
+            expected: "Múltiplos de 2, 3 y 5: 2"
+          - name: Solo el cero
+            input: "0\n"
+            expected: "Múltiplos de 2, 3 y 5: 0"
+          - name: Negativos
+            input: "-30\n90\n45\n0\n"
+            expected: "Múltiplos de 2, 3 y 5: 2"
+            hidden: true
+      - id: clase-wh-28
+        title: El mayor y el menor
+        difficulty: media
+        statement: |
+          Pide números enteros. Después de cada uno pregunta `¿Desea introducir más números (s/n)?` y termina cuando responda `n`. Muestra el mayor y el menor:
+
+          ```text
+          Mayor: 9
+          Menor: -2
+          ```
+        starterCode: *starterBucle
+        solution: |
+          package EstructurasControl;
+
+          import java.io.*;
+
+          public class Ejercicio {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+
+                  int mayor = Integer.MIN_VALUE;
+                  int menor = Integer.MAX_VALUE;
+                  String respuesta;
+                  do {
+                      System.out.print("Introduce un número: ");
+                      int numero = Integer.parseInt(leer.readLine());
+                      if (numero > mayor) {
+                          mayor = numero;
+                      }
+                      if (numero < menor) {
+                          menor = numero;
+                      }
+                      System.out.print("¿Desea introducir más números (s/n)? ");
+                      respuesta = leer.readLine();
+                  } while (respuesta.equalsIgnoreCase("s"));
+
+                  System.out.println("Mayor: " + mayor);
+                  System.out.println("Menor: " + menor);
+              }
+          }
+        hints:
+          - Inicializa el mayor con `Integer.MIN_VALUE` y el menor con `Integer.MAX_VALUE`.
+          - Un `do-while` asegura que se pide al menos un número.
+        tests:
+          - name: Tres números
+            input: "5\ns\n9\ns\n-2\nn\n"
+            expected: |
+              Mayor: 9
+              Menor: -2
+          - name: Un solo número
+            input: "7\nn\n"
+            expected: |
+              Mayor: 7
+              Menor: 7
+          - name: Todos negativos
+            input: "-1\nS\n-8\nN\n"
+            expected: |
+              Mayor: -1
+              Menor: -8
+            hidden: true
+      - id: clase-wh-30
+        title: Cada vez mayor
+        difficulty: media
+        statement: |
+          Pide un número inicial y después números hasta que se introduzca un `0`. Cada número debe ser **mayor que el último introducido**; si no lo es, muestra `Fallo es menor.`. Al final muestra el total de números introducidos (el inicial incluido, sin contar el 0) y cuántos han fallado:
+
+          ```text
+          Dime un número inicial: 20
+          Dime un número: 21
+          Dime un número: 8
+          Fallo es menor.
+          Dime un número: 15
+          Dime un número: 10
+          Fallo es menor.
+          Dime un número: 30
+          Dime un número: 0
+          Total de números introducidos: 6
+          Números fallados: 2
+          ```
+        starterCode: *starterBucle
+        solution: |
+          package EstructurasControl;
+
+          import java.io.*;
+
+          public class Ejercicio {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+
+                  System.out.print("Dime un número inicial: ");
+                  int ultimo = Integer.parseInt(leer.readLine());
+                  int total = 1;
+                  int fallos = 0;
+
+                  System.out.print("Dime un número: ");
+                  int numero = Integer.parseInt(leer.readLine());
+                  while (numero != 0) {
+                      total++;
+                      if (numero <= ultimo) {
+                          System.out.println("Fallo es menor.");
+                          fallos++;
+                      }
+                      ultimo = numero;
+                      System.out.print("Dime un número: ");
+                      numero = Integer.parseInt(leer.readLine());
+                  }
+                  System.out.println("Total de números introducidos: " + total);
+                  System.out.println("Números fallados: " + fallos);
+              }
+          }
+        hints:
+          - Guarda siempre el último número introducido, haya fallado o no.
+        tests:
+          - name: Ejemplo del enunciado
+            input: "20\n21\n8\n15\n10\n30\n0\n"
+            expected: |
+              Fallo es menor.
+              Fallo es menor.
+              Total de números introducidos: 6
+              Números fallados: 2
+          - name: Sin fallos
+            input: "1\n2\n3\n0\n"
+            expected: |
+              Total de números introducidos: 3
+              Números fallados: 0
+          - name: Iguales cuentan como fallo
+            input: "5\n5\n0\n"
+            expected: |
+              Fallo es menor.
+              Total de números introducidos: 2
+              Números fallados: 1
+            hidden: true
+      - id: clase-wh-31
+        title: ¿Vocal o no?
+        difficulty: facil
+        statement: |
+          Pide caracteres uno a uno e indica si cada uno es vocal (mayúscula o minúscula). El programa termina cuando se introduce un espacio:
+
+          ```text
+          a -> VOCAL
+          b -> NO VOCAL
+          ```
+        starterCode: *starterBucle
+        solution: |
+          package EstructurasControl;
+
+          import java.io.*;
+
+          public class Ejercicio {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+
+                  System.out.print("Introduce un carácter (espacio para salir): ");
+                  char caracter = leer.readLine().charAt(0);
+                  while (caracter != ' ') {
+                      if ("aeiouAEIOU".indexOf(caracter) >= 0) {
+                          System.out.println(caracter + " -> VOCAL");
+                      } else {
+                          System.out.println(caracter + " -> NO VOCAL");
+                      }
+                      System.out.print("Introduce un carácter (espacio para salir): ");
+                      caracter = leer.readLine().charAt(0);
+                  }
+              }
+          }
+        hints:
+          - "`\"aeiouAEIOU\".indexOf(caracter) >= 0` indica si el carácter está en el texto."
+        tests:
+          - name: Mezcla
+            input: "a\nb\nE\n \n"
+            expected: |
+              a -> VOCAL
+              b -> NO VOCAL
+              E -> VOCAL
+          - name: Termina enseguida
+            input: " \n"
+            expected: ""
+          - name: Consonantes
+            input: "z\nu\n \n"
+            expected: |
+              z -> NO VOCAL
+              u -> VOCAL
+            hidden: true
+      - id: clase-wh-33
+        title: Palíndromos
+        difficulty: media
+        statement: |
+          Pide una frase y di si es un palíndromo (se lee igual al derecho que al revés), **sin tener en cuenta espacios ni mayúsculas**:
+
+          ```text
+          "Anita lava la tina" es un palíndromo
+          "Programar" no es un palíndromo
+          ```
+        starterCode: *starterBucle
+        solution: |
+          package EstructurasControl;
+
+          import java.io.*;
+
+          public class Ejercicio {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+
+                  System.out.print("Introduce una frase: ");
+                  String frase = leer.readLine();
+                  String limpia = frase.replace(" ", "").toLowerCase();
+
+                  String alReves = "";
+                  int i = limpia.length() - 1;
+                  while (i >= 0) {
+                      alReves += limpia.charAt(i);
+                      i--;
+                  }
+
+                  if (limpia.equals(alReves)) {
+                      System.out.println("\"" + frase + "\" es un palíndromo");
+                  } else {
+                      System.out.println("\"" + frase + "\" no es un palíndromo");
+                  }
+              }
+          }
+        hints:
+          - Quita los espacios con `replace(" ", "")` y pasa todo a minúsculas.
+          - Construye la cadena al revés recorriéndola desde el final.
+        tests:
+          - name: Frase palíndroma
+            input: "Anita lava la tina\n"
+            expected: '"Anita lava la tina" es un palíndromo'
+          - name: No palíndroma
+            input: "Programar\n"
+            expected: '"Programar" no es un palíndromo'
+          - name: Una palabra
+            input: "Reconocer\n"
+            expected: '"Reconocer" es un palíndromo'
+            hidden: true
+
+  - id: practica-for
+    title: "Práctica de clase: for"
+    summary: Recorridos, sumas, factoriales y dibujos con bucles for.
+    minutes: 45
+    content: |
+      ## Ejercicios de for
+
+      Ejercicios de la relación **1.9 Estructuras de control** (bucle `for`). Úsalo cuando **sabes cuántas vueltas** vas a dar:
+
+      ```java
+      for (int i = 1; i <= n; i++) {
+          // se repite n veces
+      }
+      ```
+
+      ## Bucles anidados
+
+      El bucle interior se ejecuta **entero** en cada vuelta del exterior. Es la forma de dibujar figuras o recorrer tablas:
+
+      ```java
+      for (int fila = 1; fila <= n; fila++) {
+          for (int col = 1; col <= fila; col++) {
+              System.out.print(fila);
+          }
+          System.out.println();
+      }
+      ```
+
+      > Cuidado con el **desbordamiento**: un factorial crece muy rápido. Con `int` solo llegas a `12!`; usa `long` para llegar a `20!`.
+    exercises:
+      - id: clase-for-39
+        title: Pares e impares hasta 165
+        difficulty: facil
+        statement: |
+          Calcula **por separado** la suma de los números pares y la de los impares comprendidos entre 1 y 165 (el programa no pide nada):
+
+          ```text
+          Suma de pares: ...
+          Suma de impares: ...
+          ```
+        starterCode: *starterBucle
+        solution: |
+          package EstructurasControl;
+
+          import java.io.*;
+
+          public class Ejercicio {
+
+              public static void main(String[] args) throws IOException {
+                  int sumaPares = 0;
+                  int sumaImpares = 0;
+                  for (int i = 1; i <= 165; i++) {
+                      if (i % 2 == 0) {
+                          sumaPares += i;
+                      } else {
+                          sumaImpares += i;
+                      }
+                  }
+                  System.out.println("Suma de pares: " + sumaPares);
+                  System.out.println("Suma de impares: " + sumaImpares);
+              }
+          }
+        hints:
+          - Dos acumuladores y un `if` con `% 2` dentro del bucle.
+        tests:
+          - name: Resultado
+            input: ""
+            expected: |
+              Suma de pares: 6806
+              Suma de impares: 6889
+      - id: clase-for-40
+        title: Diez números
+        difficulty: media
+        statement: |
+          Pide 10 números enteros y muestra la suma de los pares, cuántos pares hay y la media de los impares con dos decimales (o `No hay impares`):
+
+          ```text
+          Suma de los pares: 30
+          Cantidad de pares: 5
+          Media de los impares: 5.00
+          ```
+        starterCode: *starterBucle
+        solution: |
+          package EstructurasControl;
+
+          import java.io.*;
+
+          public class Ejercicio {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+
+                  int sumaPares = 0, cantidadPares = 0, sumaImpares = 0, cantidadImpares = 0;
+                  for (int i = 1; i <= 10; i++) {
+                      System.out.print("Número " + i + ": ");
+                      int numero = Integer.parseInt(leer.readLine());
+                      if (numero % 2 == 0) {
+                          sumaPares += numero;
+                          cantidadPares++;
+                      } else {
+                          sumaImpares += numero;
+                          cantidadImpares++;
+                      }
+                  }
+                  System.out.println("Suma de los pares: " + sumaPares);
+                  System.out.println("Cantidad de pares: " + cantidadPares);
+                  if (cantidadImpares == 0) {
+                      System.out.println("No hay impares");
+                  } else {
+                      System.out.printf("Media de los impares: %.2f%n", (double) sumaImpares / cantidadImpares);
+                  }
+              }
+          }
+        hints:
+          - "Convierte a `double` antes de dividir: `(double) suma / cantidad`."
+        tests:
+          - name: Del 1 al 10
+            input: "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n"
+            expected: |
+              Suma de los pares: 30
+              Cantidad de pares: 5
+              Media de los impares: 5.00
+          - name: Solo pares
+            input: "2\n4\n6\n8\n10\n12\n14\n16\n18\n20\n"
+            expected: |
+              Suma de los pares: 110
+              Cantidad de pares: 10
+              No hay impares
+          - name: Media con decimales
+            input: "1\n2\n2\n2\n2\n2\n2\n2\n2\n2\n"
+            expected: |
+              Suma de los pares: 18
+              Cantidad de pares: 9
+              Media de los impares: 1.00
+            hidden: true
+      - id: clase-for-42
+        title: ¿Cuántas cifras tiene?
+        difficulty: facil
+        statement: |
+          Pide un número entero positivo y di cuántas cifras tiene (sin convertirlo a texto):
+
+          ```text
+          El número 12345 tiene 5 cifras
+          ```
+        starterCode: *starterBucle
+        solution: |
+          package EstructurasControl;
+
+          import java.io.*;
+
+          public class Ejercicio {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+
+                  System.out.print("Introduce un número positivo: ");
+                  int numero = Integer.parseInt(leer.readLine());
+
+                  int cifras = 0;
+                  int resto = numero;
+                  do {
+                      resto /= 10;
+                      cifras++;
+                  } while (resto > 0);
+
+                  System.out.println("El número " + numero + " tiene " + cifras + " cifras");
+              }
+          }
+        hints:
+          - Divide entre 10 hasta que llegue a 0 y cuenta las divisiones.
+          - Con `do-while` el 0 cuenta como una cifra.
+        tests:
+          - name: Cinco cifras
+            input: "12345\n"
+            expected: El número 12345 tiene 5 cifras
+          - name: Una cifra
+            input: "7\n"
+            expected: El número 7 tiene 1 cifras
+          - name: Cero
+            input: "0\n"
+            expected: El número 0 tiene 1 cifras
+            hidden: true
+          - name: Un millón
+            input: "1000000\n"
+            expected: El número 1000000 tiene 7 cifras
+            hidden: true
+      - id: clase-for-45
+        title: Factorial
+        difficulty: facil
+        statement: |
+          Pide un número `N` y muestra su factorial (`N! = N · (N-1) · ... · 1`, con `0! = 1`). Si es negativo, muestra `No existe el factorial de un número negativo`.
+
+          ```text
+          5! = 120
+          ```
+        starterCode: *starterBucle
+        solution: |
+          package EstructurasControl;
+
+          import java.io.*;
+
+          public class Ejercicio {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+
+                  System.out.print("Introduce un número: ");
+                  int n = Integer.parseInt(leer.readLine());
+
+                  if (n < 0) {
+                      System.out.println("No existe el factorial de un número negativo");
+                  } else {
+                      long factorial = 1;
+                      for (int i = 2; i <= n; i++) {
+                          factorial *= i;
+                      }
+                      System.out.println(n + "! = " + factorial);
+                  }
+              }
+          }
+        hints:
+          - Usa `long` para que quepa hasta `20!`.
+        tests:
+          - name: Cinco
+            input: "5\n"
+            expected: 5! = 120
+          - name: Cero
+            input: "0\n"
+            expected: 0! = 1
+          - name: Veinte
+            input: "20\n"
+            expected: 20! = 2432902008176640000
+            hidden: true
+          - name: Negativo
+            input: "-3\n"
+            expected: No existe el factorial de un número negativo
+            hidden: true
+      - id: clase-for-47
+        title: Producto entre dos límites
+        difficulty: facil
+        statement: |
+          Pide dos números enteros y multiplica todos los números comprendidos entre ellos (ambos incluidos), sin importar cuál es mayor:
+
+          ```text
+          Producto: 120
+          ```
+        starterCode: *starterBucle
+        solution: |
+          package EstructurasControl;
+
+          import java.io.*;
+
+          public class Ejercicio {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+
+                  System.out.print("Primer límite: ");
+                  int desde = Integer.parseInt(leer.readLine());
+                  System.out.print("Segundo límite: ");
+                  int hasta = Integer.parseInt(leer.readLine());
+
+                  if (desde > hasta) {
+                      int aux = desde;
+                      desde = hasta;
+                      hasta = aux;
+                  }
+                  long producto = 1;
+                  for (int i = desde; i <= hasta; i++) {
+                      producto *= i;
+                  }
+                  System.out.println("Producto: " + producto);
+              }
+          }
+        hints:
+          - Si el primero es mayor, intercambia los valores con una variable auxiliar.
+        tests:
+          - name: Del 1 al 5
+            input: "1\n5\n"
+            expected: "Producto: 120"
+          - name: Al revés
+            input: "5\n1\n"
+            expected: "Producto: 120"
+          - name: Iguales
+            input: "3\n3\n"
+            expected: "Producto: 3"
+            hidden: true
+          - name: Con el cero
+            input: "-2\n2\n"
+            expected: "Producto: 0"
+            hidden: true
+      - id: clase-for-48
+        title: Fila de asteriscos
+        difficulty: facil
+        statement: |
+          Pide un número y escribe `*` tantas veces como su valor, en una sola línea. Si es negativo, muestra `Error: el número no puede ser negativo`.
+        starterCode: *starterBucle
+        solution: |
+          package EstructurasControl;
+
+          import java.io.*;
+
+          public class Ejercicio {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+
+                  System.out.print("Introduce un número: ");
+                  int n = Integer.parseInt(leer.readLine());
+
+                  if (n < 0) {
+                      System.out.println("Error: el número no puede ser negativo");
+                  } else {
+                      for (int i = 0; i < n; i++) {
+                          System.out.print("*");
+                      }
+                      System.out.println();
+                  }
+              }
+          }
+        hints:
+          - Usa `print` (sin salto de línea) dentro del bucle y un `println()` al final.
+        tests:
+          - name: Cinco
+            input: "5\n"
+            expected: "*****"
+          - name: Negativo
+            input: "-1\n"
+            expected: "Error: el número no puede ser negativo"
+          - name: Ocho
+            input: "8\n"
+            expected: "********"
+            hidden: true
+      - id: clase-for-49
+        title: Escalera de números
+        difficulty: media
+        statement: |
+          Pide un número `N` entre 0 y 10 y muestra los números del 1 al `N`, uno por línea, repitiendo cada número tantas veces como su valor. Si no está en el rango, muestra `Número fuera de rango`.
+
+          ```text
+          1
+          22
+          333
+          4444
+          55555
+          ```
+        starterCode: *starterBucle
+        solution: |
+          package EstructurasControl;
+
+          import java.io.*;
+
+          public class Ejercicio {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+
+                  System.out.print("Dime un número: ");
+                  int n = Integer.parseInt(leer.readLine());
+
+                  if (n < 0 || n > 10) {
+                      System.out.println("Número fuera de rango");
+                  } else {
+                      for (int fila = 1; fila <= n; fila++) {
+                          for (int veces = 1; veces <= fila; veces++) {
+                              System.out.print(fila);
+                          }
+                          System.out.println();
+                      }
+                  }
+              }
+          }
+        hints:
+          - Bucle exterior para las filas y bucle interior para repetir el número.
+        tests:
+          - name: Cinco
+            input: "5\n"
+            expected: |
+              22
+              333
+              4444
+              55555
+          - name: Fuera de rango
+            input: "11\n"
+            expected: Número fuera de rango
+          - name: Diez
+            input: "10\n"
+            expected: |
+              999999999
+              10101010101010101010
+            hidden: true
+      - id: clase-for-50
+        title: De A hasta B
+        difficulty: facil
+        statement: |
+          Pide dos números `A` y `B` (B mayor que A). Muestra los números de A a B en una línea y cuántos son pares. Si B no es mayor que A, muestra `B debe ser mayor que A`.
+
+          ```text
+          Dime un número: 5
+          Dime otro número mayor al anterior: 11
+          5 6 7 8 9 10 11
+          La cantidad de pares son: 3
+          ```
+        starterCode: *starterBucle
+        solution: |
+          package EstructurasControl;
+
+          import java.io.*;
+
+          public class Ejercicio {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+
+                  System.out.print("Dime un número: ");
+                  int a = Integer.parseInt(leer.readLine());
+                  System.out.print("Dime otro número mayor al anterior: ");
+                  int b = Integer.parseInt(leer.readLine());
+
+                  if (b <= a) {
+                      System.out.println("B debe ser mayor que A");
+                  } else {
+                      int pares = 0;
+                      for (int i = a; i <= b; i++) {
+                          System.out.print(i + " ");
+                          if (i % 2 == 0) {
+                              pares++;
+                          }
+                      }
+                      System.out.println();
+                      System.out.println("La cantidad de pares son: " + pares);
+                  }
+              }
+          }
+        hints:
+          - Cuenta los pares en el mismo bucle que los muestra.
+        tests:
+          - name: Del 5 al 11
+            input: "5\n11\n"
+            expected: |
+              5 6 7 8 9 10 11
+              La cantidad de pares son: 3
+          - name: Del 4 al 8
+            input: "4\n8\n"
+            expected: |
+              4 5 6 7 8
+              La cantidad de pares son: 3
+          - name: Al revés
+            input: "10\n5\n"
+            expected: B debe ser mayor que A
+            hidden: true
+
+  - id: practica-bucles-mas
+    title: "Práctica de clase: problemas completos"
+    summary: Problemas más largos que combinan bucles, condiciones y acumuladores.
+    minutes: 30
+    content: |
+      ## Algunos ejercicios más para practicar
+
+      Últimos ejercicios de la relación **1.9 Estructuras de control**. Combinan todo lo anterior: validar datos con un bucle, acumular resultados y repartir cantidades con división entera (`/`) y resto (`%`).
+
+      ```java
+      int billetes = cantidad / 500;   // cuántos caben
+      cantidad = cantidad % 500;       // lo que queda por repartir
+      ```
+    exercises:
+      - id: clase-mas-51
+        title: Caja registradora
+        difficulty: dificil
+        statement: |
+          Simula la caja de un supermercado. Pide el importe de la compra y el dinero entregado (en pesetas, enteros). El dinero entregado **debe ser mayor** que el importe: si no, muestra `El dinero entregado debe ser mayor que el importe` y vuelve a pedirlo.
+
+          Muestra el cambio y cuántas monedas de cada tipo hay que devolver usando el **menor número de monedas** posible (500, 100, 50, 25 y 1). Solo muestra los tipos que se usan:
+
+          ```text
+          Cambio: 368 pesetas
+          Monedas de 100: 3
+          Monedas de 50: 1
+          Monedas de 1: 18
+          ```
+        starterCode: *starterBucle
+        solution: |
+          package EstructurasControl;
+
+          import java.io.*;
+
+          public class Ejercicio {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+
+                  System.out.print("Importe de la compra: ");
+                  int importe = Integer.parseInt(leer.readLine());
+                  int entregado;
+                  do {
+                      System.out.print("Dinero entregado: ");
+                      entregado = Integer.parseInt(leer.readLine());
+                      if (entregado <= importe) {
+                          System.out.println("El dinero entregado debe ser mayor que el importe");
+                      }
+                  } while (entregado <= importe);
+
+                  int cambio = entregado - importe;
+                  System.out.println("Cambio: " + cambio + " pesetas");
+
+                  int monedas500 = cambio / 500;
+                  cambio %= 500;
+                  int monedas100 = cambio / 100;
+                  cambio %= 100;
+                  int monedas50 = cambio / 50;
+                  cambio %= 50;
+                  int monedas25 = cambio / 25;
+                  int monedas1 = cambio % 25;
+
+                  if (monedas500 > 0) System.out.println("Monedas de 500: " + monedas500);
+                  if (monedas100 > 0) System.out.println("Monedas de 100: " + monedas100);
+                  if (monedas50 > 0) System.out.println("Monedas de 50: " + monedas50);
+                  if (monedas25 > 0) System.out.println("Monedas de 25: " + monedas25);
+                  if (monedas1 > 0) System.out.println("Monedas de 1: " + monedas1);
+              }
+          }
+        hints:
+          - "Valida el dinero entregado con un `do-while`."
+          - "Para cada moneda: `cantidad = cambio / valor` y `cambio = cambio % valor`."
+        tests:
+          - name: Cambio variado
+            input: "632\n1000\n"
+            expected: |
+              Cambio: 368 pesetas
+              Monedas de 100: 3
+              Monedas de 50: 1
+              Monedas de 1: 18
+          - name: Entrega insuficiente
+            input: "100\n50\n1000\n"
+            expected: |
+              El dinero entregado debe ser mayor que el importe
+              Cambio: 900 pesetas
+              Monedas de 500: 1
+              Monedas de 100: 4
+          - name: Con monedas de 25
+            input: "1\n1077\n"
+            expected: |
+              Cambio: 1076 pesetas
+              Monedas de 500: 2
+              Monedas de 50: 1
+              Monedas de 25: 1
+              Monedas de 1: 1
+            hidden: true
+      - id: clase-mas-54
+        title: Total de la compra
+        difficulty: media
+        statement: |
+          Pide para cada producto su código, la cantidad y el precio, hasta que se introduzca el código `0`. Muestra el total con dos decimales:
+
+          ```text
+          Total de la compra: 37.50 €
+          ```
+        starterCode: *starterBucle
+        solution: |
+          package EstructurasControl;
+
+          import java.io.*;
+
+          public class Ejercicio {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+
+                  double total = 0;
+                  System.out.print("Código del producto (0 para terminar): ");
+                  int codigo = Integer.parseInt(leer.readLine());
+                  while (codigo != 0) {
+                      System.out.print("Cantidad: ");
+                      int cantidad = Integer.parseInt(leer.readLine());
+                      System.out.print("Precio: ");
+                      double precio = Double.parseDouble(leer.readLine());
+                      total += cantidad * precio;
+
+                      System.out.print("Código del producto (0 para terminar): ");
+                      codigo = Integer.parseInt(leer.readLine());
+                  }
+                  System.out.printf("Total de la compra: %.2f €%n", total);
+              }
+          }
+        hints:
+          - El código 0 se comprueba antes de pedir cantidad y precio.
+        tests:
+          - name: Dos productos
+            input: "1\n2\n10\n2\n1\n17.5\n0\n"
+            expected: "Total de la compra: 37.50 €"
+          - name: Sin productos
+            input: "0\n"
+            expected: "Total de la compra: 0.00 €"
+          - name: Un producto
+            input: "5\n3\n1.25\n0\n"
+            expected: "Total de la compra: 3.75 €"
+            hidden: true

@@ -556,3 +556,1139 @@ lessons:
             input: "17\n5\n/\n"
             expected: "Resultado: 3"
             hidden: true
+
+  - id: practica-if
+    title: "Práctica de clase: if"
+    summary: Ejercicios de la relación de estructuras de control del curso.
+    minutes: 40
+    content: |
+      ## Ejercicios de clase
+
+      Estos ejercicios son de la relación **1.9 Estructuras de control** de Programación (1.º DAW, curso 2025/26). Los enunciados se han concretado un poco para que la app pueda corregirlos automáticamente.
+
+      ## Cómo afrontar un ejercicio
+
+      1. Lee el enunciado y haz una lista de los **datos que necesitas**.
+      2. Divide el problema en partes pequeñas: primero calculo una cosa, luego otra.
+      3. Escribe en español (o dibuja) los **casos posibles**.
+      4. Prueba con ejemplos antes de programar: *si el usuario introduce X, el programa tiene que mostrar Y*.
+      5. Traduce esos pasos a Java.
+
+      > Recuerda: el orden de los `else if` importa, y los `String` se comparan con `equals`.
+    exercises:
+      - id: clase-if-04
+        title: División con control de errores
+        difficulty: facil
+        statement: |
+          Pide dos números (pueden tener decimales) y muestra su división con dos decimales. Si el segundo número es 0, en lugar de dividir muestra un mensaje de error:
+
+          ```text
+          Resultado: 2.50
+          Error: no se puede dividir entre 0
+          ```
+        starterCode: &starterIf |
+          package EstructurasControl;
+
+          import java.io.*;
+
+          public class Ejercicio {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+
+              }
+          }
+        solution: |
+          package EstructurasControl;
+
+          import java.io.*;
+
+          public class Ejercicio {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+
+                  System.out.print("Introduce el dividendo: ");
+                  double dividendo = Double.parseDouble(leer.readLine());
+                  System.out.print("Introduce el divisor: ");
+                  double divisor = Double.parseDouble(leer.readLine());
+
+                  if (divisor == 0) {
+                      System.out.println("Error: no se puede dividir entre 0");
+                  } else {
+                      System.out.printf("Resultado: %.2f%n", dividendo / divisor);
+                  }
+              }
+          }
+        hints:
+          - "Usa `printf(\"Resultado: %.2f%n\", ...)` para mostrar dos decimales."
+        tests:
+          - name: División normal
+            input: "5\n2\n"
+            expected: "Resultado: 2.50"
+          - name: Entre cero
+            input: "7\n0\n"
+            expected: "Error: no se puede dividir entre 0"
+          - name: Negativos
+            input: "-9\n3\n"
+            expected: "Resultado: -3.00"
+            hidden: true
+      - id: clase-if-05
+        title: Entrar al sistema
+        difficulty: facil
+        statement: |
+          Pide un usuario y una contraseña. Si son `alumno` y `daw1programacion`, muestra `Has entrado al sistema`; si no, `Usuario o contraseña incorrectos`.
+        starterCode: *starterIf
+        solution: |
+          package EstructurasControl;
+
+          import java.io.*;
+
+          public class Ejercicio {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+
+                  System.out.print("Usuario: ");
+                  String usuario = leer.readLine();
+                  System.out.print("Contraseña: ");
+                  String contraseña = leer.readLine();
+
+                  if (usuario.equals("alumno") && contraseña.equals("daw1programacion")) {
+                      System.out.println("Has entrado al sistema");
+                  } else {
+                      System.out.println("Usuario o contraseña incorrectos");
+                  }
+              }
+          }
+        hints:
+          - "Compara los `String` con `equals`, no con `==`."
+        tests:
+          - name: Datos correctos
+            input: "alumno\ndaw1programacion\n"
+            expected: Has entrado al sistema
+          - name: Contraseña mal
+            input: "alumno\n1234\n"
+            expected: Usuario o contraseña incorrectos
+          - name: Usuario mal
+            input: "profesor\ndaw1programacion\n"
+            expected: Usuario o contraseña incorrectos
+            hidden: true
+      - id: clase-if-09
+        title: Interés de la cuenta corriente
+        difficulty: media
+        statement: |
+          Pide el saldo de una cuenta y muestra el interés que produce:
+
+          | Saldo | Interés |
+          |-------|---------|
+          | hasta 1.000.000 | 5 % |
+          | de 1.000.001 a 2.000.000 | 7 % |
+          | de 2.000.001 a 5.000.000 | 8 % |
+          | más de 5.000.000 | 9 % |
+
+          ```text
+          Interés (5%): 25000.00 €
+          ```
+        starterCode: *starterIf
+        solution: |
+          package EstructurasControl;
+
+          import java.io.*;
+
+          public class Ejercicio {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+
+                  System.out.print("Introduce el saldo: ");
+                  double saldo = Double.parseDouble(leer.readLine());
+
+                  int porcentaje;
+                  if (saldo <= 1_000_000) {
+                      porcentaje = 5;
+                  } else if (saldo <= 2_000_000) {
+                      porcentaje = 7;
+                  } else if (saldo <= 5_000_000) {
+                      porcentaje = 8;
+                  } else {
+                      porcentaje = 9;
+                  }
+                  double interes = saldo * porcentaje / 100;
+                  System.out.printf("Interés (%d%%): %.2f €%n", porcentaje, interes);
+              }
+          }
+        hints:
+          - "En `printf`, el símbolo `%` se escribe `%%`."
+        tests:
+          - name: Saldo pequeño
+            input: "500000\n"
+            expected: "Interés (5%): 25000.00 €"
+          - name: Segundo tramo
+            input: "1500000\n"
+            expected: "Interés (7%): 105000.00 €"
+          - name: Límite del primer tramo
+            input: "1000000\n"
+            expected: "Interés (5%): 50000.00 €"
+            hidden: true
+          - name: Tercer tramo
+            input: "3000000\n"
+            expected: "Interés (8%): 240000.00 €"
+            hidden: true
+          - name: Último tramo
+            input: "6000000\n"
+            expected: "Interés (9%): 540000.00 €"
+            hidden: true
+      - id: clase-if-11
+        title: Tipo de triángulo
+        difficulty: facil
+        statement: |
+          Pide la longitud de los tres lados de un triángulo y di de qué tipo es: `equilátero` (tres lados iguales), `isósceles` (dos iguales) o `escaleno` (todos distintos).
+
+          ```text
+          Triángulo isósceles
+          ```
+        starterCode: *starterIf
+        solution: |
+          package EstructurasControl;
+
+          import java.io.*;
+
+          public class Ejercicio {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+
+                  System.out.print("Lado 1: ");
+                  int lado1 = Integer.parseInt(leer.readLine());
+                  System.out.print("Lado 2: ");
+                  int lado2 = Integer.parseInt(leer.readLine());
+                  System.out.print("Lado 3: ");
+                  int lado3 = Integer.parseInt(leer.readLine());
+
+                  if (lado1 == lado2 && lado2 == lado3) {
+                      System.out.println("Triángulo equilátero");
+                  } else if (lado1 == lado2 || lado1 == lado3 || lado2 == lado3) {
+                      System.out.println("Triángulo isósceles");
+                  } else {
+                      System.out.println("Triángulo escaleno");
+                  }
+              }
+          }
+        hints:
+          - Comprueba primero el caso más restrictivo (los tres iguales).
+        tests:
+          - name: Equilátero
+            input: "3\n3\n3\n"
+            expected: Triángulo equilátero
+          - name: Isósceles
+            input: "5\n3\n5\n"
+            expected: Triángulo isósceles
+          - name: Escaleno
+            input: "3\n4\n5\n"
+            expected: Triángulo escaleno
+          - name: Isósceles al final
+            input: "2\n7\n7\n"
+            expected: Triángulo isósceles
+            hidden: true
+      - id: clase-if-12
+        title: Signo del zodiaco
+        difficulty: media
+        statement: |
+          Pide el día y el mes de nacimiento y muestra el signo del zodiaco. En cada mes hay dos signos y el día 21 marca el cambio: en enero, si naciste antes del 21 eres Capricornio y desde el 21, Acuario.
+
+          | Mes | Antes del 21 | Desde el 21 |
+          |-----|--------------|-------------|
+          | 1 | Capricornio | Acuario |
+          | 2 | Acuario | Piscis |
+          | 3 | Piscis | Aries |
+          | 4 | Aries | Tauro |
+          | 5 | Tauro | Géminis |
+          | 6 | Géminis | Cáncer |
+          | 7 | Cáncer | Leo |
+          | 8 | Leo | Virgo |
+          | 9 | Virgo | Libra |
+          | 10 | Libra | Escorpio |
+          | 11 | Escorpio | Sagitario |
+          | 12 | Sagitario | Capricornio |
+
+          ```text
+          Tu signo es Acuario
+          ```
+
+          Si el día no está entre 1 y 31 o el mes entre 1 y 12, muestra `Fecha no válida`.
+        starterCode: *starterIf
+        solution: |
+          package EstructurasControl;
+
+          import java.io.*;
+
+          public class Ejercicio {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+
+                  System.out.print("Día de nacimiento: ");
+                  int dia = Integer.parseInt(leer.readLine());
+                  System.out.print("Mes de nacimiento: ");
+                  int mes = Integer.parseInt(leer.readLine());
+
+                  boolean antes = dia < 21;
+                  String signo;
+                  switch (mes) {
+                      case 1: signo = antes ? "Capricornio" : "Acuario"; break;
+                      case 2: signo = antes ? "Acuario" : "Piscis"; break;
+                      case 3: signo = antes ? "Piscis" : "Aries"; break;
+                      case 4: signo = antes ? "Aries" : "Tauro"; break;
+                      case 5: signo = antes ? "Tauro" : "Géminis"; break;
+                      case 6: signo = antes ? "Géminis" : "Cáncer"; break;
+                      case 7: signo = antes ? "Cáncer" : "Leo"; break;
+                      case 8: signo = antes ? "Leo" : "Virgo"; break;
+                      case 9: signo = antes ? "Virgo" : "Libra"; break;
+                      case 10: signo = antes ? "Libra" : "Escorpio"; break;
+                      case 11: signo = antes ? "Escorpio" : "Sagitario"; break;
+                      case 12: signo = antes ? "Sagitario" : "Capricornio"; break;
+                      default: signo = "";
+                  }
+
+                  if (signo.isEmpty() || dia < 1 || dia > 31) {
+                      System.out.println("Fecha no válida");
+                  } else {
+                      System.out.println("Tu signo es " + signo);
+                  }
+              }
+          }
+        hints:
+          - Un `switch` sobre el mes y, dentro de cada caso, un ternario con `dia < 21`.
+        tests:
+          - name: Enero tarde
+            input: "25\n1\n"
+            expected: Tu signo es Acuario
+          - name: Enero pronto
+            input: "5\n1\n"
+            expected: Tu signo es Capricornio
+          - name: Día 21
+            input: "21\n7\n"
+            expected: Tu signo es Leo
+          - name: Diciembre
+            input: "30\n12\n"
+            expected: Tu signo es Capricornio
+            hidden: true
+          - name: Mes imposible
+            input: "10\n13\n"
+            expected: Fecha no válida
+            hidden: true
+      - id: clase-if-16
+        title: ¿Es una fecha correcta?
+        difficulty: dificil
+        statement: |
+          Pide un día, un mes y un año y di si la fecha es correcta. Ten en cuenta los días de cada mes y los años bisiestos (divisibles entre 4 y no entre 100, o divisibles entre 400):
+
+          ```text
+          La fecha 29/2/2024 es VÁLIDA
+          La fecha 31/4/2023 es INVÁLIDA
+          ```
+        starterCode: *starterIf
+        solution: |
+          package EstructurasControl;
+
+          import java.io.*;
+
+          public class Ejercicio {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+
+                  System.out.print("Introduce el día: ");
+                  int dia = Integer.parseInt(leer.readLine());
+                  System.out.print("Introduce el mes: ");
+                  int mes = Integer.parseInt(leer.readLine());
+                  System.out.print("Introduce el año: ");
+                  int año = Integer.parseInt(leer.readLine());
+
+                  boolean bisiesto = año % 4 == 0 && año % 100 != 0 || año % 400 == 0;
+                  int diasMes;
+                  switch (mes) {
+                      case 2:
+                          diasMes = bisiesto ? 29 : 28;
+                          break;
+                      case 4: case 6: case 9: case 11:
+                          diasMes = 30;
+                          break;
+                      default:
+                          diasMes = 31;
+                  }
+                  boolean valida = mes >= 1 && mes <= 12 && dia >= 1 && dia <= diasMes;
+
+                  System.out.println("La fecha " + dia + "/" + mes + "/" + año + " es " + (valida ? "VÁLIDA" : "INVÁLIDA"));
+              }
+          }
+        hints:
+          - Calcula primero cuántos días tiene el mes y después compara el día.
+          - Abril, junio, septiembre y noviembre tienen 30 días.
+        tests:
+          - name: 29 de febrero bisiesto
+            input: "29\n2\n2024\n"
+            expected: La fecha 29/2/2024 es VÁLIDA
+          - name: 31 de abril
+            input: "31\n4\n2023\n"
+            expected: La fecha 31/4/2023 es INVÁLIDA
+          - name: 29 de febrero no bisiesto
+            input: "29\n2\n2023\n"
+            expected: La fecha 29/2/2023 es INVÁLIDA
+            hidden: true
+          - name: Fin de año
+            input: "31\n12\n2025\n"
+            expected: La fecha 31/12/2025 es VÁLIDA
+            hidden: true
+          - name: Mes 13
+            input: "15\n13\n2020\n"
+            expected: La fecha 15/13/2020 es INVÁLIDA
+            hidden: true
+          - name: Año 1900
+            input: "29\n2\n1900\n"
+            expected: La fecha 29/2/1900 es INVÁLIDA
+            hidden: true
+      - id: clase-if-18
+        title: ¿Puede salir al recreo?
+        difficulty: media
+        statement: |
+          Un alumno puede salir del colegio en el recreo si es **mayor de edad**, o si tiene **15 años o más y sus padres han firmado la autorización**. Considera que estamos en **2025**.
+
+          Pide el nombre y el año de nacimiento. **Solo** si tiene entre 15 y 17 años, pregunta `¿Autorización firmada por los padres? S/N` (guárdalo en un `char`). Muestra el resultado en formato `boolean`:
+
+          ```text
+          Adrián, 16 años, ¿Puede salir fuera en los recreos?: true
+          ```
+        starterCode: *starterIf
+        solution: |
+          package EstructurasControl;
+
+          import java.io.*;
+
+          public class Ejercicio {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+                  final int AÑO_ACTUAL = 2025;
+
+                  System.out.print("Introduce el nombre del alumno/a: ");
+                  String nombre = leer.readLine();
+                  System.out.print("Introduce el año de nacimiento: ");
+                  int añoNacimiento = Integer.parseInt(leer.readLine());
+
+                  int edad = AÑO_ACTUAL - añoNacimiento;
+                  boolean puedeSalir = edad >= 18;
+                  if (edad >= 15 && edad < 18) {
+                      System.out.print("¿Autorización firmada por los padres? S/N: ");
+                      char autorizacion = leer.readLine().toUpperCase().charAt(0);
+                      puedeSalir = autorizacion == 'S';
+                  }
+
+                  System.out.println(nombre + ", " + edad + " años, ¿Puede salir fuera en los recreos?: " + puedeSalir);
+              }
+          }
+        hints:
+          - Inicializa `puedeSalir` con `edad >= 18` y cámbialo solo en el caso de 15 a 17 años.
+          - "`leer.readLine().toUpperCase().charAt(0)` obtiene el primer carácter en mayúscula."
+        tests:
+          - name: Pequeño
+            input: "Adrián\n2012\n"
+            expected: "Adrián, 13 años, ¿Puede salir fuera en los recreos?: false"
+          - name: Con autorización
+            input: "Adrián\n2009\nS\n"
+            expected: "Adrián, 16 años, ¿Puede salir fuera en los recreos?: true"
+          - name: Mayor de edad
+            input: "Adrián\n2007\n"
+            expected: "Adrián, 18 años, ¿Puede salir fuera en los recreos?: true"
+          - name: Sin autorización
+            input: "Lucía\n2009\nn\n"
+            expected: "Lucía, 16 años, ¿Puede salir fuera en los recreos?: false"
+            hidden: true
+          - name: 15 años justos
+            input: "Hugo\n2010\ns\n"
+            expected: "Hugo, 15 años, ¿Puede salir fuera en los recreos?: true"
+            hidden: true
+
+  - id: practica-if-adicionales
+    title: "Práctica de clase: más if"
+    summary: Ejercicios adicionales con condiciones combinadas y tramos.
+    minutes: 45
+    content: |
+      ## Ejercicios adicionales de if
+
+      Ejercicios de la relación **1.9.5 Ejercicios adicionales condicional IF**. Casi todos siguen el mismo esquema:
+
+      1. Pedir los datos (texto, números y respuestas `S/N`).
+      2. Decidir el **tramo** en el que cae un valor con `if / else if`.
+      3. Aplicar recargos o descuentos según otras condiciones.
+      4. Mostrar el resultado.
+
+      ## Tramos acumulativos
+
+      Cuando cada tramo se paga a un precio distinto (horas, kWh, minutos...), **no** se cobra todo al precio del último tramo: se suma lo de cada tramo.
+
+      ```java
+      // 35 primeras horas a 12 €, de la 36 a la 40 a 15 €, el resto a 18 €
+      if (horas <= 35) {
+          salario = horas * 12;
+      } else if (horas <= 40) {
+          salario = 35 * 12 + (horas - 35) * 15;
+      } else {
+          salario = 35 * 12 + 5 * 15 + (horas - 40) * 18;
+      }
+      ```
+    exercises:
+      - id: clase-ifa-01
+        title: ¿Puede ver la película?
+        difficulty: facil
+        statement: |
+          Pide el nombre de una película, la edad del espectador y si tiene permiso de un adulto (`S`/`N`, guárdalo en un `char`). Puede verla si tiene 18 años o más, o si tiene entre 13 y 17 y tiene permiso.
+
+          ```text
+          Película: Dune - Puede verla: true
+          ```
+        starterCode: *starterIf
+        solution: |
+          package EstructurasControl;
+
+          import java.io.*;
+
+          public class Ejercicio {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+
+                  System.out.print("Película: ");
+                  String pelicula = leer.readLine();
+                  System.out.print("Edad: ");
+                  int edad = Integer.parseInt(leer.readLine());
+                  System.out.print("¿Tiene permiso de un adulto? (S/N): ");
+                  char permiso = leer.readLine().toUpperCase().charAt(0);
+
+                  boolean puedeVerla = edad >= 18 || (edad >= 13 && permiso == 'S');
+                  System.out.println("Película: " + pelicula + " - Puede verla: " + puedeVerla);
+              }
+          }
+        hints:
+          - "La condición completa cabe en una sola línea con `||` y `&&`."
+        tests:
+          - name: Adulto
+            input: "Dune\n30\nN\n"
+            expected: "Película: Dune - Puede verla: true"
+          - name: Adolescente con permiso
+            input: "Coco\n14\nS\n"
+            expected: "Película: Coco - Puede verla: true"
+          - name: Adolescente sin permiso
+            input: "Alien\n15\nN\n"
+            expected: "Película: Alien - Puede verla: false"
+            hidden: true
+          - name: Niño con permiso
+            input: "Saw\n10\nS\n"
+            expected: "Película: Saw - Puede verla: false"
+            hidden: true
+      - id: clase-ifa-03
+        title: Descuento de socio
+        difficulty: media
+        statement: |
+          Una tienda aplica descuentos según el importe y si el cliente es socio:
+
+          | Importe | Descuento | Si es socio |
+          |---------|-----------|-------------|
+          | menos de 50 € | 0 % | 5 % |
+          | de 50 a 100 € | 10 % | 15 % |
+          | más de 100 € | 15 % | 20 % |
+
+          Pide el importe y si es socio (`S`/`N`) y muestra:
+
+          ```text
+          Importe final: 72.00 €
+          ```
+        starterCode: *starterIf
+        solution: |
+          package EstructurasControl;
+
+          import java.io.*;
+
+          public class Ejercicio {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+
+                  System.out.print("Importe de la compra: ");
+                  double importe = Double.parseDouble(leer.readLine());
+                  System.out.print("¿Es socio? (S/N): ");
+                  boolean socio = leer.readLine().equalsIgnoreCase("S");
+
+                  int descuento;
+                  if (importe < 50) {
+                      descuento = socio ? 5 : 0;
+                  } else if (importe <= 100) {
+                      descuento = socio ? 15 : 10;
+                  } else {
+                      descuento = socio ? 20 : 15;
+                  }
+                  double total = importe - importe * descuento / 100;
+                  System.out.printf("Importe final: %.2f €%n", total);
+              }
+          }
+        hints:
+          - Calcula primero el porcentaje y aplícalo al final.
+        tests:
+          - name: Poco importe
+            input: "40\nN\n"
+            expected: "Importe final: 40.00 €"
+          - name: Socio con poco importe
+            input: "40\nS\n"
+            expected: "Importe final: 38.00 €"
+          - name: Tramo medio
+            input: "80\nN\n"
+            expected: "Importe final: 72.00 €"
+          - name: Límite 100 socio
+            input: "100\nS\n"
+            expected: "Importe final: 85.00 €"
+            hidden: true
+          - name: Gran compra
+            input: "150\nN\n"
+            expected: "Importe final: 127.50 €"
+            hidden: true
+      - id: clase-ifa-04
+        title: Nota final con recuperación
+        difficulty: media
+        statement: |
+          Pide tres notas y calcula la media. Si la media es 5 o más, el resultado es `Aprobado`. Si es menor pero **alguna nota es 7 o más**, es `Recuperación`. Si no, `Repetir`.
+
+          ```text
+          Media: 4.33
+          Resultado: Recuperación
+          ```
+        starterCode: *starterIf
+        solution: |
+          package EstructurasControl;
+
+          import java.io.*;
+
+          public class Ejercicio {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+
+                  System.out.print("Nota 1: ");
+                  double nota1 = Double.parseDouble(leer.readLine());
+                  System.out.print("Nota 2: ");
+                  double nota2 = Double.parseDouble(leer.readLine());
+                  System.out.print("Nota 3: ");
+                  double nota3 = Double.parseDouble(leer.readLine());
+
+                  double media = (nota1 + nota2 + nota3) / 3;
+                  String resultado;
+                  if (media >= 5) {
+                      resultado = "Aprobado";
+                  } else if (nota1 >= 7 || nota2 >= 7 || nota3 >= 7) {
+                      resultado = "Recuperación";
+                  } else {
+                      resultado = "Repetir";
+                  }
+                  System.out.printf("Media: %.2f%n", media);
+                  System.out.println("Resultado: " + resultado);
+              }
+          }
+        hints:
+          - Divide entre `3` con variables `double` para no perder decimales.
+        tests:
+          - name: Aprobado
+            input: "6\n5\n7\n"
+            expected: |
+              Media: 6.00
+              Resultado: Aprobado
+          - name: Recuperación
+            input: "3\n7\n3\n"
+            expected: |
+              Media: 4.33
+              Resultado: Recuperación
+          - name: Repetir
+            input: "2\n4\n3\n"
+            expected: |
+              Media: 3.00
+              Resultado: Repetir
+          - name: Casi un 7
+            input: "4\n4\n6.9\n"
+            expected: |
+              Media: 4.97
+              Resultado: Repetir
+            hidden: true
+          - name: Justo 5
+            input: "5\n5\n5\n"
+            expected: "Resultado: Aprobado"
+            hidden: true
+      - id: clase-ifa-05
+        title: Club deportivo
+        difficulty: media
+        statement: |
+          Pide la edad y el nivel (`alto`, `medio` o `bajo`) y asigna el equipo:
+
+          - Menores de 12 años: `infantil`.
+          - De 12 a 15: si el nivel es alto o medio, `juvenil`; si es bajo, `infantil`.
+          - De 16 a 18: si el nivel es alto, `senior`; si no, `juvenil`.
+          - Mayores de 18: `senior`.
+
+          ```text
+          Equipo: juvenil
+          ```
+        starterCode: *starterIf
+        solution: |
+          package EstructurasControl;
+
+          import java.io.*;
+
+          public class Ejercicio {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+
+                  System.out.print("Edad: ");
+                  int edad = Integer.parseInt(leer.readLine());
+                  System.out.print("Nivel (alto/medio/bajo): ");
+                  String nivel = leer.readLine().toLowerCase();
+
+                  String equipo;
+                  if (edad < 12) {
+                      equipo = "infantil";
+                  } else if (edad <= 15) {
+                      equipo = nivel.equals("bajo") ? "infantil" : "juvenil";
+                  } else if (edad <= 18) {
+                      equipo = nivel.equals("alto") ? "senior" : "juvenil";
+                  } else {
+                      equipo = "senior";
+                  }
+                  System.out.println("Equipo: " + equipo);
+              }
+          }
+        hints:
+          - Pasa el nivel a minúsculas con `toLowerCase()` antes de compararlo.
+        tests:
+          - name: Niño
+            input: "10\nalto\n"
+            expected: "Equipo: infantil"
+          - name: Juvenil
+            input: "13\nmedio\n"
+            expected: "Equipo: juvenil"
+          - name: Senior por nivel
+            input: "17\nalto\n"
+            expected: "Equipo: senior"
+          - name: 14 nivel bajo
+            input: "14\nBajo\n"
+            expected: "Equipo: infantil"
+            hidden: true
+          - name: 16 nivel medio
+            input: "16\nmedio\n"
+            expected: "Equipo: juvenil"
+            hidden: true
+          - name: Adulto
+            input: "25\nbajo\n"
+            expected: "Equipo: senior"
+            hidden: true
+      - id: clase-ifa-07
+        title: Calculadora de salarios
+        difficulty: media
+        statement: |
+          Las 35 primeras horas se pagan a 12 €/h, de la 36 a la 40 a 15 €/h y las que pasen de 40 a 18 €/h. Si trabajó en festivo (`S`/`N`), recibe un bonus de 50 €.
+
+          ```text
+          Salario total: 515.00 €
+          ```
+        starterCode: *starterIf
+        solution: |
+          package EstructurasControl;
+
+          import java.io.*;
+
+          public class Ejercicio {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+
+                  System.out.print("Horas trabajadas: ");
+                  int horas = Integer.parseInt(leer.readLine());
+                  System.out.print("¿Trabajó en festivo? (S/N): ");
+                  boolean festivo = leer.readLine().equalsIgnoreCase("S");
+
+                  double salario;
+                  if (horas <= 35) {
+                      salario = horas * 12;
+                  } else if (horas <= 40) {
+                      salario = 35 * 12 + (horas - 35) * 15;
+                  } else {
+                      salario = 35 * 12 + 5 * 15 + (horas - 40) * 18;
+                  }
+                  if (festivo) {
+                      salario += 50;
+                  }
+                  System.out.printf("Salario total: %.2f €%n", salario);
+              }
+          }
+        hints:
+          - Los tramos se suman, no se cobra todo al precio del último.
+        tests:
+          - name: Pocas horas
+            input: "30\nN\n"
+            expected: "Salario total: 360.00 €"
+          - name: Segundo tramo y festivo
+            input: "38\nS\n"
+            expected: "Salario total: 515.00 €"
+          - name: Horas extra
+            input: "45\nN\n"
+            expected: "Salario total: 585.00 €"
+          - name: Justo 40
+            input: "40\nN\n"
+            expected: "Salario total: 495.00 €"
+            hidden: true
+          - name: Justo 35 con festivo
+            input: "35\ns\n"
+            expected: "Salario total: 470.00 €"
+            hidden: true
+      - id: clase-ifa-08
+        title: Parking Calasanz
+        difficulty: dificil
+        statement: |
+          El parking cobra según el vehículo (`M` moto, `C` coche, `F` furgoneta) y las horas:
+
+          | | Moto | Coche | Furgoneta |
+          |---|---|---|---|
+          | Primera hora | 2 € | 3 € | 5 € |
+          | Horas 2 a 4 (cada una) | 1.50 € | 2 € | 3 € |
+          | Desde la hora 5 (cada una) | 1 € | 1.50 € | 2 € |
+
+          Si es fin de semana se aplica un **recargo del 20 %** sobre el total. Pide el tipo, las horas (1 o más) y si es fin de semana (`S`/`N`):
+
+          ```text
+          Coste total: 10.80 €
+          ```
+
+          Si el tipo no es M, C ni F, muestra `Tipo de vehículo no válido`.
+        starterCode: *starterIf
+        solution: |
+          package EstructurasControl;
+
+          import java.io.*;
+
+          public class Ejercicio {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+
+                  System.out.print("Tipo de vehículo (M/C/F): ");
+                  char tipo = leer.readLine().toUpperCase().charAt(0);
+                  System.out.print("Horas: ");
+                  int horas = Integer.parseInt(leer.readLine());
+                  System.out.print("¿Fin de semana? (S/N): ");
+                  boolean finde = leer.readLine().equalsIgnoreCase("S");
+
+                  double primera, intermedia, resto;
+                  if (tipo == 'M') {
+                      primera = 2; intermedia = 1.5; resto = 1;
+                  } else if (tipo == 'C') {
+                      primera = 3; intermedia = 2; resto = 1.5;
+                  } else if (tipo == 'F') {
+                      primera = 5; intermedia = 3; resto = 2;
+                  } else {
+                      System.out.println("Tipo de vehículo no válido");
+                      return;
+                  }
+
+                  double coste = primera;
+                  if (horas > 1) {
+                      coste += intermedia * Math.min(horas - 1, 3);
+                  }
+                  if (horas > 4) {
+                      coste += resto * (horas - 4);
+                  }
+                  if (finde) {
+                      coste *= 1.2;
+                  }
+                  System.out.printf("Coste total: %.2f €%n", coste);
+              }
+          }
+        hints:
+          - "Horas del segundo tramo: `Math.min(horas - 1, 3)`; del tercero: `horas - 4`."
+          - Aplica el recargo al final, sobre el total.
+        tests:
+          - name: Coche en fin de semana
+            input: "C\n4\nS\n"
+            expected: "Coste total: 10.80 €"
+          - name: Moto 6 horas
+            input: "M\n6\nN\n"
+            expected: "Coste total: 8.50 €"
+          - name: Furgoneta una hora
+            input: "F\n1\nN\n"
+            expected: "Coste total: 5.00 €"
+          - name: Furgoneta 7 horas fin de semana
+            input: "f\n7\ns\n"
+            expected: "Coste total: 24.00 €"
+            hidden: true
+          - name: Tipo raro
+            input: "X\n3\nN\n"
+            expected: Tipo de vehículo no válido
+            hidden: true
+
+  - id: practica-switch
+    title: "Práctica de clase: switch"
+    summary: Días, meses, estaciones y un menú de áreas con switch.
+    minutes: 25
+    content: |
+      ## Ejercicios de switch
+
+      Ejercicios 20 a 23 de la relación **1.9 Estructuras de control**. Todos comparan **una variable** con **valores concretos**: el caso ideal para `switch`.
+
+      Recuerda agrupar casos que hacen lo mismo:
+
+      ```java
+      switch (mes) {
+          case 12: case 1: case 2:
+              System.out.println("Invierno");
+              break;
+          // ...
+          default:
+              System.out.println("Mes no válido");
+      }
+      ```
+    exercises:
+      - id: clase-sw-20
+        title: Día de la semana
+        difficulty: facil
+        statement: |
+          Pide un número del 1 al 7 y muestra el día de la semana (`Lunes` ... `Domingo`). Con cualquier otro número, muestra `Día no válido`.
+        starterCode: *starterIf
+        solution: |
+          package EstructurasControl;
+
+          import java.io.*;
+
+          public class Ejercicio {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+
+                  System.out.print("Introduce un número del 1 al 7: ");
+                  int dia = Integer.parseInt(leer.readLine());
+
+                  switch (dia) {
+                      case 1: System.out.println("Lunes"); break;
+                      case 2: System.out.println("Martes"); break;
+                      case 3: System.out.println("Miércoles"); break;
+                      case 4: System.out.println("Jueves"); break;
+                      case 5: System.out.println("Viernes"); break;
+                      case 6: System.out.println("Sábado"); break;
+                      case 7: System.out.println("Domingo"); break;
+                      default: System.out.println("Día no válido");
+                  }
+              }
+          }
+        hints:
+          - No olvides el `break` al final de cada caso.
+        tests:
+          - name: Lunes
+            input: "1\n"
+            expected: Lunes
+          - name: Miércoles
+            input: "3\n"
+            expected: Miércoles
+          - name: Fuera de rango
+            input: "8\n"
+            expected: Día no válido
+          - name: Domingo
+            input: "7\n"
+            expected: Domingo
+            hidden: true
+      - id: clase-sw-21
+        title: Estación del año
+        difficulty: facil
+        statement: |
+          Pide un mes (1-12) y muestra su estación: 12, 1 y 2 `Invierno`; 3, 4 y 5 `Primavera`; 6, 7 y 8 `Verano`; 9, 10 y 11 `Otoño`. Si no es válido, `Mes no válido`.
+        starterCode: *starterIf
+        solution: |
+          package EstructurasControl;
+
+          import java.io.*;
+
+          public class Ejercicio {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+
+                  System.out.print("Introduce un mes (1-12): ");
+                  int mes = Integer.parseInt(leer.readLine());
+
+                  switch (mes) {
+                      case 12: case 1: case 2:
+                          System.out.println("Invierno");
+                          break;
+                      case 3: case 4: case 5:
+                          System.out.println("Primavera");
+                          break;
+                      case 6: case 7: case 8:
+                          System.out.println("Verano");
+                          break;
+                      case 9: case 10: case 11:
+                          System.out.println("Otoño");
+                          break;
+                      default:
+                          System.out.println("Mes no válido");
+                  }
+              }
+          }
+        hints:
+          - Agrupa los casos que muestran lo mismo.
+        tests:
+          - name: Diciembre
+            input: "12\n"
+            expected: Invierno
+          - name: Mayo
+            input: "5\n"
+            expected: Primavera
+          - name: Mes cero
+            input: "0\n"
+            expected: Mes no válido
+          - name: Octubre
+            input: "10\n"
+            expected: Otoño
+            hidden: true
+          - name: Julio
+            input: "7\n"
+            expected: Verano
+            hidden: true
+      - id: clase-sw-22
+        title: Días de cada mes
+        difficulty: facil
+        statement: |
+          Pide un mes (1-12) y muestra cuántos días tiene (febrero, 28):
+
+          ```text
+          El mes 4 tiene 30 días
+          ```
+
+          Si no es válido, muestra `Mes no válido`.
+        starterCode: *starterIf
+        solution: |
+          package EstructurasControl;
+
+          import java.io.*;
+
+          public class Ejercicio {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+
+                  System.out.print("Introduce un mes (1-12): ");
+                  int mes = Integer.parseInt(leer.readLine());
+
+                  switch (mes) {
+                      case 2:
+                          System.out.println("El mes 2 tiene 28 días");
+                          break;
+                      case 4: case 6: case 9: case 11:
+                          System.out.println("El mes " + mes + " tiene 30 días");
+                          break;
+                      case 1: case 3: case 5: case 7: case 8: case 10: case 12:
+                          System.out.println("El mes " + mes + " tiene 31 días");
+                          break;
+                      default:
+                          System.out.println("Mes no válido");
+                  }
+              }
+          }
+        hints:
+          - Hay tres grupos de meses según sus días.
+        tests:
+          - name: Abril
+            input: "4\n"
+            expected: El mes 4 tiene 30 días
+          - name: Febrero
+            input: "2\n"
+            expected: El mes 2 tiene 28 días
+          - name: Enero
+            input: "1\n"
+            expected: El mes 1 tiene 31 días
+            hidden: true
+          - name: Mes 13
+            input: "13\n"
+            expected: Mes no válido
+            hidden: true
+      - id: clase-sw-23
+        title: Menú de áreas
+        difficulty: media
+        statement: |
+          Muestra este menú, pide una opción y realiza el cálculo pidiendo los datos necesarios (con decimales):
+
+          ```text
+          1. Calcular área de un círculo
+          2. Calcular área de un cuadrado
+          3. Calcular área de un triángulo
+          4. Salir
+          ```
+
+          Muestra el resultado con dos decimales (`Área del círculo: 78.54`, `Área del cuadrado: 16.00`, `Área del triángulo: 12.50`). Con la opción 4 muestra `Saliendo del programa` y con cualquier otra, `Opción no válida`.
+        starterCode: *starterIf
+        solution: |
+          package EstructurasControl;
+
+          import java.io.*;
+
+          public class Ejercicio {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+
+                  System.out.println("1. Calcular área de un círculo");
+                  System.out.println("2. Calcular área de un cuadrado");
+                  System.out.println("3. Calcular área de un triángulo");
+                  System.out.println("4. Salir");
+                  System.out.print("Elige una opción: ");
+                  int opcion = Integer.parseInt(leer.readLine());
+
+                  switch (opcion) {
+                      case 1:
+                          System.out.print("Radio: ");
+                          double radio = Double.parseDouble(leer.readLine());
+                          System.out.printf("Área del círculo: %.2f%n", Math.PI * radio * radio);
+                          break;
+                      case 2:
+                          System.out.print("Lado: ");
+                          double lado = Double.parseDouble(leer.readLine());
+                          System.out.printf("Área del cuadrado: %.2f%n", lado * lado);
+                          break;
+                      case 3:
+                          System.out.print("Base: ");
+                          double base = Double.parseDouble(leer.readLine());
+                          System.out.print("Altura: ");
+                          double altura = Double.parseDouble(leer.readLine());
+                          System.out.printf("Área del triángulo: %.2f%n", base * altura / 2);
+                          break;
+                      case 4:
+                          System.out.println("Saliendo del programa");
+                          break;
+                      default:
+                          System.out.println("Opción no válida");
+                  }
+              }
+          }
+        hints:
+          - "Área del círculo: `Math.PI * radio * radio`."
+        tests:
+          - name: Círculo
+            input: "1\n5\n"
+            expected: "Área del círculo: 78.54"
+          - name: Triángulo
+            input: "3\n5\n5\n"
+            expected: "Área del triángulo: 12.50"
+          - name: Opción inválida
+            input: "7\n"
+            expected: Opción no válida
+          - name: Cuadrado
+            input: "2\n4\n"
+            expected: "Área del cuadrado: 16.00"
+            hidden: true
+          - name: Salir
+            input: "4\n"
+            expected: Saliendo del programa
+            hidden: true
