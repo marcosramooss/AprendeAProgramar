@@ -7,7 +7,7 @@
 ### Aprende Java escribiendo Java.
 
 Plataforma web para aprender a programar en **Java desde cero**: teoría clara, apuntes, tests
-y **114 ejercicios corregidos automáticamente** sobre una **JVM real**.
+y **117 ejercicios corregidos automáticamente** sobre una **JVM real**.
 
 [![CI](https://github.com/marcosramooss/AprendeAProgramar/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/marcosramooss/AprendeAProgramar/actions/workflows/ci.yml)
 ![Java 21](https://img.shields.io/badge/Java-21-ED8B00?logo=openjdk&logoColor=white)
@@ -53,7 +53,7 @@ corrige contra pruebas visibles y ocultas. No es una simulación: es Java de ver
 
 | | |
 |---|---|
-| 📚 **Temario completo** | 14 módulos · 52 lecciones · 114 ejercicios: de los primeros pasos a POO, colecciones y **ficheros**, con un módulo de **repaso para el examen**. |
+| 📚 **Temario completo** | 15 módulos · 59 lecciones · 117 ejercicios: de los primeros pasos a POO, colecciones, **ficheros** y teoría de bases de datos y JavaFX, con un módulo de **repaso para el examen**. |
 | 🎓 **Ejercicios y exámenes de clase** | La relación de estructuras de control de la UT1, prácticas de arrays, colecciones, POO y herencia, y un módulo de **exámenes de práctica** del curso 2025/26. |
 | ⚙️ **Ejecución real** | El servidor compila con `javax.tools` y ejecuta en una JVM hija aislada. La entrada estándar llega **línea a línea**, como en la consola de Eclipse, así que varios `BufferedReader` o `Scanner` conviven sin problemas. |
 | 🧰 **Clase `Lecturas` incluida** | `Lecturas.leerEntero(...)`, `leerSiNo(...)`, `leerOpcion(...)`... funcionan sin copiarla: si tu programa la usa, se añade al compilar. |
@@ -169,12 +169,21 @@ de trabajo temporal:
 | Peticiones por IP y minuto | 40 | `APP_RATE_LIMIT` |
 | Salida | 64 KB | — |
 
+Además, cada programa se ejecuta con un **gestor de seguridad de Java** que solo le permite leer
+sus clases y leer y escribir en su carpeta de trabajo: **no puede usar la red, lanzar otros
+procesos ni leer ficheros del servidor** (desactivable con `APP_EXEC_SANDBOX=false`; Java 24 eliminó
+esta API, así que en esas versiones el aislamiento recae solo en el contenedor).
+
 `docker-compose.yml` añade sistema de ficheros de solo lectura, `cap_drop: ALL`,
 `no-new-privileges` y límites de procesos y memoria.
 
+### Desplegar en Render
+
+El repositorio incluye [`render.yaml`](render.yaml), preparado para el plan gratuito (una ejecución a
+la vez y 96 MB por programa). En Render: **New → Blueprint** y elige este repositorio.
+
 > [!NOTE]
-> Para abrirla al público en Internet conviene un aislamiento más fuerte del código ejecutado
-> (gVisor, nsjail o un contenedor efímero por ejecución).
+> El plan gratuito se duerme tras unos minutos sin uso: la primera visita después tarda cerca de un minuto.
 
 ## 🛠️ Desarrollo
 

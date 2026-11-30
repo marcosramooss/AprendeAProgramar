@@ -97,6 +97,9 @@ public final class ErrorHints {
         COMPILER.put("compiler.err.call.must.be.first.stmt.in.ctor",
                 "La llamada a super(...) o this(...) debe ser la primera instrucción del constructor.");
 
+        RUNTIME.put("java.security.AccessControlException",
+                "Por seguridad, los programas no pueden usar la red, ejecutar otros programas ni leer ficheros "
+                        + "fuera de su carpeta de trabajo. Usa rutas relativas como \"datos.txt\".");
         RUNTIME.put("java.lang.ArithmeticException",
                 "División entre cero con números enteros. Comprueba el divisor antes de dividir.");
         RUNTIME.put("java.lang.ArrayIndexOutOfBoundsException",

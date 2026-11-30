@@ -1,0 +1,22 @@
+# Despliegue en Render (plan gratuito: 512 MB de RAM).
+# Los límites son más bajos que en local para que quepan el servidor y los programas de los alumnos.
+services:
+  - type: web
+    name: aprendeaprogramar
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /actuator/health
+    autoDeploy: true
+    envVars:
+      - key: JAVA_OPTS
+        value: "-XX:MaxRAMPercentage=45 -XX:+UseSerialGC -Xss512k"
+      - key: APP_EXEC_CONCURRENCY
+        value: "1"
+      - key: APP_EXEC_MEMORY_MB
+        value: "96"
+      - key: APP_EXEC_TIMEOUT
+        value: "5s"
+      - key: APP_RATE_LIMIT
+        value: "20"

@@ -1,0 +1,289 @@
+id: bbdd-gui
+title: Bases de datos e interfaces gráficas
+description: Conecta tus programas a MySQL con JDBC y crea ventanas con JavaFX siguiendo el patrón MVC (teoría).
+icon: layers
+level: Avanzado
+lessons:
+  - id: jdbc-conexion
+    title: Conectar con una base de datos (JDBC)
+    summary: Connection, PreparedStatement y ResultSet para hablar con MySQL.
+    minutes: 20
+    content: |
+      ## ¿Qué es JDBC?
+
+      **JDBC** (*Java Database Connectivity*) es la API estándar de Java para trabajar con bases de datos relacionales. El programa no habla directamente con MySQL: usa un **driver** (un `.jar`, como `mysql-connector-j`) que se añade al proyecto.
+
+      > Esta unidad es de **teoría**: AprendeAProgramar ejecuta los programas sin conexión a ninguna base de datos. Practica los ejemplos en Eclipse con tu MySQL local.
+
+      ## Abrir una conexión
+
+      ```java
+      public class ConexionBBDD {
+
+          public static Connection getConexion() throws SQLException {
+              String url = "jdbc:mysql://localhost:3306/tienda";
+              return DriverManager.getConnection(url, "usuario", "contraseña");
+          }
+      }
+      ```
+
+      La URL indica el tipo de base de datos (`mysql`), el servidor y puerto (`localhost:3306`) y el nombre de la base de datos (`tienda`).
+
+      > No subas nunca contraseñas reales a GitHub. En proyectos de verdad se leen de variables de entorno o de un fichero de configuración que no se publica.
+
+      ## Consultar: executeQuery y ResultSet
+
+      ```java
+      String sql = "SELECT id, nombre, precio FROM producto WHERE precio < ?";
+      try (Connection con = ConexionBBDD.getConexion();
+           PreparedStatement ps = con.prepareStatement(sql)) {
+          ps.setDouble(1, 20.0);                 // sustituye el primer ?
+          try (ResultSet rs = ps.executeQuery()) {
+              while (rs.next()) {                // avanza fila a fila
+                  System.out.println(rs.getInt("id") + " " + rs.getString("nombre")
+                          + " " + rs.getDouble("precio"));
+              }
+          }
+      } catch (SQLException e) {
+          System.out.println("Error de base de datos: " + e.getMessage());
+      }
+      ```
+
+      ## Modificar: executeUpdate
+
+      `INSERT`, `UPDATE` y `DELETE` usan `executeUpdate()`, que devuelve **cuántas filas** se han modificado:
+
+      ```java
+      String sql = "UPDATE producto SET stock = ? WHERE id = ?";
+      try (Connection con = ConexionBBDD.getConexion();
+           PreparedStatement ps = con.prepareStatement(sql)) {
+          ps.setInt(1, 50);
+          ps.setInt(2, 7);
+          int filas = ps.executeUpdate();
+          System.out.println(filas == 1 ? "Producto actualizado" : "No existe ese producto");
+      }
+      ```
+
+      ## ¿Por qué PreparedStatement?
+
+      Nunca construyas el SQL concatenando lo que escribe el usuario:
+
+      ```java
+      // MAL: si nombre vale  x' OR '1'='1  devuelve todos los productos (inyección SQL)
+      String sql = "SELECT * FROM producto WHERE nombre = '" + nombre + "'";
+      ```
+
+      Con `?` y `setString`, el driver trata el dato siempre como **un valor**, nunca como parte del SQL.
+    quiz:
+      - question: ¿Qué método se usa para ejecutar un SELECT con PreparedStatement?
+        options: ["executeUpdate()", "executeQuery()", "execute(sql)", "runQuery()"]
+        answer: 1
+        explanation: "`executeQuery()` devuelve un `ResultSet` con las filas; `executeUpdate()` es para INSERT, UPDATE y DELETE."
+      - question: ¿Qué devuelve `rs.next()`?
+        options: ["La siguiente fila como String", "true si hay otra fila y se ha avanzado a ella", "El número de filas", "null al terminar"]
+        answer: 1
+        explanation: Avanza el cursor a la siguiente fila y devuelve `false` cuando ya no quedan.
+      - question: ¿Por qué se usan los `?` en lugar de concatenar valores en el SQL?
+        options: ["Porque es más corto", "Para evitar la inyección SQL", "Porque MySQL no admite comillas", "Para que sea más rápido de escribir"]
+        answer: 1
+        explanation: Los parámetros se envían separados de la consulta, así que lo que escribe el usuario no puede cambiar el SQL.
+
+  - id: jdbc-dao-mvc
+    title: DTO, DAO y controlador
+    summary: Cómo organizar un proyecto con base de datos en capas.
+    minutes: 15
+    content: |
+      ## Separar responsabilidades
+
+      En el proyecto de la **tienda online** de clase el código se reparte en paquetes:
+
+      | Paquete | Clase | Responsabilidad |
+      |---------|-------|-----------------|
+      | `modelo` | `ProductoDTO` | Solo **datos**: atributos, constructor, getters y setters. |
+      | `modelo` | `ProductoDAO` | **Acceso a la base de datos**: las consultas SQL. |
+      | `controlador` | `ProductoController` | Hace de **puente** entre la vista y el DAO. |
+      | `vista` | `VistaProducto` | **Pide datos y muestra resultados** (consola o ventana). |
+      | `utils` | `ConexionBBDD` | Abre la conexión. |
+
+      ## El DAO convierte filas en objetos
+
+      ```java
+      public ArrayList<ProductoDTO> obtenerTodos() throws SQLException {
+          ArrayList<ProductoDTO> lista = new ArrayList<>();
+          String sql = "SELECT id, nombre, precio, stock FROM producto";
+          try (Connection con = ConexionBBDD.getConexion();
+               PreparedStatement ps = con.prepareStatement(sql);
+               ResultSet rs = ps.executeQuery()) {
+              while (rs.next()) {
+                  lista.add(new ProductoDTO(rs.getInt("id"), rs.getString("nombre"),
+                          rs.getDouble("precio"), rs.getInt("stock")));
+              }
+          }
+          return lista;
+      }
+      ```
+
+      ## El controlador no sabe SQL
+
+      ```java
+      public class ProductoController {
+          private final ProductoDAO dao = new ProductoDAO();
+
+          public ArrayList<ProductoDTO> obtenerTodos() throws SQLException {
+              return dao.obtenerTodos();
+          }
+      }
+      ```
+
+      Si mañana cambiamos MySQL por un fichero JSON, **solo cambia el DAO**: la vista y el controlador siguen igual. Esa es la idea del patrón **MVC** (Modelo, Vista, Controlador).
+    quiz:
+      - question: ¿Qué clase debería contener las sentencias SQL?
+        options: ["El DTO", "El DAO", "La vista", "El main"]
+        answer: 1
+        explanation: El DAO (*Data Access Object*) encapsula todo el acceso a los datos.
+      - question: ¿Qué contiene un DTO?
+        options: ["Consultas SQL", "Solo datos con sus getters y setters", "Ventanas de JavaFX", "La conexión a la base de datos"]
+        answer: 1
+        explanation: Un DTO (*Data Transfer Object*) solo transporta datos entre capas.
+
+  - id: javafx-basico
+    title: Ventanas con JavaFX y FXML
+    summary: Application, Stage, Scene, FXML y controladores con @FXML.
+    minutes: 20
+    content: |
+      ## La aplicación
+
+      Un programa JavaFX extiende `Application` y monta la ventana en `start`:
+
+      ```java
+      public class Main extends Application {
+
+          @Override
+          public void start(Stage stage) throws IOException {
+              Parent raiz = FXMLLoader.load(getClass().getResource("vista.fxml"));
+              stage.setScene(new Scene(raiz));
+              stage.setTitle("Mi aplicación");
+              stage.show();
+          }
+
+          public static void main(String[] args) {
+              launch(args);
+          }
+      }
+      ```
+
+      - **Stage**: la ventana.
+      - **Scene**: el contenido de la ventana.
+      - **FXML**: un fichero XML con los controles (se diseña cómodamente con *Scene Builder*).
+
+      > JavaFX abre ventanas en tu ordenador, así que estos ejemplos no se pueden ejecutar en AprendeAProgramar: pruébalos en Eclipse con JavaFX configurado.
+
+      ## El controlador
+
+      El FXML indica su controlador (`fx:controller="MainController"`) y cada control con `fx:id`. En la clase, los atributos con `@FXML` se enlazan solos:
+
+      ```java
+      public class MainController {
+
+          @FXML
+          private TextField campoNombre;
+          @FXML
+          private Label etiquetaSaludo;
+
+          @FXML
+          public void initialize() {           // se ejecuta al cargar la vista
+              etiquetaSaludo.setText("Escribe tu nombre");
+          }
+
+          @FXML
+          private void saludar(ActionEvent e) { // onAction="#saludar" en el botón
+              etiquetaSaludo.setText("Hola, " + campoNombre.getText());
+          }
+      }
+      ```
+
+      ## Eventos
+
+      Un **evento** es algo que hace el usuario: pulsar un botón, escribir, seleccionar una fila. En el FXML se asocia un método con `onAction="#nombreMetodo"` y ese método recibe el evento.
+    quiz:
+      - question: ¿Qué método de Application monta la ventana principal?
+        options: ["main", "start", "init", "show"]
+        answer: 1
+        explanation: "`launch(args)` arranca JavaFX, que después llama a `start(Stage)`."
+      - question: ¿Para qué sirve la anotación `@FXML` en un atributo del controlador?
+        options: ["Para hacerlo público", "Para enlazarlo con el control del FXML que tiene el mismo fx:id", "Para guardarlo en un fichero", "Para que sea estático"]
+        answer: 1
+        explanation: FXMLLoader inyecta en ese atributo el control cuyo `fx:id` coincide con el nombre.
+
+  - id: javafx-tableview-json
+    title: TableView, MVC y datos en JSON
+    summary: Mostrar listas en tablas y guardarlas en JSON con Gson.
+    minutes: 20
+    content: |
+      ## ObservableList y TableView
+
+      Una `TableView` muestra una lista de objetos. Si la lista es una **`ObservableList`**, la tabla se actualiza sola al añadir o borrar elementos:
+
+      ```java
+      @FXML private TableView<Alumno> tabla;
+      @FXML private TableColumn<Alumno, String> colNombre;
+      @FXML private TableColumn<Alumno, Double> colNota;
+
+      @FXML
+      public void initialize() {
+          colNombre.setCellValueFactory(new PropertyValueFactory<>("nombre")); // usa getNombre()
+          colNota.setCellValueFactory(new PropertyValueFactory<>("nota"));     // usa getNota()
+          tabla.setItems(dao.getLista());
+      }
+      ```
+
+      ## Un CRUD con MVC
+
+      En los ejemplos de clase (`EjemploCRUDMVC`, `EjemploTableViewMVC`) el **controlador** responde a los botones y el **DAO** guarda y recupera los alumnos:
+
+      ```java
+      @FXML
+      private void borrar() {
+          Alumno seleccionado = tabla.getSelectionModel().getSelectedItem();
+          if (seleccionado != null) {
+              dao.borrarAlumno(seleccionado);   // la tabla se actualiza sola
+          }
+      }
+      ```
+
+      ## Guardar en JSON con Gson
+
+      **Gson** (una librería de Google) convierte objetos Java en texto JSON y al revés:
+
+      ```java
+      Gson gson = new GsonBuilder().setPrettyPrinting().create();
+
+      // Guardar
+      try (FileWriter fw = new FileWriter("alumnos.json")) {
+          gson.toJson(new ArrayList<>(lista), fw);
+      }
+
+      // Cargar
+      Type tipo = new TypeToken<ArrayList<Alumno>>() {}.getType();
+      try (FileReader fr = new FileReader("alumnos.json")) {
+          ArrayList<Alumno> alumnos = gson.fromJson(fr, tipo);
+      }
+      ```
+
+      ```json
+      [
+        { "nombre": "Ana", "apellido": "López", "nota": 8.5 },
+        { "nombre": "Luis", "apellido": "Gil", "nota": 6.0 }
+      ]
+      ```
+
+      > Hace falta `TypeToken` porque, por cómo funcionan los genéricos en Java, `ArrayList<Alumno>.class` no existe.
+    quiz:
+      - question: ¿Qué ventaja tiene usar una ObservableList en una TableView?
+        options: ["Ocupa menos memoria", "La tabla se actualiza sola al cambiar la lista", "Permite guardar en JSON", "Ordena los datos automáticamente"]
+        answer: 1
+        explanation: La tabla escucha los cambios de la lista observable y se repinta.
+      - question: ¿Qué hace `gson.toJson(lista, fichero)`?
+        options: ["Lee el JSON del fichero", "Escribe la lista como texto JSON en el fichero", "Conecta con MySQL", "Muestra la lista en una tabla"]
+        answer: 1
+        explanation: "`toJson` serializa objetos a JSON; `fromJson` hace lo contrario."

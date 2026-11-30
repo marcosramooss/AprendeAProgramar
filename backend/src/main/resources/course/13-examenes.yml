@@ -1450,3 +1450,1192 @@ lessons:
               ya conoce 4 ataques. No puede aprender más
               Opción no válida
             hidden: true
+
+  - id: examen-recuperacion-navidad
+    title: "Recuperación 1.ª evaluación: Navidad en Salamanca"
+    summary: "Condicionales, bucles anidados, arrays y una matriz de ventas con métodos."
+    minutes: 120
+    content: |
+      ## Examen de recuperación de la 1.ª evaluación
+
+      El Ayuntamiento de Salamanca necesita gestionar la Navidad: cartas a los Reyes Magos, la decoración de las calles, un generador de villancicos y las ventas del mercadillo. Reúne **todo** lo de la primera evaluación: condiciones, bucles anidados con salida anticipada, arrays, una matriz y métodos.
+
+      > La solución es la del profesor. La opción 3 (villancicos) usa números aleatorios: las pruebas automáticas no la comprueban, pruébala con **Ejecutar**.
+    exercises:
+      - id: examen-recuperacion-navidad
+        title: "Gestión navideña"
+        difficulty: dificil
+        statement: |
+          Repite este menú hasta la opción 7 (`Seleccione una opción:`). Si no se escribe un número: `> Error: Debe introducir un número`; otro número: `> Opción no válida. Elija entre 1 y 7.`
+
+          ```text
+          === GESTIÓN NAVIDEÑA - AYUNTAMIENTO DE SALAMANCA ===
+          1. Registro de Carta a los Reyes Magos
+          2. Decoración de las calles
+          3. Generador de Villancicos
+          4. Cargar puestos y productos
+          5. Registrar ventas y mostrar matriz
+          6. Estadísticas del mercadillo
+          7. Salir
+          ```
+
+          **1. Carta.** Pide nombre (no vacío), año de nacimiento, presupuesto y si ha sido bueno (`S`/`N`). Si no ha sido bueno, el presupuesto se queda en el 70 %. Muestra `--- CARTA REGISTRADA ---` con:
+          - `Código: ` 2 primeras letras del nombre en mayúsculas + edad (en 2025) + última letra en minúscula (`MA15s`).
+          - `Categoría: ` Infantil (0-7), Niños (8-12), Adolescentes (13-17) o Adulto.
+          - `Presupuesto final: 35.0€` y `Tipo de lista: ` Modesta (menos de 30), Normal (30-70) o Premium.
+
+          **2. Decoración.** Pide calles y adornos por calle. Para cada adorno pide el tipo (`Bola`, `Estrella` o `Campana`; si no, `> Tipo no válido...`). Con `FIN` se termina antes. Muestra `--- RESUMEN DE LA INSTALACIÓN ---`, `Estado: se completó totalmente.` o las calles y adornos que faltan, el total y cuántos hay de cada tipo (`- Bolas: 2`).
+
+          **3. Villancicos.** Títulos aleatorios (adjetivo + sustantivo) con popularidad del 1 al 10 hasta que no quiera más.
+
+          **4. Cargar datos.** Pide 4 puestos y 4 productos (no vacíos): `¡Datos registrados!`.
+
+          **5. Ventas.** Pide el puesto (`> ¡Puesto encontrado! (Índice N)` o `> Puesto no encontrado`), el producto y la cantidad (1-100). Suma la venta a la matriz, muestra `> Se han sumado 30 unidades a P2 - Mazapán` y la matriz.
+
+          **6. Estadísticas.** `Puesto con más ventas: P2 (50 unidades)`, `Producto más vendido: ...` y `Mayor venta: P2 vendió 30 unidades de Mazapán`.
+
+          **7.** `¡Feliz Navidad! Gracias por usar el sistema`.
+        starterCode: |
+          import java.io.*;
+
+          public class Recuperacion1EV {
+
+              public static void main(String[] args) throws IOException {
+                  String[] puestos = new String[4];
+                  String[] productos = new String[4];
+                  int[][] ventas = new int[4][4];
+
+              }
+          }
+        solution: |
+          import java.io.BufferedReader;
+          import java.io.IOException;
+          import java.io.InputStreamReader;
+
+          public class Recuperacion1EV {
+              public static void main(String[] args) throws IOException {
+                  int opcion = 0;
+                  // Arrays para el mercadillo (Bloque B)
+                  String[] puestos = new String[4];
+                  String[] productos = new String[4];
+                  int[][] ventas = new int[4][4];
+
+                  do {
+                      mostrarMenu();
+                      try {
+                          opcion = leerInt("");
+
+                          switch (opcion) {
+                              case 1:
+                                  registrarCartaReyesMagos();
+                                  break;
+                              case 2:
+                                  decoracionCalles();
+                                  break;
+                              case 3:
+                                  generadorVillancicos();
+                                  break;
+                              case 4:
+                                  cargarPuestosProductos(puestos, productos);
+                                  break;
+                              case 5:
+                                  registrarVentas(puestos, productos, ventas);
+                                  break;
+                              case 6:
+                                  mostrarEstadisticas(puestos, productos, ventas);
+                                  break;
+                              case 7:
+                                  System.out.println("¡Feliz Navidad! Gracias por usar el sistema");
+                                  break;
+                              default:
+                                  System.out.println("> Opción no válida. Elija entre 1 y 7.");
+                          }
+                      } catch (NumberFormatException e) {
+                          System.out.println("> Error: Debe introducir un número");
+                      }
+                  } while (opcion != 7);
+              }
+
+              public static void mostrarMenu() {
+                  System.out.println("\n=== GESTIÓN NAVIDEÑA - AYUNTAMIENTO DE SALAMANCA ===");
+                  System.out.println("1. Registro de Carta a los Reyes Magos");
+                  System.out.println("2. Decoración de las calles");
+                  System.out.println("3. Generador de Villancicos");
+                  System.out.println("4. Cargar puestos y productos");
+                  System.out.println("5. Registrar ventas y mostrar matriz");
+                  System.out.println("6. Estadísticas del mercadillo");
+                  System.out.println("7. Salir");
+                  System.out.print("Seleccione una opción: ");
+              }
+
+              // OPCIÓN 1: Registro de Carta a los Reyes Magos
+              public static void registrarCartaReyesMagos() throws IOException {
+                  System.out.println("\n=== CARTA A LOS REYES MAGOS ===");
+
+                  // Pedir nombre
+                  String nombre = "";
+                  while (nombre.isEmpty()) {
+                      nombre = leerString("Introduce tu nombre: ");
+                      if (nombre.isEmpty()) {
+                          System.out.println("> Error: El nombre no puede estar vacío");
+                      }
+                  }
+
+                  // Pedir año de nacimiento
+                  int anioNacimiento = 0;
+                  boolean valido = false;
+                  while (!valido) {
+                      try {
+                          anioNacimiento = leerInt("Introduce tu año de nacimiento: ");
+                          valido = true;
+                      } catch (NumberFormatException e) {
+                          System.out.println("> Error: Debe introducir un número");
+                      }
+                  }
+
+                  // Calcular edad
+                  int edad = 2025 - anioNacimiento;
+
+                  // Pedir presupuesto
+                  double presupuesto = 0;
+                  valido = false;
+                  while (!valido) {
+                      try {
+                          presupuesto = leerDouble("Presupuesto (€): ");
+                          valido = true;
+                      } catch (NumberFormatException e) {
+                          System.out.println("> Error: Debe introducir un número");
+                      }
+                  }
+
+                  // Pedir si ha sido bueno
+                  char bueno = ' ';
+                  while (bueno != 'S' && bueno != 'N') {
+                      bueno = leerChar("¿Has sido bueno? (S/N): ");
+                      if (bueno != 'S' && bueno != 'N') {
+                          System.out.println("> Error: Debe introducir S o N");
+                      }
+                  }
+
+                  // Generar código de carta
+                  String codigo = nombre.substring(0, 2).toUpperCase() + edad
+                          + Character.toLowerCase(nombre.charAt(nombre.length() - 1));
+
+                  // Calcular presupuesto final
+                  double presupuestoFinal = presupuesto;
+                  if (bueno == 'N') {
+                      presupuestoFinal = presupuesto * 0.7;
+                  }
+
+                  // Determinar categoría
+                  String categoria = "";
+                  if (edad >= 0 && edad <= 7) {
+                      categoria = "Infantil";
+                  } else if (edad >= 8 && edad <= 12) {
+                      categoria = "Niños";
+                  } else if (edad >= 13 && edad <= 17) {
+                      categoria = "Adolescentes";
+                  } else {
+                      categoria = "Adulto";
+                  }
+
+                  // Determinar tipo de lista
+                  String tipoLista = "";
+                  if (presupuestoFinal < 30) {
+                      tipoLista = "Modesta";
+                  } else if (presupuestoFinal >= 30 && presupuestoFinal <= 70) {
+                      tipoLista = "Normal";
+                  } else {
+                      tipoLista = "Premium";
+                  }
+
+                  // Mostrar resultado
+                  System.out.println("\n--- CARTA REGISTRADA ---");
+                  System.out.println("Código: " + codigo);
+                  System.out.println("Categoría: " + categoria);
+                  System.out.println("Presupuesto final: " + presupuestoFinal + "€");
+                  System.out.println("Tipo de lista: " + tipoLista);
+              }
+
+              // OPCIÓN 2: Decoración de las calles
+              public static void decoracionCalles() throws IOException {
+                  System.out.println("\n=== GESTIÓN DE LUCES DE NAVIDAD ===");
+
+                  // Pedir número de calles
+                  int numCalles = 0;
+                  boolean valido = false;
+                  while (!valido) {
+                      try {
+                          numCalles = leerInt("Introduzca el número de calles: ");
+                          valido = true;
+                      } catch (NumberFormatException e) {
+                          System.out.println("> Error: Debe introducir un número");
+                      }
+                  }
+
+                  // Pedir número de adornos por calle
+                  int numAdornos = 0;
+                  valido = false;
+                  while (!valido) {
+                      try {
+                          numAdornos = leerInt("Introduzca el número de adornos por calle: ");
+                          valido = true;
+                      } catch (NumberFormatException e) {
+                          System.out.println("> Error: Debe introducir un número");
+                      }
+                  }
+
+                  // Contadores
+                  int totalAdornos = 0;
+                  int bolas = 0;
+                  int estrellas = 0;
+                  int campanas = 0;
+                  int callesCompletadas = 0;
+                  boolean finalizarAntes = false;
+                  int adornosFaltantes = 0;
+
+                  // Bucle de calles
+                  for (int calle = 1; calle <= numCalles && !finalizarAntes; calle++) {
+                      System.out.println("\n-- Calle " + calle + " --");
+
+                      for (int adorno = 1; adorno <= numAdornos && !finalizarAntes; adorno++) {
+                          System.out.println("Colocando adorno " + adorno + " de la calle " + calle);
+
+                          boolean tipoValido = false;
+                          while (!tipoValido && !finalizarAntes) {
+                              String tipo = leerString("Ingrese tipo (Bola, Estrella, Campana): ");
+
+                              if (tipo.equals("FIN")) {
+                                  finalizarAntes = true;
+                              } else if (tipo.equals("Bola") || tipo.equals("Estrella") || tipo.equals("Campana")) {
+                                  tipoValido = true;
+                                  totalAdornos++;
+
+                                  if (tipo.equals("Bola")) {
+                                      bolas++;
+                                  } else if (tipo.equals("Estrella")) {
+                                      estrellas++;
+                                  } else if (tipo.equals("Campana")) {
+                                      campanas++;
+                                  }
+                              } else {
+                                  System.out.println("> Tipo no válido. Por favor, elija entre Bola, Estrella o Campana.");
+                              }
+                          }
+                      }
+
+                      if (!finalizarAntes) {
+                          callesCompletadas++;
+                      }
+                  }
+
+                  // Calcular faltantes
+                  int callesFaltantes = numCalles - callesCompletadas;
+                  if (finalizarAntes) {
+                      adornosFaltantes = (numCalles - callesCompletadas) * numAdornos
+                              + (numAdornos - (totalAdornos % numAdornos));
+                      if (totalAdornos % numAdornos == 0) {
+                          adornosFaltantes = callesFaltantes * numAdornos;
+                      } else {
+                          adornosFaltantes = callesFaltantes * numAdornos + (numAdornos - (totalAdornos % numAdornos));
+                      }
+                  }
+
+                  // Mostrar resumen
+                  System.out.println("\n--- RESUMEN DE LA INSTALACIÓN ---");
+                  if (callesFaltantes == 0) {
+                      System.out.println("Estado: se completó totalmente.");
+                  } else {
+                      System.out.println("Faltan por completar: " + callesFaltantes + " calle(s).");
+                      System.out.println("Faltaron: " + adornosFaltantes + " adorno(s).");
+                  }
+                  System.out.println("Total de adornos colocados: " + totalAdornos);
+                  System.out.println("- Bolas: " + bolas);
+                  System.out.println("- Estrellas: " + estrellas);
+                  System.out.println("- Campanas: " + campanas);
+              }
+
+              // OPCIÓN 3: Generador de Villancicos
+              public static void generadorVillancicos() throws IOException {
+                  System.out.println("\n=== GENERADOR DE VILLANCICOS ===");
+
+                  char continuar = ' ';
+                  do {
+                      // Generar adjetivo
+                      int numAdjetivo = (int) (Math.floor(Math.random() * 4) + 1);
+                      String adjetivo = "";
+                      switch (numAdjetivo) {
+                          case 1:
+                              adjetivo = "Alegre";
+                              break;
+                          case 2:
+                              adjetivo = "Blanca";
+                              break;
+                          case 3:
+                              adjetivo = "Dulce";
+                              break;
+                          case 4:
+                              adjetivo = "Mágica";
+                              break;
+                      }
+
+                      // Generar sustantivo
+                      int numSustantivo = (int) (Math.floor(Math.random() * 4) + 1);
+                      String sustantivo = "";
+                      switch (numSustantivo) {
+                          case 1:
+                              sustantivo = "Navidad";
+                              break;
+                          case 2:
+                              sustantivo = "Noche";
+                              break;
+                          case 3:
+                              sustantivo = "Campana";
+                              break;
+                          case 4:
+                              sustantivo = "Estrella";
+                              break;
+                      }
+
+                      // Generar popularidad
+                      int popularidad = (int) (Math.floor(Math.random() * 10) + 1);
+
+                      // Mostrar villancico
+                      System.out.println("Villancico: \"" + adjetivo + " " + sustantivo + "\"");
+                      System.out.println("Popularidad: " + popularidad + "/10");
+
+                      // Preguntar si continuar
+                      continuar = ' ';
+                      while (continuar != 'S' && continuar != 'N') {
+                          continuar = leerChar("¿Otro villancico? (S/N): ");
+                      }
+                  } while (continuar == 'S');
+              }
+
+              // OPCIÓN 4: Cargar puestos y productos
+              public static void cargarPuestosProductos(String[] puestos, String[] productos) throws IOException {
+                  System.out.println("\n=== CARGAR DATOS ===");
+
+                  // Cargar puestos
+                  System.out.println("Introduce los 4 PUESTOS:");
+                  for (int i = 0; i < 4; i++) {
+                      String puesto = "";
+                      while (puesto.isEmpty()) {
+                          puesto = leerString("Puesto " + (i + 1) + ": ");
+                          if (puesto.isEmpty()) {
+                              System.out.println("> Error: El nombre no puede estar vacío");
+                          }
+                      }
+                      puestos[i] = puesto;
+                  }
+
+                  // Cargar productos
+                  System.out.println("\nIntroduce los 4 PRODUCTOS:");
+                  for (int i = 0; i < 4; i++) {
+                      String producto = "";
+                      while (producto.isEmpty()) {
+                          producto = leerString("Producto " + (i + 1) + ": ");
+                          if (producto.isEmpty()) {
+                              System.out.println("> Error: El nombre no puede estar vacío");
+                          }
+                      }
+                      productos[i] = producto;
+                  }
+
+                  System.out.println("\n¡Datos registrados!");
+              }
+
+              // OPCIÓN 5: Registrar ventas y mostrar matriz
+              public static void registrarVentas(String[] puestos, String[] productos, int[][] ventas) throws IOException {
+                  System.out.println("\n=== REGISTRO DE VENTAS - MERCADILLO ===");
+
+                  // Pedir nombre del puesto
+                  String nombrePuesto = leerString("Introduzca el nombre del puesto: ");
+
+                  // Buscar índice del puesto
+                  System.out.println("> Buscando...");
+                  int indicePuesto = -1;
+                  for (int i = 0; i < 4; i++) {
+                      if (puestos[i] != null && puestos[i].equals(nombrePuesto)) {
+                          indicePuesto = i;
+                          break;
+                      }
+                  }
+
+                  if (indicePuesto == -1) {
+                      System.out.println("> Puesto no encontrado");
+                      return;
+                  }
+                  System.out.println("> ¡Puesto encontrado! (Índice " + indicePuesto + ")");
+
+                  // Pedir nombre del producto
+                  String nombreProducto = leerString("Introduzca el nombre del producto: ");
+
+                  // Buscar índice del producto
+                  int indiceProducto = -1;
+                  for (int i = 0; i < 4; i++) {
+                      if (productos[i] != null && productos[i].equals(nombreProducto)) {
+                          indiceProducto = i;
+                          break;
+                      }
+                  }
+
+                  if (indiceProducto == -1) {
+                      System.out.println("> Producto no encontrado");
+                      return;
+                  }
+                  System.out.println("> ¡Producto encontrado! (Índice " + indiceProducto + ")");
+
+                  // Pedir cantidad
+                  int cantidad = 0;
+                  boolean valido = false;
+                  while (!valido) {
+                      try {
+                          cantidad = leerInt("Introduzca la cantidad vendida (1-100): ");
+                          if (cantidad >= 1 && cantidad <= 100) {
+                              valido = true;
+                          } else {
+                              System.out.println("> Error: La cantidad debe estar entre 1 y 100");
+                          }
+                      } catch (NumberFormatException e) {
+                          System.out.println("> Error: Debe introducir un número");
+                      }
+                  }
+
+                  // Registrar venta (sumar)
+                  ventas[indicePuesto][indiceProducto] += cantidad;
+                  System.out.println("> Se han sumado " + cantidad + " unidades a " + nombrePuesto + " - " + nombreProducto);
+
+                  // Mostrar matriz
+                  System.out.println("\nMATRIZ DE VENTAS:\n");
+
+                  // Encabezado
+                  System.out.print("            ");
+                  for (int i = 0; i < 4; i++) {
+                      if (productos[i] != null) {
+                          System.out.printf("%-12s", productos[i]);
+                      }
+                  }
+                  System.out.println();
+
+                  // Filas
+                  for (int i = 0; i < 4; i++) {
+                      if (puestos[i] != null) {
+                          System.out.printf("%-12s", puestos[i]);
+                          for (int j = 0; j < 4; j++) {
+                              System.out.printf("%-12d", ventas[i][j]);
+                          }
+                          System.out.println();
+                      }
+                  }
+              }
+
+              // OPCIÓN 6: Estadísticas del mercadillo
+              public static void mostrarEstadisticas(String[] puestos, String[] productos, int[][] ventas) {
+                  System.out.println("\n=== ESTADÍSTICAS ===");
+
+                  // Puesto con más ventas (suma de filas)
+                  int maxVentasPuesto = 0;
+                  int indicePuestoMax = 0;
+                  for (int i = 0; i < 4; i++) {
+                      int sumaFila = 0;
+                      for (int j = 0; j < 4; j++) {
+                          sumaFila += ventas[i][j];
+                      }
+                      if (sumaFila > maxVentasPuesto) {
+                          maxVentasPuesto = sumaFila;
+                          indicePuestoMax = i;
+                      }
+                  }
+
+                  // Producto más vendido (suma de columnas)
+                  int maxVentasProducto = 0;
+                  int indiceProductoMax = 0;
+                  for (int j = 0; j < 4; j++) {
+                      int sumaColumna = 0;
+                      for (int i = 0; i < 4; i++) {
+                          sumaColumna += ventas[i][j];
+                      }
+                      if (sumaColumna > maxVentasProducto) {
+                          maxVentasProducto = sumaColumna;
+                          indiceProductoMax = j;
+                      }
+                  }
+
+                  // Mayor venta individual
+                  int maxVentaIndividual = 0;
+                  int filaMayor = 0;
+                  int columnaMayor = 0;
+                  for (int i = 0; i < 4; i++) {
+                      for (int j = 0; j < 4; j++) {
+                          if (ventas[i][j] > maxVentaIndividual) {
+                              maxVentaIndividual = ventas[i][j];
+                              filaMayor = i;
+                              columnaMayor = j;
+                          }
+                      }
+                  }
+
+                  // Mostrar resultados
+                  if (puestos[indicePuestoMax] != null) {
+                      System.out.println(
+                              "Puesto con más ventas: " + puestos[indicePuestoMax] + " (" + maxVentasPuesto + " unidades)");
+                  }
+                  if (productos[indiceProductoMax] != null) {
+                      System.out.println(
+                              "Producto más vendido: " + productos[indiceProductoMax] + " (" + maxVentasProducto + " unidades)");
+                  }
+                  if (puestos[filaMayor] != null && productos[columnaMayor] != null) {
+                      System.out.println("Mayor venta: " + puestos[filaMayor] + " vendió " + maxVentaIndividual + " unidades de "
+                              + productos[columnaMayor]);
+                  }
+              }
+
+              // Métodos auxiliares de lectura
+              public static int leerInt(String mensaje) throws NumberFormatException, IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+                  System.out.print(mensaje);
+                  int num = Integer.parseInt(leer.readLine());
+                  return num;
+              }
+
+              public static double leerDouble(String mensaje) throws NumberFormatException, IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+                  System.out.print(mensaje);
+                  double num = Double.parseDouble(leer.readLine());
+                  return num;
+              }
+
+              public static String leerString(String mensaje) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+                  System.out.print(mensaje);
+                  String texto = leer.readLine();
+                  return texto;
+              }
+
+              public static char leerChar(String mensaje) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+                  System.out.print(mensaje);
+                  String entrada = leer.readLine();
+                  if (entrada.isEmpty()) {
+                      return ' ';
+                  }
+                  return entrada.toUpperCase().charAt(0);
+              }
+          }
+        hints:
+          - "Para la decoración, usa una variable `finalizarAntes` en la condición de los dos `for`."
+          - "En la matriz, las filas son los puestos y las columnas los productos."
+        tests:
+          - name: "Carta a los Reyes"
+            input: "1\nMarcos\n2010\n50\nN\n7\n"
+            expected: |
+              CARTA REGISTRADA
+              Código: MA15s
+              Categoría: Adolescentes
+              Presupuesto final: 35.0€
+              Tipo de lista: Normal
+              ¡Feliz Navidad!
+          - name: "Decoración completa"
+            input: "2\n2\n2\nBola\nEstrella\nCampana\nX\nBola\n7\n"
+            expected: |
+              Tipo no válido
+              Estado: se completó totalmente.
+              Total de adornos colocados: 4
+              - Bolas: 2
+              - Estrellas: 1
+              - Campanas: 1
+          - name: "Mercadillo"
+            input: "4\nP1\nP2\nP3\nP4\nTurrón\nPolvorones\nMazapán\nVino\n5\nP2\nMazapán\n30\n5\nP2\nVino\n150\n20\n5\nP9\n6\n7\n"
+            expected: |
+              ¡Datos registrados!
+              > ¡Puesto encontrado! (Índice 1)
+              > Se han sumado 30 unidades a P2 - Mazapán
+              > Error: La cantidad debe estar entre 1 y 100
+              > Se han sumado 20 unidades a P2 - Vino
+              > Puesto no encontrado
+              Puesto con más ventas: P2 (50 unidades)
+              Producto más vendido: Mazapán (30 unidades)
+              Mayor venta: P2 vendió 30 unidades de Mazapán
+          - name: "Terminar antes y errores de menú"
+            input: "abc\n9\n2\n3\n2\nBola\nFIN\n7\n"
+            expected: |
+              > Error: Debe introducir un número
+              > Opción no válida. Elija entre 1 y 7.
+              Faltan por completar: 3 calle(s).
+              Faltaron: 7 adorno(s).
+              Total de adornos colocados: 1
+            hidden: true
+
+  - id: examen-shield
+    title: "Examen UT4: Base de datos SHIELD"
+    summary: "Clase abstracta, dos subclases, fechas con LocalDate y un enfrentamiento."
+    minutes: 90
+    content: |
+      ## Examen de herencia con clase abstracta
+
+      SHIELD guarda **héroes y villanos** en una sola lista. Ambos son `Personaje`, una **clase abstracta**: no se pueden crear personajes "a secas", solo héroes o villanos.
+
+      ```java
+      abstract class Personaje {
+          public void pedirDatos(ArrayList<Personaje> personajes) { ... }  // parte común
+      }
+      class Heroe extends Personaje {
+          @Override
+          public void pedirDatos(ArrayList<Personaje> personajes) {
+              super.pedirDatos(personajes);   // primero lo común
+              // después lo propio del héroe
+          }
+      }
+      ```
+
+      ## Fechas con LocalDate
+
+      ```java
+      DateTimeFormatter formato = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+      LocalDate fecha = LocalDate.parse("10/08/2025", formato);   // DateTimeParseException si está mal
+      System.out.println(fecha.format(formato));
+      ```
+
+      > Basado en el examen de herencia del curso. La versión de clase estaba sin terminar (el villano no pedía todos sus datos y algunas condiciones con `||` nunca se cumplían); esta es una versión completa.
+    exercises:
+      - id: examen-shield
+        title: "SHIELD: héroes y villanos"
+        difficulty: dificil
+        statement: |
+          Crea la clase abstracta `Personaje` (alias único, nombre real, nivel de poder 1-100 y fecha de registro `dd/MM/yyyy`) y sus subclases:
+
+          - `Heroe`: organización, si tiene identidad secreta (`s`/`n`) y 3 misiones.
+          - `Villano`: alias de su enemigo y número de crímenes.
+
+          Menú (`Introduce una opción:`):
+
+          ```text
+          1. ¡Vengadores, reuníos! (Registrar Personaje)
+          2. Yo soy Iron Man (Filtrar Héroes por Identidad Secreta)
+          3. Misión 616 (Enfrentamiento)
+          4. HYDRA (Salir)
+          ```
+
+          1. Pregunta `Heroe` o `Villano`, pide sus datos (repite el alias si está repetido: `El alias está repetido. Introduce otro`; y la fecha si es incorrecta: `Has introducido la fecha mal`) y muestra `Personaje registrado: alias`.
+          2. Muestra los héroes con identidad secreta:
+             ```text
+             -----------------------
+             ALIAS: Spider-Man
+             Nombre real: Peter Parker
+             Nivel de poder: 80
+             Fecha de registro: 10/08/2025
+             Organización: Vengadores
+             Identidad secreta: true
+             Misiones: Puente, Metro, Museo
+             ```
+             o `No hay héroes con identidad secreta`.
+          3. Pide el alias de un villano y lo enfrenta con su enemigo: gana el de **más nivel de poder** (`Ha ganado alias` o `Empate`). Mensajes de error: `No se ha encontrado el personaje o no es un villano` y `El enemigo no está registrado`.
+          4. `¡HYDRA se ha infiltrado en el sistema!`. Otra opción: `Opción no válida`.
+        starterCode: |
+          package Examen;
+
+          import java.time.LocalDate;
+          import java.time.format.DateTimeFormatter;
+          import java.util.ArrayList;
+
+          public class Shield {
+
+              public static void main(String[] args) {
+                  ArrayList<Personaje> personajes = new ArrayList<>();
+
+              }
+          }
+
+          abstract class Personaje {
+
+          }
+
+          class Heroe extends Personaje {
+
+          }
+
+          class Villano extends Personaje {
+
+          }
+        solution: |
+          package Examen;
+
+          import java.time.LocalDate;
+          import java.time.format.DateTimeFormatter;
+          import java.time.format.DateTimeParseException;
+          import java.util.ArrayList;
+
+          public class Shield {
+
+              public static void main(String[] args) {
+                  ArrayList<Personaje> personajes = new ArrayList<>();
+                  boolean salir = false;
+                  do {
+                      System.out.println("\n=== BASE DE DATOS SHIELD ===");
+                      System.out.println("1. ¡Vengadores, reuníos! (Registrar Personaje)");
+                      System.out.println("2. Yo soy Iron Man (Filtrar Héroes por Identidad Secreta)");
+                      System.out.println("3. Misión 616 (Enfrentamiento)");
+                      System.out.println("4. HYDRA (Salir)");
+                      int opcion = Lecturas.leerEntero("Introduce una opción: ");
+                      switch (opcion) {
+                          case 1:
+                              String tipo = Lecturas.leerOpcion("¿Héroe o Villano?: ", new String[] {"Heroe", "Villano"});
+                              Personaje p = tipo.equals("Heroe") ? new Heroe() : new Villano();
+                              p.pedirDatos(personajes);
+                              personajes.add(p);
+                              System.out.println("Personaje registrado: " + p.getAlias());
+                              break;
+                          case 2:
+                              boolean hay = false;
+                              for (Personaje per : personajes) {
+                                  if (per instanceof Heroe && ((Heroe) per).isIdentidadSecreta()) {
+                                      per.mostrarDatos();
+                                      hay = true;
+                                  }
+                              }
+                              if (!hay) {
+                                  System.out.println("No hay héroes con identidad secreta");
+                              }
+                              break;
+                          case 3:
+                              batalla(personajes);
+                              break;
+                          case 4:
+                              System.out.println("¡HYDRA se ha infiltrado en el sistema!");
+                              salir = true;
+                              break;
+                          default:
+                              System.out.println("Opción no válida");
+                      }
+                  } while (!salir);
+              }
+
+              private static Personaje buscar(ArrayList<Personaje> personajes, String alias) {
+                  for (Personaje p : personajes) {
+                      if (p.getAlias().equalsIgnoreCase(alias)) {
+                          return p;
+                      }
+                  }
+                  return null;
+              }
+
+              private static void batalla(ArrayList<Personaje> personajes) {
+                  Personaje p = buscar(personajes, Lecturas.leerString("Alias del villano: "));
+                  if (!(p instanceof Villano)) {
+                      System.out.println("No se ha encontrado el personaje o no es un villano");
+                      return;
+                  }
+                  Villano villano = (Villano) p;
+                  Personaje enemigo = buscar(personajes, villano.getEnemigo());
+                  if (enemigo == null) {
+                      System.out.println("El enemigo no está registrado");
+                  } else if (villano.getNivelPoder() > enemigo.getNivelPoder()) {
+                      System.out.println("Ha ganado " + villano.getAlias());
+                  } else if (enemigo.getNivelPoder() > villano.getNivelPoder()) {
+                      System.out.println("Ha ganado " + enemigo.getAlias());
+                  } else {
+                      System.out.println("Empate");
+                  }
+              }
+          }
+
+          abstract class Personaje {
+              protected static final DateTimeFormatter FORMATO = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+
+              private String alias;
+              private String nombreReal;
+              private int nivelPoder;
+              private LocalDate fechaRegistro;
+
+              /** Datos comunes; cada subclase pide después los suyos. */
+              public void pedirDatos(ArrayList<Personaje> personajes) {
+                  do {
+                      alias = Lecturas.leerString("Alias: ");
+                      if (estaRepetido(personajes, alias)) {
+                          System.out.println("El alias está repetido. Introduce otro");
+                      }
+                  } while (estaRepetido(personajes, alias));
+                  nombreReal = Lecturas.leerString("Nombre real: ");
+                  nivelPoder = Lecturas.leerEnteroEnRango("Nivel de poder (1-100): ", 1, 100);
+                  fechaRegistro = null;
+                  while (fechaRegistro == null) {
+                      try {
+                          fechaRegistro = LocalDate.parse(Lecturas.leerString("Fecha de registro (dd/MM/yyyy): "), FORMATO);
+                      } catch (DateTimeParseException e) {
+                          System.out.println("Has introducido la fecha mal");
+                      }
+                  }
+              }
+
+              public void mostrarDatos() {
+                  System.out.println("-----------------------");
+                  System.out.println("ALIAS: " + alias);
+                  System.out.println("Nombre real: " + nombreReal);
+                  System.out.println("Nivel de poder: " + nivelPoder);
+                  System.out.println("Fecha de registro: " + fechaRegistro.format(FORMATO));
+              }
+
+              private boolean estaRepetido(ArrayList<Personaje> personajes, String alias) {
+                  for (Personaje p : personajes) {
+                      if (p.alias.equalsIgnoreCase(alias)) {
+                          return true;
+                      }
+                  }
+                  return false;
+              }
+
+              public String getAlias() {
+                  return alias;
+              }
+
+              public int getNivelPoder() {
+                  return nivelPoder;
+              }
+          }
+
+          class Heroe extends Personaje {
+              private String organizacion;
+              private boolean identidadSecreta;
+              private ArrayList<String> misiones = new ArrayList<>();
+
+              @Override
+              public void pedirDatos(ArrayList<Personaje> personajes) {
+                  super.pedirDatos(personajes);
+                  organizacion = Lecturas.leerString("Organización: ");
+                  identidadSecreta = Lecturas.leerSiNo("¿Tiene identidad secreta?");
+                  for (int i = 1; i <= 3; i++) {
+                      misiones.add(Lecturas.leerString("Misión " + i + ": "));
+                  }
+              }
+
+              @Override
+              public void mostrarDatos() {
+                  super.mostrarDatos();
+                  System.out.println("Organización: " + organizacion);
+                  System.out.println("Identidad secreta: " + identidadSecreta);
+                  System.out.println("Misiones: " + String.join(", ", misiones));
+              }
+
+              public boolean isIdentidadSecreta() {
+                  return identidadSecreta;
+              }
+          }
+
+          class Villano extends Personaje {
+              private String enemigo;
+              private int numCrimenes;
+
+              @Override
+              public void pedirDatos(ArrayList<Personaje> personajes) {
+                  super.pedirDatos(personajes);
+                  enemigo = Lecturas.leerString("Alias de su enemigo: ");
+                  numCrimenes = Lecturas.leerEnteroEnRango("Número de crímenes: ", 0, 10000);
+              }
+
+              @Override
+              public void mostrarDatos() {
+                  super.mostrarDatos();
+                  System.out.println("Enemigo: " + enemigo);
+                  System.out.println("Crímenes: " + numCrimenes);
+              }
+
+              public String getEnemigo() {
+                  return enemigo;
+              }
+          }
+        hints:
+          - "`Lecturas.leerOpcion(\"¿Héroe o Villano?: \", new String[]{\"Heroe\", \"Villano\"})` valida el tipo."
+          - "Para la batalla, busca el villano por alias y después su enemigo con el alias guardado."
+        tests:
+          - name: "Héroe con identidad secreta"
+            input: "1\nHeroe\nSpider-Man\nPeter Parker\n80\n10/08/2025\nVengadores\ns\nPuente\nMetro\nMuseo\n2\n4\n"
+            expected: |
+              Personaje registrado: Spider-Man
+              ALIAS: Spider-Man
+              Nombre real: Peter Parker
+              Nivel de poder: 80
+              Fecha de registro: 10/08/2025
+              Organización: Vengadores
+              Identidad secreta: true
+              Misiones: Puente, Metro, Museo
+              ¡HYDRA se ha infiltrado en el sistema!
+          - name: "Batalla"
+            input: "1\nHeroe\nThor\nThor Odinson\n90\n01/01/2024\nVengadores\nn\nA\nB\nC\n1\nVillano\nLoki\nLoki Laufeyson\n85\n02/02/2024\nThor\n40\n3\nLoki\n2\n4\n"
+            expected: |
+              Personaje registrado: Loki
+              Ha ganado Thor
+              No hay héroes con identidad secreta
+          - name: "Errores"
+            input: "1\nVillano\nThanos\nThanos\n100\n45/13/2024\n05/05/2023\nCapitán América\n500\n1\nvillano\nthanos\nUltron\nUltron\n70\n01/01/2020\nVision\n10\n3\nThanos\n3\nNadie\n9\n4\n"
+            expected: |
+              Has introducido la fecha mal
+              Personaje registrado: Thanos
+              El alias está repetido. Introduce otro
+              Personaje registrado: Ultron
+              El enemigo no está registrado
+              No se ha encontrado el personaje o no es un villano
+              Opción no válida
+            hidden: true
+
+  - id: examen-spotify
+    title: "Examen UT4: Spotify"
+    summary: "Contenido abstracto, canciones y podcasts, playlist y estadísticas."
+    minutes: 90
+    content: |
+      ## Práctica tipo examen: Spotify
+
+      Una biblioteca de Spotify guarda **canciones y podcasts** en un `ArrayList<Contenido>`. `Contenido` es abstracta y reúne lo común (id, título, categoría, duración y si está en la playlist); cada subclase añade lo suyo y **sobrescribe** `pedirDatos()` y `mostrarDatos()`.
+
+      Las estadísticas recorren la lista una sola vez acumulando minutos y guardando el contenido más largo.
+
+      > Basado en la práctica *Spotify* de clase, reescrita con ids consecutivos (la original los generaba al azar) y mensajes revisados.
+    exercises:
+      - id: examen-spotify
+        title: "Biblioteca de Spotify"
+        difficulty: dificil
+        statement: |
+          Crea la clase abstracta `Contenido` (id consecutivo desde 1, título, categoría entre `música`, `podcast`, `audiolibro` o `meditación`, duración 1-180 minutos y si está en la playlist) y sus subclases `Cancion` (artista y año 1950-2025) y `Podcast` (presentador y número de episodio mayor que 0). Menú (`Introduce una opción:`):
+
+          ```text
+          1. Añadir contenido
+          2. Mostrar contenido por categoría
+          3. Añadir contenido a la playlist
+          4. Estadísticas del perfil
+          5. Salir
+          ```
+
+          1. Pregunta cuántos (1-10) y, para cada uno, si es `Cancion` o `Podcast`; pide sus datos y muestra `Asignado el id N`.
+          2. Pide una categoría y muestra cada contenido de ella en dos líneas:
+             ```text
+             [1] Bohemian Rhapsody - 6 min (en playlist)
+                Canción de Queen (1975)
+             [2] Nadie Sabe Nada - 50 min
+                Podcast de Andreu Buenafuente, episodio 200
+             ```
+             o `No hay contenido de esa categoría`.
+          3. Pide el id: `Añadido a la playlist: título`, `Ya estaba en la playlist` o `No existe ese contenido`.
+          4. `Contenidos: N`, `Minutos totales: N`, `Minutos en la playlist: N` y `Contenido más largo: título (N min)`.
+          5. `Hasta pronto`. Otra opción: `Opción no válida`.
+        starterCode: |
+          package Examen;
+
+          import java.util.ArrayList;
+
+          public class Spotify {
+
+              public static void main(String[] args) {
+                  ArrayList<Contenido> biblioteca = new ArrayList<>();
+
+              }
+          }
+
+          abstract class Contenido {
+
+          }
+
+          class Cancion extends Contenido {
+
+          }
+
+          class Podcast extends Contenido {
+
+          }
+        solution: |
+          package Examen;
+
+          import java.util.ArrayList;
+
+          public class Spotify {
+
+              static final String[] CATEGORIAS = {"música", "podcast", "audiolibro", "meditación"};
+
+              public static void main(String[] args) {
+                  ArrayList<Contenido> biblioteca = new ArrayList<>();
+                  boolean salir = false;
+                  do {
+                      System.out.println("\n=== SPOTIFY ===");
+                      System.out.println("1. Añadir contenido");
+                      System.out.println("2. Mostrar contenido por categoría");
+                      System.out.println("3. Añadir contenido a la playlist");
+                      System.out.println("4. Estadísticas del perfil");
+                      System.out.println("5. Salir");
+                      int opcion = Lecturas.leerEntero("Introduce una opción: ");
+                      switch (opcion) {
+                          case 1:
+                              int cuantos = Lecturas.leerEnteroEnRango("¿Cuántos contenidos desea añadir?: ", 1, 10);
+                              for (int i = 0; i < cuantos; i++) {
+                                  String tipo = Lecturas.leerOpcion("Tipo de contenido (Cancion o Podcast): ",
+                                          new String[] {"Cancion", "Podcast"});
+                                  Contenido c = tipo.equals("Cancion") ? new Cancion(biblioteca.size() + 1)
+                                          : new Podcast(biblioteca.size() + 1);
+                                  c.pedirDatos();
+                                  biblioteca.add(c);
+                                  System.out.println("Asignado el id " + c.getId());
+                              }
+                              break;
+                          case 2:
+                              String categoria = Lecturas.leerOpcion("Categoría: ", CATEGORIAS);
+                              boolean hay = false;
+                              for (Contenido c : biblioteca) {
+                                  if (c.getCategoria().equals(categoria)) {
+                                      c.mostrarDatos();
+                                      hay = true;
+                                  }
+                              }
+                              if (!hay) {
+                                  System.out.println("No hay contenido de esa categoría");
+                              }
+                              break;
+                          case 3:
+                              int id = Lecturas.leerEntero("ID del contenido: ");
+                              if (id < 1 || id > biblioteca.size()) {
+                                  System.out.println("No existe ese contenido");
+                              } else if (biblioteca.get(id - 1).isEnPlaylist()) {
+                                  System.out.println("Ya estaba en la playlist");
+                              } else {
+                                  biblioteca.get(id - 1).setEnPlaylist(true);
+                                  System.out.println("Añadido a la playlist: " + biblioteca.get(id - 1).getTitulo());
+                              }
+                              break;
+                          case 4:
+                              estadisticas(biblioteca);
+                              break;
+                          case 5:
+                              System.out.println("Hasta pronto");
+                              salir = true;
+                              break;
+                          default:
+                              System.out.println("Opción no válida");
+                      }
+                  } while (!salir);
+              }
+
+              private static void estadisticas(ArrayList<Contenido> biblioteca) {
+                  int minutosTotales = 0;
+                  int minutosPlaylist = 0;
+                  Contenido masLargo = null;
+                  for (Contenido c : biblioteca) {
+                      minutosTotales += c.getDuracionMin();
+                      if (c.isEnPlaylist()) {
+                          minutosPlaylist += c.getDuracionMin();
+                      }
+                      if (masLargo == null || c.getDuracionMin() > masLargo.getDuracionMin()) {
+                          masLargo = c;
+                      }
+                  }
+                  System.out.println("Contenidos: " + biblioteca.size());
+                  System.out.println("Minutos totales: " + minutosTotales);
+                  System.out.println("Minutos en la playlist: " + minutosPlaylist);
+                  if (masLargo != null) {
+                      System.out.println("Contenido más largo: " + masLargo.getTitulo() + " (" + masLargo.getDuracionMin() + " min)");
+                  }
+              }
+          }
+
+          abstract class Contenido {
+              private int id;
+              private String titulo;
+              private String categoria;
+              private int duracionMin;
+              private boolean enPlaylist;
+
+              public Contenido(int id) {
+                  this.id = id;
+              }
+
+              public void pedirDatos() {
+                  titulo = Lecturas.leerString("Título: ");
+                  categoria = Lecturas.leerOpcion("Categoría (música-podcast-audiolibro-meditación): ", Spotify.CATEGORIAS);
+                  duracionMin = Lecturas.leerEnteroEnRango("Duración en minutos (1-180): ", 1, 180);
+              }
+
+              public void mostrarDatos() {
+                  System.out.println("[" + id + "] " + titulo + " - " + duracionMin + " min" + (enPlaylist ? " (en playlist)" : ""));
+              }
+
+              public int getId() { return id; }
+              public String getTitulo() { return titulo; }
+              public String getCategoria() { return categoria; }
+              public int getDuracionMin() { return duracionMin; }
+              public boolean isEnPlaylist() { return enPlaylist; }
+              public void setEnPlaylist(boolean enPlaylist) { this.enPlaylist = enPlaylist; }
+          }
+
+          class Cancion extends Contenido {
+              private String artista;
+              private int año;
+
+              public Cancion(int id) {
+                  super(id);
+              }
+
+              @Override
+              public void pedirDatos() {
+                  super.pedirDatos();
+                  artista = Lecturas.leerString("Artista: ");
+                  año = Lecturas.leerEnteroEnRango("Año de lanzamiento (1950-2025): ", 1950, 2025);
+              }
+
+              @Override
+              public void mostrarDatos() {
+                  super.mostrarDatos();
+                  System.out.println("   Canción de " + artista + " (" + año + ")");
+              }
+          }
+
+          class Podcast extends Contenido {
+              private String presentador;
+              private int episodio;
+
+              public Podcast(int id) {
+                  super(id);
+              }
+
+              @Override
+              public void pedirDatos() {
+                  super.pedirDatos();
+                  presentador = Lecturas.leerString("Presentador: ");
+                  episodio = Lecturas.leerEnteroMayorQue("Número de episodio: ", 0);
+              }
+
+              @Override
+              public void mostrarDatos() {
+                  super.mostrarDatos();
+                  System.out.println("   Podcast de " + presentador + ", episodio " + episodio);
+              }
+          }
+        hints:
+          - "El id puede ser `biblioteca.size() + 1` al crear cada contenido."
+          - "Al mostrar, llama primero a `super.mostrarDatos()` y añade la línea propia de cada subclase."
+        tests:
+          - name: "Añadir, playlist y categoría"
+            input: "1\n2\nCancion\nBohemian Rhapsody\nmúsica\n6\nQueen\n1975\nPodcast\nNadie Sabe Nada\npodcast\n50\nAndreu Buenafuente\n200\n3\n1\n2\nmúsica\n5\n"
+            expected: |
+              Asignado el id 1
+              Asignado el id 2
+              Añadido a la playlist: Bohemian Rhapsody
+              [1] Bohemian Rhapsody - 6 min (en playlist)
+              Canción de Queen (1975)
+              Hasta pronto
+          - name: "Estadísticas"
+            input: "1\n2\nPodcast\nLa Ruina\npodcast\n70\nTomás Fuentes\n150\nCancion\nDespacito\nmúsica\n4\nLuis Fonsi\n2017\n3\n2\n3\n2\n3\n7\n4\n5\n"
+            expected: |
+              Añadido a la playlist: Despacito
+              Ya estaba en la playlist
+              No existe ese contenido
+              Contenidos: 2
+              Minutos totales: 74
+              Minutos en la playlist: 4
+              Contenido más largo: La Ruina (70 min)
+          - name: "Validaciones"
+            input: "2\nmeditación\n1\n1\nVideo\nCancion\nTest\nrock\nmúsica\n0\n3\nX\n1900\n2000\n9\n5\n"
+            expected: |
+              No hay contenido de esa categoría
+              ERROR: Opción no válida
+              ERROR: Opción no válida
+              ERROR: El valor debe estar entre 1 y 180.
+              ERROR: El valor debe estar entre 1950 y 2025.
+              Asignado el id 1
+              Opción no válida
+            hidden: true

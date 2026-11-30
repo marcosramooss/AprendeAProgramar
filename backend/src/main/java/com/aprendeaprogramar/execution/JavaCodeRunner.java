@@ -324,8 +324,56 @@ public class JavaCodeRunner {
         }
     }
 
+    /**
+     * Gestor de seguridad del programa del alumno: solo puede leer sus clases y leer y
+     * escribir en su carpeta de trabajo; nada de red, procesos ni otros ficheros. Java 24
+     * eliminó el SecurityManager, así que en esas versiones se avisa y se ejecuta sin él
+     * (el aislamiento queda a cargo del contenedor).
+     */
+    private static final boolean SANDBOX = Runtime.version().feature() < 24
+            && !"false".equalsIgnoreCase(System.getProperty("aap.sandbox", System.getenv("APP_EXEC_SANDBOX")));
+
+    private static final List<String> SANDBOX_WARNINGS = List.of(
+            "WARNING: A command line option has enabled the Security Manager",
+            "WARNING: The Security Manager is deprecated");
+
+    private Path writePolicy(CompiledProgram program, Path runDir) throws IOException {
+        String launcher = launcherDir.toUri().toString();
+        String policy = """
+                grant codeBase "%s-" {
+                    permission java.security.AllPermission;
+                };
+                grant {
+                    permission java.io.FilePermission "%s", "read";
+                    permission java.io.FilePermission "%s", "read";
+                    permission java.io.FilePermission "%s", "read,write,delete";
+                    permission java.util.PropertyPermission "*", "read";
+                    permission java.lang.RuntimePermission "exitVM.*";
+                };
+                """.formatted(launcher,
+                policyPath(program.classesDir.resolve("-")),
+                policyPath(runDir),
+                policyPath(runDir.resolve("-")));
+        Path file = program.workDir.resolve(runDir.getFileName() + ".policy");
+        Files.writeString(file, policy, StandardCharsets.UTF_8);
+        return file;
+    }
+
+    private static String policyPath(Path p) {
+        return p.toAbsolutePath().toString().replace("\\", "\\\\").replace("\"", "\\\"");
+    }
+
+    private static String cleanStderr(String stderr) {
+        if (!SANDBOX || stderr.isEmpty()) {
+            return stderr;
+        }
+        return java.util.Arrays.stream(stderr.split("\n", -1))
+                .filter(line -> SANDBOX_WARNINGS.stream().noneMatch(line::startsWith))
+                .collect(java.util.stream.Collectors.joining("\n"));
+    }
+
     private ExecutionResult doExecute(CompiledProgram program, String stdin, Path runDir) {
-        List<String> cmd = List.of(
+        List<String> cmd = new ArrayList<>(List.of(
                 javaBinary.toString(),
                 "-Xmx" + props.maxMemoryMb() + "m",
                 "-Xss4m",
@@ -341,7 +389,16 @@ public class JavaCodeRunner {
                 "-Duser.country=ES",
                 "-cp", program.classesDir + java.io.File.pathSeparator + launcherDir,
                 LAUNCHER,
-                program.mainClass);
+                program.mainClass));
+        if (SANDBOX) {
+            try {
+                Path policy = writePolicy(program, runDir);
+                int at = cmd.indexOf("-cp");
+                cmd.addAll(at, List.of("-Djava.security.manager", "-Djava.security.policy==" + policy));
+            } catch (IOException e) {
+                throw new UncheckedIOException(e);
+            }
+        }
         ProcessBuilder pb = new ProcessBuilder(cmd).directory(runDir.toFile());
         pb.environment().clear();
         pb.environment().put("LANG", "C.UTF-8");
@@ -392,7 +449,7 @@ public class JavaCodeRunner {
         long ms = (System.nanoTime() - start) / 1_000_000;
 
         String stdout = out.text();
-        String stderr = err.text();
+        String stderr = cleanStderr(err.text());
         boolean truncated = out.truncated() || err.truncated();
         if (!finished) {
             return new ExecutionResult(ExecutionStatus.TIMEOUT, program.diagnostics(), stdout, stderr, null, ms,

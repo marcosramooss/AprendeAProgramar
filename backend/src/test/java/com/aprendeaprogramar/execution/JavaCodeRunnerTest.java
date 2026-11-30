@@ -205,6 +205,54 @@ class JavaCodeRunnerTest {
     }
 
     @Test
+    void noPuedeUsarLaRed() {
+        ExecutionResult r = runner.compileAndRun("""
+                public class Red {
+                    public static void main(String[] args) throws Exception {
+                        new java.net.Socket("example.com", 80);
+                    }
+                }
+                """, "");
+        assertThat(r.status()).isEqualTo(ExecutionStatus.RUNTIME_ERROR);
+        assertThat(r.stderr()).contains("AccessControlException").doesNotContain("Security Manager is deprecated");
+        assertThat(r.hint()).contains("Por seguridad");
+    }
+
+    @Test
+    void noPuedeLeerFicherosFueraDeSuCarpeta() throws Exception {
+        java.nio.file.Path secreto = java.nio.file.Files.createTempFile("secreto", ".txt");
+        java.nio.file.Files.writeString(secreto, "clave");
+        try {
+            String ruta = secreto.toAbsolutePath().toString().replace("\\", "\\\\");
+            ExecutionResult r = runner.compileAndRun("""
+                    import java.nio.file.*;
+                    public class Espia {
+                        public static void main(String[] args) throws Exception {
+                            System.out.println(Files.readString(Path.of("%s")));
+                        }
+                    }
+                    """.formatted(ruta), "");
+            assertThat(r.status()).isEqualTo(ExecutionStatus.RUNTIME_ERROR);
+            assertThat(r.stdout()).doesNotContain("clave");
+        } finally {
+            java.nio.file.Files.deleteIfExists(secreto);
+        }
+    }
+
+    @Test
+    void noPuedeLanzarOtrosProgramas() {
+        ExecutionResult r = runner.compileAndRun("""
+                public class Proceso {
+                    public static void main(String[] args) throws Exception {
+                        new ProcessBuilder("java", "-version").start();
+                    }
+                }
+                """, "");
+        assertThat(r.status()).isEqualTo(ExecutionStatus.RUNTIME_ERROR);
+        assertThat(r.stderr()).contains("AccessControlException");
+    }
+
+    @Test
     void leeFicherosDeDatosConRutaRelativa() {
         ExecutionResult r = runner.compileAndRun("""
                 import java.io.*;
