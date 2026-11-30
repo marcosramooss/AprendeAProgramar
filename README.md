@@ -52,6 +52,7 @@ corrige contra pruebas visibles y ocultas. No es una simulación: es Java de ver
 |---|---|
 | 📚 **Temario completo** | 12 módulos · 34 lecciones · 62 ejercicios, con un módulo de **repaso para el examen** (chuleta, test tipo examen y ejercicios finales). |
 | ⚙️ **Ejecución real** | El servidor compila con `javax.tools` y ejecuta en una JVM hija aislada, con entrada estándar (`stdin`). |
+| ⌨️ **Autocompletado como en Eclipse** | Al escribir `.` aparecen los métodos con su firma (`String`, `ArrayList`, `HashMap`, `Math`, `System.out`… y las clases del propio alumno); **Ctrl+Espacio** muestra variables, clases y plantillas (`sysout`, `main`, `fori`, `foreach`, `try`, `leer`, `menu`…), y al elegir una clase de `java.util` o `java.io` se añade su `import`. |
 | 🧭 **Errores que se entienden** | Pistas en español para los errores de compilación y excepciones más comunes (`';' expected`, `cannot find symbol`, `NumberFormatException`…), marcados en la línea exacta. |
 | ✅ **Corrección flexible** | Ignora los mensajes con los que se piden datos, las mayúsculas, las tildes y la coma/punto decimal. |
 | 📝 **Apuntes con vista de IDE** | Resumen automático de cada lección con explorador de archivos, índice, búsqueda global (`/`) e impresión a PDF. |
@@ -65,6 +66,10 @@ corrige contra pruebas visibles y ocultas. No es una simulación: es Java de ver
 ### Recorrido: del inicio a la primera lección
 
 <img src="docs/media/recorrido.gif" alt="Recorrido por la página de inicio, el temario y una lección con su test" width="100%" />
+
+### Autocompletado al estilo de Eclipse
+
+<img src="docs/media/autocompletado.gif" alt="Autocompletado: métodos de String al escribir un punto, plantilla fori con vista previa, sysout con Ctrl+Espacio y ejecución" width="100%" />
 
 ### Apuntes con explorador y búsqueda global
 

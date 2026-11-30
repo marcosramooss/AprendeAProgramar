@@ -232,7 +232,7 @@ export function PlaygroundPage() {
             <div className="console-head">
               <span>Consola</span>
               <span className="muted small">
-                <kbd>Ctrl</kbd> + <kbd>Enter</kbd>
+                <kbd>Ctrl</kbd> + <kbd>Enter</kbd> ejecutar · <kbd>Ctrl</kbd> + <kbd>Espacio</kbd> autocompletar
               </span>
             </div>
             <div className="console-body">

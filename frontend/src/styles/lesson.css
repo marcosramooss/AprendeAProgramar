@@ -534,6 +534,9 @@
 
 .actions .shortcut {
   margin-right: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
 }
 
 /* Consola */

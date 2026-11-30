@@ -259,7 +259,12 @@ export function ExerciseWorkspace({ exercise }: { exercise: ExerciseView }) {
         </label>
         <div className="actions">
           <span className="muted small shortcut">
-            <kbd>Ctrl</kbd> + <kbd>Enter</kbd> ejecutar
+            <span>
+              <kbd>Ctrl</kbd> + <kbd>Enter</kbd> ejecutar
+            </span>
+            <span>
+              <kbd>Ctrl</kbd> + <kbd>Espacio</kbd> autocompletar
+            </span>
           </span>
           <button className="btn" onClick={doRun} disabled={busy}>
             {run.isPending ? <Loader2 size={16} className="spin" /> : <Play size={16} />}

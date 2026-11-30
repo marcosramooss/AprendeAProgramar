@@ -1,12 +1,17 @@
-import { java } from '@codemirror/lang-java';
+import { nextSnippetField, prevSnippetField } from '@codemirror/autocomplete';
+import { java, javaLanguage } from '@codemirror/lang-java';
 import { lintGutter, setDiagnostics, type Diagnostic } from '@codemirror/lint';
 import { Prec } from '@codemirror/state';
 import { EditorView, keymap } from '@codemirror/view';
 import { tags as t } from '@lezer/highlight';
 import { createTheme } from '@uiw/codemirror-themes';
 import CodeMirror, { type ReactCodeMirrorRef } from '@uiw/react-codemirror';
-import { useEffect, useMemo, useRef, type MutableRefObject } from 'react';
+import { useCallback, useEffect, useMemo, useRef, type MutableRefObject } from 'react';
 import type { CompilerDiagnostic } from '../api/types';
+import { javaCompletionSource } from '../lib/javaCompletion';
+
+/** Autocompletado estilo Eclipse: miembros tras ".", Ctrl+Espacio, plantillas e imports. */
+const javaCompletion = javaLanguage.data.of({ autocomplete: javaCompletionSource });
 
 const theme = createTheme({
   theme: 'dark',
@@ -56,7 +61,45 @@ const baseTheme = EditorView.theme({
     textUnderlineOffset: '3px',
   },
   '&.cm-focused': { outline: 'none' },
+  // sin overflow: hidden, que recortaría el panel lateral de información
+  '.cm-tooltip-autocomplete': { padding: '4px' },
+  '.cm-tooltip-autocomplete > ul': { fontFamily: 'var(--font-mono)', fontSize: '13px', maxHeight: '16em' },
+  '.cm-tooltip-autocomplete > ul > li': { padding: '3px 10px 3px 6px', borderRadius: '5px', lineHeight: '1.5' },
+  '.cm-tooltip-autocomplete > ul > li[aria-selected]': { background: 'var(--accent)', color: '#fff' },
+  '.cm-tooltip-autocomplete > ul > li[aria-selected] .cm-completionDetail': { color: 'rgba(255,255,255,.85)' },
+  '.cm-completionDetail': { color: 'var(--text-faint)', fontStyle: 'normal', marginLeft: '0.6em' },
+  '.cm-completionMatchedText': { textDecoration: 'none', fontWeight: '700' },
+  '.cm-completionIcon': { opacity: '0.75', width: '1.4em' },
+  '.cm-tooltip.cm-completionInfo': {
+    fontFamily: 'var(--font-sans)',
+    fontSize: '12.5px',
+    padding: '8px 10px',
+    maxWidth: '460px',
+    lineHeight: '1.5',
+  },
+  '.cm-template-preview': {
+    margin: '0',
+    fontFamily: 'var(--font-mono)',
+    fontSize: '12px',
+    whiteSpace: 'pre',
+  },
 });
+
+/**
+ * Fuera del componente para que sea siempre el mismo objeto: @uiw/react-codemirror
+ * reconfigura el editor cuando cambia, y eso borraría el estado de las plantillas.
+ */
+const BASIC_SETUP = {
+  lineNumbers: true,
+  highlightActiveLine: true,
+  highlightActiveLineGutter: true,
+  foldGutter: false,
+  bracketMatching: true,
+  closeBrackets: true,
+  autocompletion: true,
+  indentOnInput: true,
+  tabSize: 4,
+};
 
 interface Props {
   value: string;
@@ -71,18 +114,23 @@ interface Props {
 
 export function CodeEditor({ value, onChange, diagnostics, onRun, onSubmit, height = '100%', ariaLabel, editorRef }: Props) {
   const ref = useRef<ReactCodeMirrorRef | null>(null);
-  const handlers = useRef({ onRun, onSubmit });
-  handlers.current = { onRun, onSubmit };
+  const handlers = useRef({ onRun, onSubmit, onChange });
+  handlers.current = { onRun, onSubmit, onChange };
+  // onChange estable por el mismo motivo que BASIC_SETUP
+  const handleChange = useCallback((v: string) => handlers.current.onChange(v), []);
 
   const extensions = useMemo(
     () => [
       java(),
+      javaCompletion,
       lintGutter(),
       baseTheme,
       EditorView.lineWrapping,
       EditorView.contentAttributes.of({ 'aria-label': ariaLabel ?? 'Editor de código Java' }),
       Prec.highest(
         keymap.of([
+          // Tab salta al siguiente hueco de una plantilla (si no hay ninguna activa, indenta)
+          { key: 'Tab', run: nextSnippetField, shift: prevSnippetField },
           {
             key: 'Mod-Enter',
             run: () => {
@@ -130,21 +178,11 @@ export function CodeEditor({ value, onChange, diagnostics, onRun, onSubmit, heig
         if (editorRef) editorRef.current = r;
       }}
       value={value}
-      onChange={onChange}
+      onChange={handleChange}
       height={height}
       theme={theme}
       extensions={extensions}
-      basicSetup={{
-        lineNumbers: true,
-        highlightActiveLine: true,
-        highlightActiveLineGutter: true,
-        foldGutter: false,
-        bracketMatching: true,
-        closeBrackets: true,
-        autocompletion: true,
-        indentOnInput: true,
-        tabSize: 4,
-      }}
+      basicSetup={BASIC_SETUP}
       indentWithTab
     />
   );
