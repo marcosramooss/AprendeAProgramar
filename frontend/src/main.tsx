@@ -1,0 +1,44 @@
+import '@fontsource-variable/inter';
+import '@fontsource/jetbrains-mono/400.css';
+import '@fontsource/jetbrains-mono/600.css';
+import './styles/global.css';
+import './styles/pages.css';
+import './styles/lesson.css';
+
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { StrictMode } from 'react';
+import { createRoot } from 'react-dom/client';
+import { createBrowserRouter, RouterProvider } from 'react-router-dom';
+import { Layout } from './components/Layout';
+import { CoursePage } from './pages/CoursePage';
+import { HomePage } from './pages/HomePage';
+import { LessonPage } from './pages/LessonPage';
+import { NotFoundPage } from './pages/NotFoundPage';
+import { PlaygroundPage } from './pages/PlaygroundPage';
+
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: { retry: 1, refetchOnWindowFocus: false },
+  },
+});
+
+const router = createBrowserRouter([
+  {
+    element: <Layout />,
+    children: [
+      { path: '/', element: <HomePage /> },
+      { path: '/temario', element: <CoursePage /> },
+      { path: '/leccion/:lessonId', element: <LessonPage /> },
+      { path: '/playground', element: <PlaygroundPage /> },
+      { path: '*', element: <NotFoundPage /> },
+    ],
+  },
+]);
+
+createRoot(document.getElementById('root')!).render(
+  <StrictMode>
+    <QueryClientProvider client={queryClient}>
+      <RouterProvider router={router} />
+    </QueryClientProvider>
+  </StrictMode>,
+);

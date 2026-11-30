@@ -1,0 +1,23 @@
+services:
+  app:
+    build: .
+    image: aprendeaprogramar:latest
+    ports:
+      - "8080:8080"
+    environment:
+      APP_EXEC_TIMEOUT: 5s
+      APP_EXEC_MEMORY_MB: 128
+      APP_EXEC_CONCURRENCY: 4
+      APP_RATE_LIMIT: 40
+    # Aislamiento del código de los alumnos
+    read_only: true
+    tmpfs:
+      - /tmp:size=256m
+    pids_limit: 256
+    mem_limit: 1g
+    cpus: 2
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
