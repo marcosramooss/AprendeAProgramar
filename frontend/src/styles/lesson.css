@@ -316,6 +316,40 @@
   overflow: hidden;
 }
 
+.data-files {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.data-file {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.data-file summary {
+  cursor: pointer;
+  padding: 8px 12px;
+  list-style-position: inside;
+}
+
+.data-file summary code {
+  font-family: var(--font-mono);
+}
+
+.data-file pre {
+  margin: 0;
+  padding: 10px 12px;
+  border-top: 1px solid var(--border);
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  max-height: 260px;
+  overflow: auto;
+}
+
 .example-head {
   display: flex;
   justify-content: space-between;

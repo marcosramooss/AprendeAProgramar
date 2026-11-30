@@ -36,8 +36,9 @@ export const api = {
   course: () => request<CourseOverview>('/api/course'),
   notes: () => request<NotesOverview>('/api/notes'),
   lesson: (id: string) => request<LessonDetail>(`/api/lessons/${encodeURIComponent(id)}`),
-  run: (code: string, stdin: string) =>
-    request<ExecutionResult>('/api/run', { method: 'POST', body: JSON.stringify({ code, stdin }) }),
+  /** Si se indica el ejercicio, el programa se ejecuta con sus ficheros de datos. */
+  run: (code: string, stdin: string, exerciseId?: string) =>
+    request<ExecutionResult>('/api/run', { method: 'POST', body: JSON.stringify({ code, stdin, exerciseId }) }),
   submit: (exerciseId: string, code: string) =>
     request<SubmissionResult>(`/api/exercises/${encodeURIComponent(exerciseId)}/submit`, {
       method: 'POST',

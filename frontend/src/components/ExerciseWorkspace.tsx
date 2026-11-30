@@ -70,7 +70,7 @@ export function ExerciseWorkspace({ exercise }: { exercise: ExerciseView }) {
   };
 
   const run = useMutation({
-    mutationFn: () => api.run(code, stdin),
+    mutationFn: () => api.run(code, stdin, exercise.files?.length ? exercise.id : undefined),
     onMutate: () => setError(null),
     onSuccess: (data) => {
       touch();
@@ -166,6 +166,25 @@ export function ExerciseWorkspace({ exercise }: { exercise: ExerciseView }) {
                 + {exercise.hiddenTests} {exercise.hiddenTests === 1 ? 'prueba oculta' : 'pruebas ocultas'} al enviar.
               </p>
             )}
+          </div>
+        )}
+
+        {exercise.files && exercise.files.length > 0 && (
+          <div className="data-files">
+            <span className="io-label">Ficheros de datos</span>
+            {exercise.files.map((f) => (
+              <details className="data-file" key={f.name}>
+                <summary>
+                  <code>{f.name}</code>
+                  <span className="muted small"> · {f.content.split('\n').filter(Boolean).length} líneas</span>
+                </summary>
+                <pre>{f.content.trimEnd()}</pre>
+              </details>
+            ))}
+            <p className="muted small">
+              Al pulsar <strong>Ejecutar</strong> tu programa encuentra estos ficheros en su carpeta de trabajo:
+              ábrelos con su nombre, por ejemplo <code>new FileReader("{exercise.files[0].name}")</code>.
+            </p>
           </div>
         )}
 

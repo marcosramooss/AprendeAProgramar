@@ -57,6 +57,13 @@ export interface ExerciseView {
   hints: string[];
   examples: Example[];
   hiddenTests: number;
+  /** Ficheros de datos que el programa puede leer con rutas relativas (p. ej. alumnos.txt). */
+  files?: DataFile[];
+}
+
+export interface DataFile {
+  name: string;
+  content: string;
 }
 
 export interface LessonLink {
