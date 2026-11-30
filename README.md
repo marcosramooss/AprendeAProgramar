@@ -44,7 +44,16 @@ El entorno del proceso hijo se vacía y su directorio de trabajo es temporal. `d
 
 > Para abrirla al público en Internet conviene añadir un aislamiento más fuerte del código ejecutado (gVisor, nsjail o un contenedor efímero por ejecución).
 
-## Ejecutar en local
+## Instalar en tu ordenador (recomendado)
+
+Solo necesitas **Java 21 (JDK)**; Maven y Node se descargan solos.
+
+- **Windows:** doble clic en `instalar.bat` (si no tienes Java, lo instala con `winget`). Después, para abrirla, `iniciar.bat`.
+- **Mac / Linux:** `./instalar.sh` y después `./iniciar.sh`.
+
+La app se abre en http://localhost:8080. Equivale a `cd backend && ./mvnw -Papp package && java -jar target/aprendeaprogramar.jar`.
+
+## Desarrollo
 
 Requisitos: **JDK 21** (no basta un JRE), **Maven 3.9+**, **Node 22+**.
 
