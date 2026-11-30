@@ -18,9 +18,11 @@ y **117 ejercicios corregidos automáticamente** sobre una **JVM real**.
 ![Docker](https://img.shields.io/badge/Docker-ready-2496ED?logo=docker&logoColor=white)
 [![Licencia MIT](https://img.shields.io/badge/licencia-MIT-blue.svg)](LICENSE)
 
+**[▶ Probar online](https://aprendeaprogramar.onrender.com)** ·
+**[⬇ Descargar](https://github.com/marcosramooss/AprendeAProgramar/releases/latest)** ·
 [Características](#-características) ·
 [Demo](#-demo) ·
-[Instalación](#-instalación) ·
+[Instalación](#-usar-la-aplicación) ·
 [Arquitectura](#-arquitectura) ·
 [Desarrollo](#-desarrollo) ·
 [API](#-api)
@@ -102,7 +104,32 @@ corrige contra pruebas visibles y ocultas. No es una simulación: es Java de ver
   </tr>
 </table>
 
-## 🚀 Instalación
+## 🚀 Usar la aplicación
+
+### Online, sin instalar nada
+
+Abre **https://aprendeaprogramar.onrender.com**. Está en el plan gratuito de Render: si nadie la ha
+usado en un rato, la primera visita tarda cerca de un minuto en despertar.
+
+### Descargar e instalar (recomendado)
+
+En la página de **[Releases](https://github.com/marcosramooss/AprendeAProgramar/releases/latest)**
+descarga el instalador de tu sistema. **Lleva Java incluido**: no hay que instalar nada más y funciona
+sin conexión a Internet.
+
+| Sistema | Fichero | Cómo abrirlo |
+|---|---|---|
+| **Windows** | `AprendeAProgramar-x.y.z.exe` | Instálalo y abre *AprendeAProgramar* desde el menú Inicio o el escritorio. |
+| **macOS** | `AprendeAProgramar-x.y.z.dmg` | Arrastra la app a *Aplicaciones*. La primera vez: clic derecho → *Abrir* (no está firmada). |
+| **Linux** | `aprendeaprogramar_x.y.z_amd64.deb` | `sudo apt install ./aprendeaprogramar_*.deb` y ábrela desde el menú. |
+
+Al abrirla se inicia el servidor y **se abre tu navegador** en http://localhost:8080. Para cerrarla, cierra
+la ventana de la consola (en Windows) o sal de la app.
+
+> Los instaladores se generan solos con GitHub Actions cada vez que se publica una versión
+> (`git tag v1.2.0 && git push --tags`).
+
+### Desde el código fuente
 
 Solo necesitas **Java 21 (JDK)**: Maven y Node se descargan solos.
 

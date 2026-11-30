@@ -1,0 +1,101 @@
+name: Release
+
+# Al publicar una etiqueta de versión (por ejemplo v1.0.0) se generan los instaladores
+# para Windows, macOS y Linux, con Java incluido, y se adjuntan a la Release de GitHub.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  instaladores:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            tipo: exe
+            extra: --win-console --win-menu --win-shortcut --win-dir-chooser --win-menu-group AprendeAProgramar
+          - os: macos-latest
+            tipo: dmg
+            extra: --mac-package-name AprendeAProgramar
+          - os: ubuntu-latest
+            tipo: deb
+            extra: --linux-shortcut --linux-menu-group Education
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: Compilar la aplicación (con la web incluida)
+        working-directory: backend
+        shell: bash
+        run: chmod +x mvnw && ./mvnw -B -Papp -DskipTests package
+
+      - name: Versión
+        id: version
+        shell: bash
+        run: |
+          v="${GITHUB_REF_NAME#v}"
+          [[ "$v" =~ ^[0-9]+(\.[0-9]+){0,2}$ ]] || v="1.0.0"
+          echo "valor=$v" >> "$GITHUB_OUTPUT"
+
+      # Runtime a medida: incluye el compilador (jdk.compiler) y el ejecutable java,
+      # que la app necesita para compilar y ejecutar los programas de los alumnos.
+      - name: Runtime de Java con el compilador
+        shell: bash
+        run: |
+          jlink --add-modules java.se,jdk.compiler,jdk.unsupported,jdk.zipfs,jdk.crypto.ec,jdk.management,jdk.localedata \
+                --include-locales=es,en \
+                --strip-debug --no-man-pages --no-header-files --compress=zip-6 \
+                --output build/runtime
+
+      - name: Instalador
+        shell: bash
+        run: |
+          mkdir -p build/entrada
+          cp backend/target/aprendeaprogramar.jar build/entrada/
+          jpackage --type ${{ matrix.tipo }} \
+                   --name AprendeAProgramar \
+                   --app-version ${{ steps.version.outputs.valor }} \
+                   --vendor "Marcos Ramos" \
+                   --description "Aprende Java escribiendo Java" \
+                   --input build/entrada \
+                   --main-jar aprendeaprogramar.jar \
+                   --runtime-image build/runtime \
+                   --java-options "-Dapp.open-browser=true -XX:+UseSerialGC" \
+                   --dest build/instalador \
+                   ${{ matrix.extra }}
+          ls -la build/instalador
+
+      - name: Adjuntar a la Release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: build/instalador/*
+
+  jar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - name: Compilar el JAR
+        working-directory: backend
+        run: chmod +x mvnw && ./mvnw -B -Papp -DskipTests package
+      - name: Adjuntar a la Release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: backend/target/aprendeaprogramar.jar
