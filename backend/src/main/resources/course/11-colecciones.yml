@@ -296,3 +296,462 @@ lessons:
               daw: 1
               java: 3
             hidden: true
+
+  - id: practica-colecciones-clase
+    title: "Práctica de clase: listas y mapas"
+    summary: "Una lista de tareas con ArrayList y una agenda con HashMap."
+    minutes: 45
+    content: |
+      ## Ejercicios de clase
+
+      Ejercicios resueltos en clase de Programación (1.º DAW, curso 2025/26). Son programas completos con **menú**: el esquema de casi todos los exámenes.
+
+      > Organiza el código en **métodos**, uno por opción del menú. Es más fácil de leer, de probar y de corregir.
+
+      ## ArrayList: posiciones
+
+      ```java
+      tareas.add("Estudiar");        // al final
+      tareas.add(0, "Urgente");      // en una posición: desplaza las demás
+      tareas.remove(0);              // por posición
+      tareas.contains("Estudiar");   // ¿existe?
+      ```
+
+      ## HashMap: clave → valor
+
+      ```java
+      Map<String, Integer> agenda = new HashMap<>();
+      agenda.put("Ana", 600111222);            // añade o sustituye
+      agenda.getOrDefault("Luis", -1);         // valor o uno por defecto
+      agenda.containsKey("Ana");
+      agenda.remove("Ana");                    // devuelve null si no existía
+      for (Map.Entry<String, Integer> e : agenda.entrySet()) { ... }
+      ```
+    exercises:
+      - id: clase-colecciones-tareas
+        title: "Gestión de tareas"
+        difficulty: media
+        statement: |
+          Gestiona una lista de tareas (`ArrayList<String>`) con un menú de **letras** (`Introduce una opcion:`, sin distinguir mayúsculas):
+
+          ```text
+          A. Añadir tarea al final de la lista
+          B. Insertar tarea en una posición específica
+          C. Mostrar todas las tareas (numeradas)
+          D. Marcar tarea como completada (eliminarla de la lista)
+          E. Mostrar número total de tareas pendientes
+          F. Buscar si existe una tarea específica
+          G. Eliminar todas las tareas
+          H. Salir
+          ```
+
+          - **B** pide primero la posición (empezando en 0) y después la tarea.
+          - **C** muestra cada tarea con su número empezando en 1: `1 Sacar al perro`.
+          - **D** muestra la lista y pide el número de la tarea a eliminar (empezando en 1).
+          - **E**: `Quedan 3 tareas pendientes.`
+          - **F**: `Tarea encontrada` o `Tarea no encontrada`.
+          - **H**: `Saliendo del programa`. Otra letra: `Opcion no valida`.
+        starterCode: |
+          import java.io.*;
+          import java.util.ArrayList;
+
+          public class Ejercicio6 {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+                  boolean salir = false;
+
+              }
+          }
+        solution: |
+          import java.io.BufferedReader;
+          import java.io.IOException;
+          import java.io.InputStreamReader;
+          import java.util.ArrayList;
+
+          public class Ejercicio6 {
+
+          	public static void main(String[] args) throws NumberFormatException, IOException {
+          		boolean salir = false;
+          		ArrayList<String> tareas = new ArrayList<>();
+
+          		do {
+          			System.out.println("\n--- GESTION DE TAREAS ---");
+          			System.out.println("A. Añadir tarea al final de la lista");
+          			System.out.println("B. Insertar tarea en una posición específica");
+          			System.out.println("C. Mostrar todas las tareas (numeradas)");
+          			System.out.println("D. Marcar tarea como completada (eliminarla de la lista)");
+          			System.out.println("E. Mostrar número total de tareas pendientes");
+          			System.out.println("F. Buscar si existe una tarea específica");
+          			System.out.println("G. Eliminar todas las tareas ");
+          			System.out.println("H. Salir");
+          			char opcion = leerString("Introduce una opcion: ").toUpperCase().charAt(0);
+
+          			switch(opcion) {
+          				case 'A':
+          					opcionA(tareas);
+          				break;
+          				case 'B':
+          					opcionB(tareas);
+          					break;
+          				case 'C':
+          					opcionC(tareas);
+          					break;
+          				case 'D':
+          					opcionD(tareas);
+          					break;
+          				case 'E':
+          					opcionE(tareas);
+          					break;
+          				case 'F':
+          					opcionF(tareas);
+          					break;
+          				case 'G':
+          					opcionG(tareas);
+          					break;
+          				case 'H':
+          					System.out.println("Saliendo del programa");
+          					salir = true;
+          					break;
+          				default:
+          					System.out.println("Opcion no valida");
+
+          			}			
+          		}while(!salir);
+
+          	}
+
+          	public static void opcionA(ArrayList<String> tareas) throws NumberFormatException, IOException {
+          		System.out.println("----Añadir tarea------");
+          		String tarea = leerString("Añadir una tarea a la lista: ");
+          		tareas.add(tarea);
+
+          	}
+
+          	public static void opcionB(ArrayList<String> tareas) throws NumberFormatException, IOException {
+          		System.out.println("----Añadir tarea en una posicion ------");
+          		int pos = leerInt("Introduce una posicion: ");
+          		String tarea = leerString("Añadir una tarea a la lista: ");
+          		tareas.add(pos, tarea);
+          	}
+
+          	public static void opcionC(ArrayList<String> tareas) {
+          		System.out.println("--- Mostrar tareas --- ");
+
+          		for(int i=0; i<tareas.size(); i++) {
+          			System.out.println((i+1) + " " + tareas.get(i));
+          		}
+
+          	}
+
+          	public static void opcionD(ArrayList<String> tareas) throws NumberFormatException, IOException {
+          		System.out.println("--- Completar tarea --- ");
+
+          		opcionC(tareas);
+          		int pos;
+          		do {
+          			pos = leerInt("Introduce una posicion: ");
+          		}while(pos < 0 && pos > tareas.size());
+
+          		tareas.remove(pos-1);
+
+          	}
+
+          	public static void opcionE(ArrayList<String> tareas) {
+          		System.out.println("-- Num tareas pendientes -- ");
+
+          		System.out.println("Quedan " + tareas.size() + " tareas pendientes.");
+          	}
+
+          	public static void opcionF(ArrayList<String> tareas) throws NumberFormatException, IOException {
+          		System.out.println("-- Buscar si existe una tarea -- ");
+
+          		String tareaABuscar = leerString("Introduce la tarea a buscar" );
+
+          		if(tareas.contains(tareaABuscar)){
+          			System.out.println("Tarea encontrada");
+          		}else {
+          			System.out.println("Tarea no encontrada");
+          		}
+
+
+          	}
+
+          	public static void opcionG(ArrayList<String> tareas) {
+          		System.out.println("---Eliminar todas las tareas---");
+          		tareas.clear();
+          	}
+
+
+
+
+
+          	public static String leerString(String mensaje) throws NumberFormatException, IOException {
+          		BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+          		System.out.print(mensaje);
+          		return leer.readLine();
+          	}
+
+
+          	public static int leerInt(String mensaje) throws NumberFormatException, IOException  {
+          		BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+          		System.out.print(mensaje);
+          		int num = Integer.parseInt(leer.readLine());
+          		return num;
+          	}
+
+
+
+          }
+        hints:
+          - "`leer.readLine().toUpperCase().charAt(0)` te da la letra de la opción."
+          - "Al mostrar, el número es `i + 1`; al eliminar, la posición es `numero - 1`."
+        tests:
+          - name: "Añadir e insertar"
+            input: "a\nComprar pan\na\nEstudiar Java\nb\n0\nSacar al perro\nc\ne\nh\n"
+            expected: |
+              1 Sacar al perro
+              2 Comprar pan
+              3 Estudiar Java
+              Quedan 3 tareas pendientes.
+              Saliendo del programa
+          - name: "Completar, buscar y vaciar"
+            input: "A\nTarea 1\nA\nTarea 2\nD\n1\nC\nF\nTarea 2\nF\nTarea 9\nG\nE\nH\n"
+            expected: |
+              1 Tarea 2
+              Tarea encontrada
+              Tarea no encontrada
+              Quedan 0 tareas pendientes.
+          - name: "Opción no válida"
+            input: "x\nh\n"
+            expected: |
+              Opcion no valida
+              Saliendo del programa
+            hidden: true
+      - id: clase-colecciones-agenda
+        title: "Agenda de teléfonos"
+        difficulty: media
+        statement: |
+          Gestiona una agenda con un `HashMap<String, Integer>` (nombre → teléfono) y un menú numérico (`Introduce la opcion:`):
+
+          ```text
+          1. Añadir contacto (nombre como clave, teléfono como valor)
+          2. Buscar teléfono por nombre
+          3. Mostrar todos los contactos
+          4. Eliminar contacto por nombre
+          5. Comprobar si existe un contacto
+          6. Modificar teléfono de un contacto existente
+          7. Mostrar cantidad total de contactos
+          8. Salir
+          ```
+
+          - **2**: `El tlfn de Ana es 600111222` o `No se ha encontrado ese nombre de contacto`.
+          - **3**: una línea por contacto con el formato `Ana:600111222`.
+          - **4**: `Contacto borrado correctamente` o `No se ha borrado nada`.
+          - **5**: `Existe el contacto en la agenda` o `No existe`.
+          - **6**: si existe, pide el nuevo teléfono; si no, `El contacto no existe, no se puede modificar`.
+          - **7**: `La cantidad de contactos es: N`.
+          - **8**: `Saliendo del programa`. Otra opción: `Opcion no valida`.
+
+          Si al pedir un teléfono no se introduce un número, muestra `Tienes que introducir un numero` y vuelve a leerlo.
+        starterCode: |
+          import java.io.*;
+          import java.util.HashMap;
+          import java.util.Map;
+
+          public class Ejercicio12 {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+                  boolean salir = false;
+
+              }
+          }
+        solution: |
+          import java.io.BufferedReader;
+          import java.io.IOException;
+          import java.io.InputStreamReader;
+          import java.util.HashMap;
+          import java.util.Map;
+
+          public class Ejercicio12 {
+
+          	public static void main(String[] args) throws NumberFormatException, IOException {
+          		boolean salir = false;
+          		Map<String, Integer> agenda = new HashMap<>();
+
+          		do {
+          			System.out.println("\n--- AGENDA DE TLFNS ---");
+          			System.out.println("1. Añadir contacto (nombre como clave, teléfono como valor)");
+          			System.out.println("2. Buscar teléfono por nombre");
+          			System.out.println("3. Mostrar todos los contactos");
+          			System.out.println("4. Eliminar contacto por nombre");
+          			System.out.println("5. Comprobar si existe un contacto");
+          			System.out.println("6. Modificar teléfono de un contacto existente");
+          			System.out.println("7. Mostrar cantidad total de contactos ");
+          			System.out.println("8. Salir");
+          			int opcion = leerInt("Introduce la opcion: ");
+
+          			switch (opcion) {
+          			case 1:
+          				opcion1(agenda);
+          				break;
+          			case 2:
+          				opcion2(agenda);
+          				break;
+          			case 3:
+          				opcion3(agenda);
+          				break;
+          			case 4:
+          				opcion4(agenda);
+          				break;
+          			case 5:
+          				opcion5(agenda);
+          				break;
+          			case 6:
+          				opcion6(agenda);
+          				break;
+          			case 7:
+          				opcion7(agenda);
+          				break;
+          			case 8:
+          				System.out.println("Saliendo del programa");
+          				salir = true;
+          				break;
+          			default:
+          				System.out.println("Opcion no valida");
+
+          			}
+          		} while (!salir);
+          	}
+
+          	// OPCION 1
+          	public static void opcion1(Map<String, Integer> agenda) throws NumberFormatException, IOException {
+          		System.out.println("--- AÑADIR CONTACTO ---");
+          		String nombre = leerString("Introduce el nombre del contacto para añadir: ");
+          		int telefono = leerInt("Introduce el numero del tlfn del contacto: ");
+
+          		agenda.put(nombre, telefono);
+
+          	}
+
+          	// OPCION 2
+          	public static void opcion2(Map<String, Integer> agenda) throws NumberFormatException, IOException {
+          		System.out.println("--- BUSCAR CONTACTO ---");
+
+          		String nombre = leerString("Introduce un nombre de contacto para buscar: ");
+
+          		if (agenda.getOrDefault(nombre, -1) == -1)
+          			System.out.println("No se ha encontrado ese nombre de contacto");
+          		else
+          			System.out.println("El tlfn de " + nombre + " es " + agenda.get(nombre));
+          	}
+
+          	// OPCION 3
+          	public static void opcion3(Map<String, Integer> agenda) throws NumberFormatException, IOException {
+          		System.out.println("--- MOSTRAR TODOS LOS CONTACTOS ---");
+
+          		for (Map.Entry<String, Integer> valores : agenda.entrySet()) {
+          			// Con getKey me devuelve la clave, el nombre del contacto
+          			// Con getValue devuelve el valor, el tlfn
+          			System.out.println(valores.getKey() + ":" + valores.getValue());
+
+          		}
+          	}
+
+          	// OPCION 4
+          	public static void opcion4(Map<String, Integer> agenda) throws NumberFormatException, IOException {
+          		System.out.println("--- ELIMINAR CONTACTO POR NOMBRE ---");
+
+          		String nombre = leerString("Introduce un nombre de contacto para borrar: ");
+          		if (agenda.remove(nombre) == null)
+          			System.out.println("No se ha borrado nada");
+          		else
+          			System.out.println("Contacto borrado correctamente");
+
+          	}
+
+          	// OPCION 5
+          	public static void opcion5(Map<String, Integer> agenda) throws NumberFormatException, IOException {
+          		System.out.println("--- COMPROBAR SI EXISTE UN CONTACTO ---");
+
+          		String nombre = leerString("Introduce un nombre de contacto para comprobar si existe: ");
+          		if (agenda.containsKey(nombre))
+          			System.out.println("Existe el contacto en la agenda");
+          		else
+          			System.out.println("No existe");
+
+          	}
+
+          	// OPCION 6
+          	public static void opcion6(Map<String, Integer> agenda) throws NumberFormatException, IOException {
+          		System.out.println("--- MODIFICAR TLFN CONTACTO ---");
+
+          		String nombre = leerString("Introduce un nombre de contacto para modificar: ");
+
+          		if (agenda.containsKey(nombre)) {
+          			int telefono = leerInt("Introduce el numero del tlfn del contacto a modificar: ");
+          			agenda.put(nombre, telefono);
+          		} else {
+          			System.out.println("El contacto no existe, no se puede modificar");
+          		}
+          	}
+
+          	// OPCION 7
+          	public static void opcion7(Map<String, Integer> agenda) {
+          		System.out.println("--- CANTIDAD DE CONTACTOS ---");
+
+          		System.out.println("La cantidad de contactos es: " + agenda.size());
+
+          	}
+
+          	// UTILS
+          	public static String leerString(String mensaje) throws NumberFormatException, IOException {
+          		BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+          		System.out.print(mensaje);
+          		return leer.readLine();
+          	}
+
+          	public static int leerInt(String mensaje) throws NumberFormatException, IOException {
+          		BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+          		System.out.print(mensaje);
+          		int num = -1;
+          		boolean valido = false;
+          		do {
+          			try {
+          				num = Integer.parseInt(leer.readLine());
+          				valido = true;
+          			} catch (NumberFormatException e) {
+          				System.out.println("Tienes que introducir un numero");
+          			}
+          		} while (!valido);
+          		return num;
+          	}
+
+          }
+        hints:
+          - "`agenda.remove(nombre)` devuelve `null` si el contacto no existía."
+          - "Recorre el mapa con `for (Map.Entry<String, Integer> e : agenda.entrySet())`."
+        tests:
+          - name: "Añadir y buscar"
+            input: "1\nAna\n600111222\n2\nAna\n2\nLuis\n7\n8\n"
+            expected: |
+              El tlfn de Ana es 600111222
+              No se ha encontrado ese nombre de contacto
+              La cantidad de contactos es: 1
+              Saliendo del programa
+          - name: "Modificar y eliminar"
+            input: "1\nAna\n600111222\n6\nAna\n699000000\n2\nAna\n5\nAna\n4\nAna\n5\nAna\n4\nAna\n8\n"
+            expected: |
+              El tlfn de Ana es 699000000
+              Existe el contacto en la agenda
+              Contacto borrado correctamente
+              No existe
+              No se ha borrado nada
+          - name: "Teléfono no numérico"
+            input: "1\nEva\nabc\n612345678\n3\n6\nLeo\n8\n"
+            expected: |
+              Tienes que introducir un numero
+              Eva:612345678
+              El contacto no existe, no se puede modificar
+            hidden: true

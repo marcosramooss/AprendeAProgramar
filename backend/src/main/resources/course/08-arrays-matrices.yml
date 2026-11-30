@@ -693,3 +693,234 @@ lessons:
               2 5
               3 6
             match: exact
+
+  - id: practica-arrays-clase
+    title: "Práctica de clase: el cine"
+    summary: "Una matriz de caracteres para gestionar las butacas de una sala."
+    minutes: 40
+    content: |
+      ## Ejercicios de clase
+
+      Ejercicios resueltos en clase de Programación (1.º DAW, curso 2025/26). Son programas completos con **menú**: el esquema de casi todos los exámenes.
+
+      > Organiza el código en **métodos**, uno por opción del menú. Es más fácil de leer, de probar y de corregir.
+
+      ## Una matriz como mapa
+
+      Una sala de cine es una **matriz**: cada fila del array es una fila de butacas y cada columna, un asiento. Guardamos un `char` por butaca: `'L'` libre y `'X'` ocupada.
+
+      ```java
+      char[][] butacas = new char[6][8];
+      for (int f = 0; f < butacas.length; f++)
+          for (int c = 0; c < butacas[f].length; c++)
+              butacas[f][c] = 'L';
+      ```
+    exercises:
+      - id: clase-arrays-cine
+        title: "Reservas del cine"
+        difficulty: dificil
+        statement: |
+          Una sala tiene **6 filas y 8 butacas** por fila, todas libres al empezar (`L`). Repite un menú hasta elegir la opción 9 (`Introduce una opcion:`):
+
+          ```text
+          1.Mostrar mapa de asientos
+          2.Reservar asiento
+          3.Cancelar reserva
+          4.Contar asientos libres y ocupados
+          9. Salir
+          ```
+
+          1. **Mapa**: una línea por fila con el número de fila y las butacas separadas por `|`: `2|L|L|L|X|L|L|L|L|`.
+          2. **Reservar**: pide fila y columna. Muestra `Asiento reservado correctamente`, `No se puede reservar asiento. Esta ocupado` o, si no existe, `Has introducido una fila y columna que no existen`.
+          3. **Cancelar**: igual, con `Reserva cancelada correctamente` o `No se puede cancelar, pq ya estaba libre`.
+          4. **Contar**: `Asientos totales: 48`, `Asientos libres: N` y `Asientos ocupados: N`.
+          9. **Salir** con `Saliendo`. Cualquier otra opción: `No valida`.
+
+          > Ampliación (sin corrección automática): fila con más asientos libres, comprobar si una fila está llena, porcentaje de ocupación y reiniciar la sala.
+        starterCode: |
+          import java.io.*;
+
+          public class Ejercicio36 {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+                  boolean salir = false;
+
+              }
+          }
+        solution: |
+          import java.io.BufferedReader;
+          import java.io.IOException;
+          import java.io.InputStreamReader;
+
+          public class Ejercicio36 {
+
+          	public static void main(String[] args) throws NumberFormatException, IOException {
+          		boolean salir = false;
+
+          		char[][] butacas = new char[6][8];
+          		for(int f=0; f < butacas.length; f++)
+          			for(int c=0; c<butacas[f].length; c++)
+          				butacas[f][c] = 'L';
+
+
+          		do {
+          			System.out.println("\n ============= CINE ============");
+          			System.out.println("1.Mostrar mapa de asientos");
+          			System.out.println("2.Reservar asiento");
+          			System.out.println("3.Cancelar reserva ");
+          			System.out.println("4.Contar asientos libres y ocupados");
+          			System.out.println("5.Mostrar qué fila tiene más asientos libres");
+          			System.out.println("6. Comprobar si una fila específica está completamente llena");
+          			System.out.println("7. Mostrar porcentaje de ocupación del cine");
+          			System.out.println("8.Reiniciar sala (todos libres)");
+          			System.out.println("9. Salir");
+
+          			int opcion = leerInt("Introduce una opcion: ");
+
+          			switch(opcion) {
+          			case 1:
+          				mostrarMapaAsiento(butacas);
+          			    break;
+          			case 2:
+          				reservarAsiento(butacas);
+          				break;
+          			case 3:
+          				cancelarReserva(butacas);
+          				break;
+          			case 4:
+          				contarAsientos(butacas);
+          				break;
+
+
+          			case 9:
+          				salir = true;
+          				System.out.println("Saliendo");		
+          			break;
+          			default:
+          				System.out.println("No valida");
+          			}
+
+
+
+          		}while(!salir);
+          	}
+
+
+          	public static void mostrarMapaAsiento(char[][] butacas) {
+          		for(int f=0; f < butacas.length; f++) {
+          			System.out.print(f + "|");
+          			for(int c=0; c<butacas[f].length; c++) {
+          				System.out.print(butacas[f][c] + "|");
+          			}
+          		  System.out.println("");
+          		}
+
+          	}
+
+          	public static void reservarAsiento(char[][] butacas) throws NumberFormatException, IOException {
+          		System.out.println("=== Reservar Asiento ==== ");
+          		int fila = leerInt("Introduce la fila: ");
+          		int columna = leerInt("Introduce la columna: ");
+
+          		boolean encontrado = false;
+          		for(int f=0; f < butacas.length; f++) {
+          			for(int c=0; c<butacas[f].length; c++) {
+          				if(f == fila && c == columna) {
+          					encontrado = true;
+          					if(butacas[f][c] == 'L') {
+          						butacas[f][c] = 'X';
+          						System.out.println("Asiento reservado correctamente");
+          					}else {
+          						System.out.println("No se puede reservar asiento. Esta ocupado");
+          					}
+          				}
+          			}
+          		}
+
+          		if(encontrado == false)
+          			System.out.println("Has introducido una fila y columna que no existen");
+          	}
+
+          	public static void cancelarReserva(char[][] butacas) throws NumberFormatException, IOException {
+          		System.out.println("=== Cancelar reserva asiento ==== ");
+          		int fila = leerInt("Introduce la fila: ");
+          		int columna = leerInt("Introduce la columna: ");
+
+          		boolean encontrado = false;
+          		for(int f=0; f < butacas.length; f++) {
+          			for(int c=0; c<butacas[f].length; c++) {
+          				if(f == fila && c == columna) {
+          					encontrado = true;
+          					if(butacas[f][c] == 'X') {
+          						butacas[f][c] = 'L';
+          						System.out.println("Reserva cancelada correctamente");
+          					}else {
+          						System.out.println("No se puede cancelar, pq ya estaba libre");
+          					}
+          				}
+          			}
+          		}
+
+          		if(encontrado == false)
+          			System.out.println("Has introducido una fila y columna que no existen");
+          	}
+
+          	public static void contarAsientos(char[][] butacas) {
+          		int asientosLibres = 0;
+          		int asientosOcupados = 0;
+
+
+          		for(int f=0; f < butacas.length; f++) {
+          			for(int c=0; c<butacas[f].length; c++) {
+          				if(butacas[f][c] == 'L') {
+          					asientosLibres++;
+          				}else if(butacas[f][c] == 'X'){
+          					asientosOcupados++;
+          				}
+          			}
+          		}
+
+          		System.out.println("Asientos totales: " + (asientosLibres+ asientosOcupados));
+          		System.out.println("Asientos libres: " + asientosLibres);
+          		System.out.println("Asientos ocupados: " + asientosOcupados);
+          	}
+
+
+
+
+
+          	public static int leerInt(String mensaje) throws NumberFormatException, IOException  {
+          		BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+          		System.out.print(mensaje);
+          		int num = Integer.parseInt(leer.readLine());
+          		return num;
+          	}
+
+          }
+        hints:
+          - "Comprueba que la fila esté entre 0 y 5 y la columna entre 0 y 7 antes de tocar la matriz."
+          - "Para contar, recorre toda la matriz con dos `for` anidados."
+        tests:
+          - name: "Reservar, ver y contar"
+            input: "2\n2\n3\n1\n4\n9\n"
+            expected: |
+              Asiento reservado correctamente
+              2|L|L|L|X|L|L|L|L|
+              Asientos totales: 48
+              Asientos libres: 47
+              Asientos ocupados: 1
+              Saliendo
+          - name: "Ocupado y cancelaciones"
+            input: "2\n0\n0\n2\n0\n0\n3\n0\n0\n3\n0\n0\n9\n"
+            expected: |
+              Asiento reservado correctamente
+              No se puede reservar asiento. Esta ocupado
+              Reserva cancelada correctamente
+              No se puede cancelar, pq ya estaba libre
+          - name: "Butaca inexistente"
+            input: "2\n7\n1\n5\n9\n"
+            expected: |
+              Has introducido una fila y columna que no existen
+              No valida
+            hidden: true

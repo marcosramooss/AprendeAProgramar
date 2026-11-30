@@ -534,3 +534,230 @@ lessons:
           - name: Total
             expected: "Total a pagar: 2531.00 €"
             match: exact
+
+  - id: practica-herencia-clase
+    title: "Práctica de clase: concesionario"
+    summary: "Una lista de vehículos con coches y motos, y polimorfismo."
+    minutes: 35
+    content: |
+      ## Concesionario
+
+      Ejercicio basado en el del **concesionario con un único array** de clase: una sola lista `ArrayList<Vehiculo>` guarda **coches y motos** a la vez.
+
+      ```java
+      ArrayList<Vehiculo> vehiculos = new ArrayList<>();
+      vehiculos.add(new Coche(1));
+      vehiculos.add(new Moto(2));
+      ```
+
+      ## Polimorfismo e instanceof
+
+      - Si `Coche` y `Moto` **sobrescriben** `mostrarDatos()`, al llamar `v.mostrarDatos()` se ejecuta la versión de la clase real del objeto: no hace falta convertir (*cast*).
+      - `instanceof` sirve para **filtrar**: `if (v instanceof Coche)`.
+      - `super.pedirDatos()` reutiliza la parte común y después cada subclase pide lo suyo.
+
+      > En la versión de clase la opción *Salir* nunca ponía `salir = true`. Revisa siempre que tus menús puedan terminar.
+    exercises:
+      - id: clase-herencia-concesionario
+        title: "Concesionario de coches y motos"
+        difficulty: dificil
+        statement: |
+          Crea `Vehiculo` (id, marca, modelo, año de fabricación entre 1900 y 2025, precio) y sus subclases `Coche` (caballos) y `Moto` (cilindrada). Guarda todos en **un único** `ArrayList<Vehiculo>` y usa este menú (`Introduce una opción:`):
+
+          ```text
+          1. Añadir coche
+          2. Añadir moto
+          3. Mostrar coches
+          4. Mostrar motos
+          5. Salir
+          ```
+
+          - Al añadir, el id es el del último vehículo + 1 (el primero, 1): `Coche añadido con id 1` / `Moto añadido con id 2`.
+          - Al mostrar, cada vehículo ocupa dos líneas:
+            ```text
+            ID 1: Seat Ibiza (2020) - 15000.0 €
+               CV: 110
+            ID 2: Honda CBR (2019) - 9000.0 €
+               Cilindrada: 600 cc
+            ```
+          - Si no hay de ese tipo: `No hay coches` / `No hay motos`.
+          - `Saliendo...` al salir y `Opción no válida` con otra opción.
+        starterCode: |
+          package Herencia;
+
+          import java.util.ArrayList;
+
+          public class Concesionario {
+
+              public static void main(String[] args) {
+                  ArrayList<Vehiculo> vehiculos = new ArrayList<>();
+
+              }
+          }
+
+          class Vehiculo {
+
+          }
+
+          class Coche extends Vehiculo {
+
+          }
+
+          class Moto extends Vehiculo {
+
+          }
+        solution: |
+          package Herencia;
+
+          import java.util.ArrayList;
+
+          public class Concesionario {
+
+              public static void main(String[] args) {
+                  ArrayList<Vehiculo> vehiculos = new ArrayList<>();
+                  boolean salir = false;
+
+                  do {
+                      System.out.println("\n== CONCESIONARIO ==");
+                      System.out.println("1. Añadir coche");
+                      System.out.println("2. Añadir moto");
+                      System.out.println("3. Mostrar coches");
+                      System.out.println("4. Mostrar motos");
+                      System.out.println("5. Salir");
+                      int opcion = Lecturas.leerEntero("Introduce una opción: ");
+
+                      switch (opcion) {
+                          case 1:
+                          case 2:
+                              int id = vehiculos.isEmpty() ? 1 : vehiculos.get(vehiculos.size() - 1).getId() + 1;
+                              Vehiculo nuevo = opcion == 1 ? new Coche(id) : new Moto(id);
+                              nuevo.pedirDatos();
+                              vehiculos.add(nuevo);
+                              System.out.println((opcion == 1 ? "Coche" : "Moto") + " añadido con id " + id);
+                              break;
+                          case 3:
+                              mostrar(vehiculos, true);
+                              break;
+                          case 4:
+                              mostrar(vehiculos, false);
+                              break;
+                          case 5:
+                              System.out.println("Saliendo...");
+                              salir = true;
+                              break;
+                          default:
+                              System.out.println("Opción no válida");
+                      }
+                  } while (!salir);
+              }
+
+              private static void mostrar(ArrayList<Vehiculo> vehiculos, boolean coches) {
+                  boolean hay = false;
+                  for (Vehiculo v : vehiculos) {
+                      if (coches ? v instanceof Coche : v instanceof Moto) {
+                          v.mostrarDatos();
+                          hay = true;
+                      }
+                  }
+                  if (!hay) {
+                      System.out.println(coches ? "No hay coches" : "No hay motos");
+                  }
+              }
+          }
+
+          class Vehiculo {
+              private int id;
+              private String marca;
+              private String modelo;
+              private int añoFabricacion;
+              private double precio;
+
+              public Vehiculo(int id) {
+                  this.id = id;
+              }
+
+              public void pedirDatos() {
+                  marca = Lecturas.leerString("Marca: ");
+                  modelo = Lecturas.leerString("Modelo: ");
+                  añoFabricacion = Lecturas.leerEnteroEnRango("Año de fabricación: ", 1900, 2025);
+                  precio = Lecturas.leerDoubleMayorQue("Precio: ", 0);
+              }
+
+              public void mostrarDatos() {
+                  System.out.println("ID " + id + ": " + marca + " " + modelo + " (" + añoFabricacion + ") - " + precio + " €");
+              }
+
+              public int getId() {
+                  return id;
+              }
+          }
+
+          class Coche extends Vehiculo {
+              private int cv;
+
+              public Coche(int id) {
+                  super(id);
+              }
+
+              @Override
+              public void pedirDatos() {
+                  super.pedirDatos();
+                  cv = Lecturas.leerEnteroMayorQue("Caballos (CV): ", 0);
+              }
+
+              @Override
+              public void mostrarDatos() {
+                  super.mostrarDatos();
+                  System.out.println("   CV: " + cv);
+              }
+          }
+
+          class Moto extends Vehiculo {
+              private int cilindrada;
+
+              public Moto(int id) {
+                  super(id);
+              }
+
+              @Override
+              public void pedirDatos() {
+                  super.pedirDatos();
+                  cilindrada = Lecturas.leerEnteroMayorQue("Cilindrada (cc): ", 0);
+              }
+
+              @Override
+              public void mostrarDatos() {
+                  super.mostrarDatos();
+                  System.out.println("   Cilindrada: " + cilindrada + " cc");
+              }
+          }
+        hints:
+          - "Sobrescribe `mostrarDatos()` en cada subclase llamando primero a `super.mostrarDatos()`."
+          - "Filtra con `instanceof` al recorrer la lista."
+        tests:
+          - name: "Coche y moto"
+            input: "1\nSeat\nIbiza\n2020\n15000\n110\n2\nHonda\nCBR\n2019\n9000\n600\n3\n4\n5\n"
+            expected: |
+              Coche añadido con id 1
+              Moto añadido con id 2
+              ID 1: Seat Ibiza (2020) - 15000.0 €
+              CV: 110
+              ID 2: Honda CBR (2019) - 9000.0 €
+              Cilindrada: 600 cc
+              Saliendo...
+          - name: "Listas vacías"
+            input: "3\n4\n8\n5\n"
+            expected: |
+              No hay coches
+              No hay motos
+              Opción no válida
+          - name: "Datos no válidos"
+            input: "2\nVespa\nPrimavera\n1800\n2010\n-5\n3500\n0\n125\n4\n5\n"
+            expected: |
+              ERROR: El valor debe estar entre 1900 y 2025.
+              ERROR: El valor debe ser mayor que 0.0.
+              ERROR: El valor debe ser mayor que 0.
+              Moto añadido con id 1
+              ID 1: Vespa Primavera (2010) - 3500.0 €
+              Cilindrada: 125 cc
+            hidden: true

@@ -569,3 +569,252 @@ lessons:
               #1 Auriculares
               Total de productos: 1
             hidden: true
+
+  - id: practica-poo-clase
+    title: "Práctica de clase: facturas"
+    summary: "Una clase con arrays internos y un ArrayList de objetos."
+    minutes: 40
+    content: |
+      ## Facturas
+
+      Ejercicio basado en el de **gestión de facturas** de clase. Una `Factura` guarda sus conceptos e importes en **dos arrays paralelos** de 10 posiciones y un contador `numConceptos` que indica cuántos hay de verdad.
+
+      ```java
+      private String[] conceptos = new String[10];
+      private double[] importes = new double[10];
+      private int numConceptos;   // posiciones ocupadas
+      ```
+
+      Los cálculos (`calcularSubtotal`, `calcularIva`, `calcularTotal`) son **métodos de la clase**: el `main` no necesita saber cómo se calculan.
+
+      > Cuidado con dos errores típicos de este ejercicio: recorrer los arrays hasta `length` en vez de hasta `numConceptos`, y olvidar las llaves de un `if` dentro de un `for` (la segunda instrucción se ejecuta siempre).
+    exercises:
+      - id: clase-poo-facturas
+        title: "Gestión de facturas"
+        difficulty: dificil
+        statement: |
+          Crea la clase `Factura` (id, cliente, hasta **10** conceptos con su importe) y un programa con este menú (`Introduce una opción:`):
+
+          ```text
+          1. Registrar factura
+          2. Añadir concepto
+          3. Ver desglose
+          4. Factura más alta
+          5. Salir
+          ```
+
+          1. Pide el cliente y crea la factura con id consecutivo: `Factura creada con id 1`.
+          2. Pide el id; si existe, pide concepto e importe (mayor que 0): `Concepto añadido` o `No se pueden añadir más conceptos`. Si no existe: `No se ha encontrado la factura`.
+          3. Pide el id y muestra el desglose:
+             ```text
+             ---- FACTURA 1 ----
+             Cliente: Ana
+              - Portátil: 800.00 €
+              - Ratón: 20.00 €
+             Subtotal: 820.00 €
+             IVA (21%): 172.20 €
+             Total: 992.20 €
+             ```
+          4. `Factura más alta: 1 (Ana) - 992.20 €` o `No hay facturas`.
+          5. `Saliendo...`. Otra opción: `Opción no válida`.
+
+          Puedes leer los datos con `Lecturas` o con `BufferedReader`.
+        starterCode: |
+          package POO;
+
+          import java.util.ArrayList;
+
+          public class Facturas {
+
+              public static void main(String[] args) {
+                  ArrayList<Factura> facturas = new ArrayList<>();
+
+              }
+          }
+
+          class Factura {
+              private static final double IVA = 0.21;
+
+              private int id;
+              private String cliente;
+              private String[] conceptos = new String[10];
+              private double[] importes = new double[10];
+              private int numConceptos;
+
+          }
+        solution: |
+          package POO;
+
+          import java.util.ArrayList;
+
+          public class Facturas {
+
+              public static void main(String[] args) {
+                  ArrayList<Factura> facturas = new ArrayList<>();
+                  boolean salir = false;
+
+                  do {
+                      System.out.println("\n== GESTIÓN DE FACTURAS ==");
+                      System.out.println("1. Registrar factura");
+                      System.out.println("2. Añadir concepto");
+                      System.out.println("3. Ver desglose");
+                      System.out.println("4. Factura más alta");
+                      System.out.println("5. Salir");
+                      int opcion = Lecturas.leerEntero("Introduce una opción: ");
+
+                      switch (opcion) {
+                          case 1:
+                              String cliente = Lecturas.leerString("Nombre del cliente: ");
+                              int id = facturas.size() + 1;
+                              facturas.add(new Factura(id, cliente));
+                              System.out.println("Factura creada con id " + id);
+                              break;
+                          case 2:
+                              Factura f = buscar(facturas, Lecturas.leerEntero("ID de la factura: "));
+                              if (f == null) {
+                                  System.out.println("No se ha encontrado la factura");
+                              } else {
+                                  String concepto = Lecturas.leerString("Concepto: ");
+                                  double importe = Lecturas.leerDoubleMayorQue("Importe: ", 0);
+                                  if (f.añadirConcepto(concepto, importe)) {
+                                      System.out.println("Concepto añadido");
+                                  } else {
+                                      System.out.println("No se pueden añadir más conceptos");
+                                  }
+                              }
+                              break;
+                          case 3:
+                              Factura buscada = buscar(facturas, Lecturas.leerEntero("ID de la factura: "));
+                              if (buscada == null) {
+                                  System.out.println("No se ha encontrado la factura");
+                              } else {
+                                  buscada.mostrarDesglose();
+                              }
+                              break;
+                          case 4:
+                              Factura masAlta = null;
+                              for (Factura factura : facturas) {
+                                  if (masAlta == null || factura.calcularTotal() > masAlta.calcularTotal()) {
+                                      masAlta = factura;
+                                  }
+                              }
+                              if (masAlta == null) {
+                                  System.out.println("No hay facturas");
+                              } else {
+                                  System.out.printf("Factura más alta: %d (%s) - %.2f €%n",
+                                          masAlta.getId(), masAlta.getCliente(), masAlta.calcularTotal());
+                              }
+                              break;
+                          case 5:
+                              System.out.println("Saliendo...");
+                              salir = true;
+                              break;
+                          default:
+                              System.out.println("Opción no válida");
+                      }
+                  } while (!salir);
+              }
+
+              private static Factura buscar(ArrayList<Factura> facturas, int id) {
+                  for (Factura f : facturas) {
+                      if (f.getId() == id) {
+                          return f;
+                      }
+                  }
+                  return null;
+              }
+          }
+
+          class Factura {
+              private static final double IVA = 0.21;
+
+              private int id;
+              private String cliente;
+              private String[] conceptos = new String[10];
+              private double[] importes = new double[10];
+              private int numConceptos;
+
+              public Factura(int id, String cliente) {
+                  this.id = id;
+                  this.cliente = cliente;
+              }
+
+              public boolean añadirConcepto(String concepto, double importe) {
+                  if (numConceptos == conceptos.length) {
+                      return false;
+                  }
+                  conceptos[numConceptos] = concepto;
+                  importes[numConceptos] = importe;
+                  numConceptos++;
+                  return true;
+              }
+
+              public double calcularSubtotal() {
+                  double subtotal = 0;
+                  for (int i = 0; i < numConceptos; i++) {
+                      subtotal += importes[i];
+                  }
+                  return subtotal;
+              }
+
+              public double calcularIva() {
+                  return calcularSubtotal() * IVA;
+              }
+
+              public double calcularTotal() {
+                  return calcularSubtotal() + calcularIva();
+              }
+
+              public void mostrarDesglose() {
+                  System.out.println("---- FACTURA " + id + " ----");
+                  System.out.println("Cliente: " + cliente);
+                  for (int i = 0; i < numConceptos; i++) {
+                      System.out.printf(" - %s: %.2f €%n", conceptos[i], importes[i]);
+                  }
+                  System.out.printf("Subtotal: %.2f €%n", calcularSubtotal());
+                  System.out.printf("IVA (21%%): %.2f €%n", calcularIva());
+                  System.out.printf("Total: %.2f €%n", calcularTotal());
+              }
+
+              public int getId() {
+                  return id;
+              }
+
+              public String getCliente() {
+                  return cliente;
+              }
+          }
+        hints:
+          - "`añadirConcepto` devuelve `false` si `numConceptos == conceptos.length`."
+          - "Para la más alta, guarda la factura con mayor `calcularTotal()` y compárala con cada una."
+        tests:
+          - name: "Desglose"
+            input: "1\nAna\n2\n1\nPortátil\n800\n2\n1\nRatón\n20\n3\n1\n5\n"
+            expected: |
+              Factura creada con id 1
+              Concepto añadido
+              Concepto añadido
+              ---- FACTURA 1 ----
+              Cliente: Ana
+              - Portátil: 800.00 €
+              - Ratón: 20.00 €
+              Subtotal: 820.00 €
+              IVA (21%): 172.20 €
+              Total: 992.20 €
+              Saliendo...
+          - name: "Más alta"
+            input: "1\nAna\n1\nLuis\n2\n2\nMonitor\n300\n2\n1\nCable\n10\n4\n2\n9\n5\n"
+            expected: |
+              Factura creada con id 2
+              Factura más alta: 2 (Luis) - 363.00 €
+              No se ha encontrado la factura
+          - name: "Sin facturas"
+            input: "4\n7\n5\n"
+            expected: |
+              No hay facturas
+              Opción no válida
+            hidden: true
+          - name: "Más alta la primera"
+            input: "1\nEva\n1\nLeo\n2\n1\nServidor\n1000\n2\n2\nTeclado\n50\n4\n5\n"
+            expected: "Factura más alta: 1 (Eva) - 1210.00 €"
+            hidden: true
