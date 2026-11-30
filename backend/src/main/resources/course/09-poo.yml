@@ -1,0 +1,571 @@
+id: poo
+title: Programación orientada a objetos
+description: Modela el mundo con clases y objetos, constructores, encapsulación y miembros static.
+icon: box
+level: Intermedio
+lessons:
+  - id: clases-objetos
+    title: Clases y objetos
+    summary: Atributos, métodos, new y constructores.
+    minutes: 18
+    content: |
+      ## Clase y objeto
+
+      - Una **clase** es un **molde**: define qué datos (**atributos**) y qué comportamiento (**métodos**) tendrá algo.
+      - Un **objeto** es un **ejemplar concreto** creado a partir de ese molde.
+
+      `Coche` es la clase; *el coche rojo de Ana* y *el coche azul de Luis* son objetos.
+
+      ```java
+      class Coche {
+          String marca;          // atributos
+          String color;
+          int velocidad;
+
+          void acelerar(int incremento) {      // método
+              velocidad += incremento;
+          }
+
+          void mostrar() {
+              System.out.println(marca + " " + color + " a " + velocidad + " km/h");
+          }
+      }
+      ```
+
+      ## Crear objetos con new
+
+      ```java
+      Coche c1 = new Coche();
+      c1.marca = "Seat";
+      c1.color = "rojo";
+      c1.acelerar(50);
+      c1.mostrar();               // Seat rojo a 50 km/h
+      ```
+
+      Cada objeto tiene **sus propios valores** de los atributos. Se accede a ellos con el **punto**: `objeto.atributo`, `objeto.metodo()`.
+
+      ## Constructores
+
+      Un **constructor** inicializa el objeto al crearlo. Se llama **igual que la clase** y **no tiene tipo de retorno**:
+
+      ```java
+      class Coche {
+          String marca;
+          String color;
+          int velocidad;
+
+          Coche(String marca, String color) {
+              this.marca = marca;
+              this.color = color;
+              this.velocidad = 0;
+          }
+      }
+
+      Coche c1 = new Coche("Seat", "rojo");
+      ```
+
+      - `this` se refiere al **propio objeto**. `this.marca = marca` significa "el atributo marca recibe el parámetro marca".
+      - Si no escribes ningún constructor, Java crea uno vacío por defecto. Si escribes uno, ese desaparece.
+      - Puedes tener **varios constructores** (sobrecarga).
+
+      ## Referencias y null
+
+      Una variable de tipo objeto guarda una **referencia** (igual que los arrays). Si no apunta a ningún objeto vale `null`, y usarla provoca **NullPointerException**.
+
+      ## En esta plataforma
+
+      > En clase cada clase va en su propio fichero. Aquí todo va en un único fichero: la clase con `main` es `public` y las demás se escriben **sin `public`** debajo.
+
+      ```java
+      public class Ejercicio1 {
+          public static void main(String[] args) {
+              Coche c = new Coche("Seat", "rojo");
+          }
+      }
+
+      class Coche {
+          // ...
+      }
+      ```
+    quiz:
+      - question: ¿Qué palabra crea un objeto nuevo?
+        options: ["class", "new", "this", "create"]
+        answer: 1
+        explanation: new reserva memoria para el objeto y llama a su constructor.
+      - question: ¿Qué característica tiene un constructor?
+        options: ["Devuelve void", "Se llama igual que la clase y no tiene tipo de retorno", "Debe ser static", "Solo puede haber uno"]
+        answer: 1
+        explanation: El constructor tiene el nombre de la clase y no declara tipo de retorno.
+      - question: En `this.nombre = nombre;`, ¿a qué se refiere `this.nombre`?
+        options: ["Al parámetro", "Al atributo del objeto", "A una variable local", "A la clase"]
+        answer: 1
+        explanation: this.nombre es el atributo; nombre a secas es el parámetro.
+    exercises:
+      - id: poo-1
+        title: Rectángulos
+        difficulty: facil
+        statement: |
+          Crea una clase `Rectangulo` con atributos `base` y `altura` (`double`), un constructor que los reciba y los métodos `double area()` y `double perimetro()`.
+
+          En el `main`, pide la base y la altura, crea el objeto y muestra:
+
+          ```text
+          Área: 12.0
+          Perímetro: 14.0
+          ```
+        starterCode: |
+          package POO;
+
+          import java.io.*;
+
+          public class Ejercicio1 {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+
+              }
+          }
+
+          class Rectangulo {
+
+          }
+        solution: |
+          package POO;
+
+          import java.io.*;
+
+          public class Ejercicio1 {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+
+                  System.out.println("Introduce la base");
+                  double base = Double.parseDouble(leer.readLine());
+                  System.out.println("Introduce la altura");
+                  double altura = Double.parseDouble(leer.readLine());
+
+                  Rectangulo r = new Rectangulo(base, altura);
+                  System.out.println("Área: " + r.area());
+                  System.out.println("Perímetro: " + r.perimetro());
+              }
+          }
+
+          class Rectangulo {
+              double base;
+              double altura;
+
+              Rectangulo(double base, double altura) {
+                  this.base = base;
+                  this.altura = altura;
+              }
+
+              double area() {
+                  return base * altura;
+              }
+
+              double perimetro() {
+                  return 2 * (base + altura);
+              }
+          }
+        hints:
+          - "El constructor: `Rectangulo(double base, double altura) { this.base = base; this.altura = altura; }`"
+        tests:
+          - name: 4 x 3
+            input: "4\n3\n"
+            expected: |
+              Área: 12.0
+              Perímetro: 14.0
+          - name: 2.5 x 2
+            input: "2.5\n2\n"
+            expected: |
+              Área: 5.0
+              Perímetro: 9.0
+            hidden: true
+
+  - id: encapsulacion
+    title: Encapsulación, getters, setters y toString
+    summary: private, validación en setters y representación de objetos como texto.
+    minutes: 18
+    content: |
+      ## El problema
+
+      Si los atributos son accesibles desde fuera, cualquiera puede dejar el objeto en un estado imposible:
+
+      ```java
+      cuenta.saldo = -5000;     // nadie lo impide
+      ```
+
+      ## Encapsular
+
+      La **encapsulación** consiste en **ocultar los atributos** (`private`) y dar acceso a ellos solo a través de **métodos** que controlan qué se puede hacer:
+
+      ```java
+      class CuentaBancaria {
+          private String titular;
+          private double saldo;
+
+          public CuentaBancaria(String titular) {
+              this.titular = titular;
+              this.saldo = 0;
+          }
+
+          public String getTitular() {          // getter
+              return titular;
+          }
+
+          public double getSaldo() {
+              return saldo;
+          }
+
+          public void ingresar(double cantidad) {
+              if (cantidad <= 0) {
+                  throw new IllegalArgumentException("La cantidad debe ser positiva");
+              }
+              saldo += cantidad;
+          }
+      }
+      ```
+
+      ## Modificadores de acceso
+
+      | Modificador | Accesible desde |
+      |-------------|-----------------|
+      | `private` | Solo la propia clase |
+      | *(sin modificador)* | Clases del mismo paquete |
+      | `protected` | Mismo paquete y subclases |
+      | `public` | Cualquier clase |
+
+      Regla general: **atributos `private`, métodos `public`**.
+
+      ## Getters y setters
+
+      - **Getter** `getX()`: devuelve el valor de un atributo. Para `boolean` se usa `isX()`.
+      - **Setter** `setX(valor)`: cambia el valor, **validándolo**.
+
+      ```java
+      public void setNota(double nota) {
+          if (nota < 0 || nota > 10) {
+              throw new IllegalArgumentException("La nota debe estar entre 0 y 10");
+          }
+          this.nota = nota;
+      }
+      ```
+
+      No hace falta crear un setter para todo: si el saldo solo debe cambiar con `ingresar` y `retirar`, **no hagas `setSaldo`**.
+
+      ## toString
+
+      Si imprimes un objeto, Java llama a su método `toString()`. Por defecto muestra algo como `CuentaBancaria@1b6d3586`. Puedes redefinirlo:
+
+      ```java
+      @Override
+      public String toString() {
+          return titular + " - " + saldo + " €";
+      }
+
+      System.out.println(cuenta);    // Ana - 150.0 €
+      ```
+
+      `@Override` indica que estás **sobrescribiendo** un método heredado (lo verás en herencia).
+    quiz:
+      - question: ¿Qué modificador hace que un atributo solo sea accesible desde su propia clase?
+        options: ["public", "protected", "private", "static"]
+        answer: 2
+        explanation: private restringe el acceso a la propia clase.
+      - question: ¿Qué método se llama automáticamente al hacer `System.out.println(objeto)`?
+        options: ["print()", "show()", "toString()", "getString()"]
+        answer: 2
+        explanation: println llama a toString() para obtener el texto del objeto.
+    exercises:
+      - id: poo-2
+        title: Cuenta bancaria encapsulada
+        difficulty: media
+        statement: |
+          Completa la clase `CuentaBancaria` con atributos **privados** `titular` y `saldo`:
+
+          - Constructor que recibe el titular (saldo inicial 0).
+          - `void ingresar(double cantidad)`: lanza `IllegalArgumentException("Cantidad no válida")` si la cantidad es menor o igual que 0.
+          - `void retirar(double cantidad)`: lanza `IllegalArgumentException("Cantidad no válida")` si es menor o igual que 0, o `IllegalArgumentException("Saldo insuficiente")` si supera el saldo.
+          - `getSaldo()` y `toString()` que devuelva `Titular: X | Saldo: Y €` (el saldo tal cual, sin formato).
+
+          El `main` ya está escrito: no lo modifiques.
+        starterCode: |
+          package POO;
+
+          public class Ejercicio2 {
+
+              public static void main(String[] args) {
+                  CuentaBancaria cuenta = new CuentaBancaria("Ana");
+                  cuenta.ingresar(150);
+                  cuenta.retirar(40);
+                  System.out.println(cuenta);
+
+                  try {
+                      cuenta.retirar(500);
+                  } catch (IllegalArgumentException e) {
+                      System.out.println("Error: " + e.getMessage());
+                  }
+                  try {
+                      cuenta.ingresar(-10);
+                  } catch (IllegalArgumentException e) {
+                      System.out.println("Error: " + e.getMessage());
+                  }
+                  System.out.println("Saldo final: " + cuenta.getSaldo());
+              }
+          }
+
+          class CuentaBancaria {
+              private String titular;
+              private double saldo;
+
+              public CuentaBancaria(String titular) {
+                  this.titular = titular;
+              }
+
+              public void ingresar(double cantidad) {
+
+              }
+
+              public void retirar(double cantidad) {
+
+              }
+
+              public double getSaldo() {
+                  return 0;
+              }
+          }
+        solution: |
+          package POO;
+
+          public class Ejercicio2 {
+
+              public static void main(String[] args) {
+                  CuentaBancaria cuenta = new CuentaBancaria("Ana");
+                  cuenta.ingresar(150);
+                  cuenta.retirar(40);
+                  System.out.println(cuenta);
+
+                  try {
+                      cuenta.retirar(500);
+                  } catch (IllegalArgumentException e) {
+                      System.out.println("Error: " + e.getMessage());
+                  }
+                  try {
+                      cuenta.ingresar(-10);
+                  } catch (IllegalArgumentException e) {
+                      System.out.println("Error: " + e.getMessage());
+                  }
+                  System.out.println("Saldo final: " + cuenta.getSaldo());
+              }
+          }
+
+          class CuentaBancaria {
+              private String titular;
+              private double saldo;
+
+              public CuentaBancaria(String titular) {
+                  this.titular = titular;
+                  this.saldo = 0;
+              }
+
+              public void ingresar(double cantidad) {
+                  if (cantidad <= 0) {
+                      throw new IllegalArgumentException("Cantidad no válida");
+                  }
+                  saldo += cantidad;
+              }
+
+              public void retirar(double cantidad) {
+                  if (cantidad <= 0) {
+                      throw new IllegalArgumentException("Cantidad no válida");
+                  }
+                  if (cantidad > saldo) {
+                      throw new IllegalArgumentException("Saldo insuficiente");
+                  }
+                  saldo -= cantidad;
+              }
+
+              public double getSaldo() {
+                  return saldo;
+              }
+
+              @Override
+              public String toString() {
+                  return "Titular: " + titular + " | Saldo: " + saldo + " €";
+              }
+          }
+        hints:
+          - Comprueba primero que la cantidad es positiva y después si hay saldo suficiente.
+          - "`toString` debe ser `public String toString()`."
+        tests:
+          - name: Ejecución del main
+            expected: |
+              Titular: Ana | Saldo: 110.0 €
+              Error: Saldo insuficiente
+              Error: Cantidad no válida
+              Saldo final: 110.0
+            match: exact
+
+  - id: static
+    title: Miembros static
+    summary: Atributos y métodos de clase compartidos por todos los objetos.
+    minutes: 12
+    content: |
+      ## static: de la clase, no del objeto
+
+      Un atributo **de instancia** tiene un valor distinto en cada objeto. Un atributo **`static`** pertenece a la **clase** y es **compartido** por todos los objetos.
+
+      ```java
+      class Alumno {
+          private static int totalAlumnos = 0;   // compartido
+          private final int numero;              // propio de cada alumno
+          private String nombre;
+
+          public Alumno(String nombre) {
+              this.nombre = nombre;
+              totalAlumnos++;
+              this.numero = totalAlumnos;
+          }
+
+          public static int getTotalAlumnos() {
+              return totalAlumnos;
+          }
+      }
+
+      new Alumno("Ana");
+      new Alumno("Luis");
+      System.out.println(Alumno.getTotalAlumnos());   // 2
+      ```
+
+      Los miembros static se usan con el **nombre de la clase**: `Alumno.getTotalAlumnos()`, `Math.sqrt(9)`, `Integer.parseInt("5")`.
+
+      ## Ahora entiendes main
+
+      `public static void main` es `static` porque Java lo ejecuta **sin crear ningún objeto**. Por eso, desde `main` solo puedes llamar directamente a otros métodos `static`; para usar métodos de instancia necesitas un objeto.
+
+      ## Constantes de clase
+
+      ```java
+      class Tienda {
+          public static final double IVA = 0.21;
+      }
+
+      double total = precio * (1 + Tienda.IVA);
+      ```
+
+      ## Métodos static de utilidad
+
+      Métodos que no dependen de ningún objeto (como los de `Math`) se declaran `static`:
+
+      ```java
+      class Conversor {
+          public static double eurosADolares(double euros) {
+              return euros * 1.08;
+          }
+      }
+      ```
+    quiz:
+      - question: Si un atributo es static, ¿cuántas copias hay?
+        options: ["Una por objeto", "Una para toda la clase", "Ninguna", "Dos"]
+        answer: 1
+        explanation: Los atributos static se comparten entre todos los objetos de la clase.
+      - question: ¿Por qué `main` es static?
+        options: ["Para ser más rápido", "Porque Java lo ejecuta sin crear un objeto de la clase", "Porque es obligatorio en todos los métodos", "Para que sea público"]
+        answer: 1
+        explanation: La JVM llama a main directamente sobre la clase, sin instanciarla.
+    exercises:
+      - id: poo-3
+        title: Contador de productos
+        difficulty: media
+        statement: |
+          Crea una clase `Producto` con atributos privados `codigo` (`int`) y `nombre`, y un atributo `static` `contador` que empiece en 0. Cada vez que se crea un producto, el contador aumenta y ese valor se asigna como su código.
+
+          Añade `toString()` que devuelva `#codigo nombre` y un método `static int getTotal()`.
+
+          En el `main`, pide cuántos productos crear, lee sus nombres, crea los objetos guardándolos en un array, muéstralos y al final:
+
+          ```text
+          #1 Teclado
+          #2 Ratón
+          #3 Monitor
+          Total de productos: 3
+          ```
+        starterCode: |
+          package POO;
+
+          import java.io.*;
+
+          public class Ejercicio3 {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+
+              }
+          }
+
+          class Producto {
+
+          }
+        solution: |
+          package POO;
+
+          import java.io.*;
+
+          public class Ejercicio3 {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+
+                  System.out.println("¿Cuántos productos?");
+                  int n = Integer.parseInt(leer.readLine());
+                  Producto[] productos = new Producto[n];
+
+                  for (int i = 0; i < productos.length; i++) {
+                      System.out.println("Nombre del producto " + (i + 1));
+                      productos[i] = new Producto(leer.readLine());
+                  }
+
+                  for (Producto p : productos) {
+                      System.out.println(p);
+                  }
+                  System.out.println("Total de productos: " + Producto.getTotal());
+              }
+          }
+
+          class Producto {
+              private static int contador = 0;
+              private int codigo;
+              private String nombre;
+
+              public Producto(String nombre) {
+                  contador++;
+                  this.codigo = contador;
+                  this.nombre = nombre;
+              }
+
+              public static int getTotal() {
+                  return contador;
+              }
+
+              @Override
+              public String toString() {
+                  return "#" + codigo + " " + nombre;
+              }
+          }
+        hints:
+          - "`private static int contador = 0;` y en el constructor: `contador++; this.codigo = contador;`"
+          - "Un array de objetos se declara igual que uno de enteros: `Producto[] productos = new Producto[n];`"
+        tests:
+          - name: Tres productos
+            input: "3\nTeclado\nRatón\nMonitor\n"
+            expected: |
+              #1 Teclado
+              #2 Ratón
+              #3 Monitor
+              Total de productos: 3
+          - name: Un producto
+            input: "1\nAuriculares\n"
+            expected: |
+              #1 Auriculares
+              Total de productos: 1
+            hidden: true

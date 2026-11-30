@@ -1,0 +1,663 @@
+id: bucles
+title: Bucles y menús
+description: Repite instrucciones con while, do-while y for, valida datos y construye menús.
+icon: repeat
+level: Básico
+lessons:
+  - id: while-do-while
+    title: while y do-while
+    summary: Repite mientras se cumpla una condición. Valida datos y vuelve a pedirlos.
+    minutes: 15
+    content: |
+      ## while
+
+      Repite un bloque **mientras** la condición sea verdadera. La condición se comprueba **antes** de cada vuelta, así que puede no ejecutarse nunca:
+
+      ```java
+      int contador = 1;
+      while (contador <= 5) {
+          System.out.println("Vuelta " + contador);
+          contador++;
+      }
+      ```
+
+      > Si la condición nunca llega a ser falsa tienes un **bucle infinito**. En esta plataforma el programa se detiene a los pocos segundos y te avisa.
+
+      ## do-while
+
+      Comprueba la condición **después** de cada vuelta: **se ejecuta al menos una vez**. Es perfecto para **validar datos** y volver a pedirlos:
+
+      ```java
+      int nota;
+      do {
+          System.out.println("Introduce una nota (0-10)");
+          nota = Integer.parseInt(leer.readLine());
+          if (nota < 0 || nota > 10) {
+              System.out.println("Nota no válida, vuelve a introducirla");
+          }
+      } while (nota < 0 || nota > 10);
+      ```
+
+      ## Contadores y acumuladores
+
+      - **Contador:** variable que suma 1 cada vez que pasa algo (`contador++`).
+      - **Acumulador:** variable que va sumando valores (`suma += numero`).
+
+      ```java
+      int suma = 0;
+      int cantidad = 0;
+      int numero = Integer.parseInt(leer.readLine());
+      while (numero != 0) {
+          suma += numero;
+          cantidad++;
+          numero = Integer.parseInt(leer.readLine());
+      }
+      System.out.println("Has introducido " + cantidad + " números que suman " + suma);
+      ```
+
+      Este patrón se llama **lectura con centinela**: el valor `0` indica el final.
+    quiz:
+      - question: ¿Cuántas veces se ejecuta como mínimo el cuerpo de un do-while?
+        options: ["0", "1", "2", "Depende de la condición"]
+        answer: 1
+        explanation: El do-while comprueba la condición al final, así que siempre se ejecuta al menos una vez.
+      - question: ¿Qué muestra este código?
+        code: |
+          int i = 10;
+          while (i < 5) {
+              System.out.println(i);
+              i++;
+          }
+        options: ["10", "Nada", "10 11 12 13 14", "Bucle infinito"]
+        answer: 1
+        explanation: La condición es falsa desde el principio, así que el while no entra ni una vez.
+    exercises:
+      - id: while-1
+        title: Suma hasta cero
+        difficulty: facil
+        statement: |
+          Pide números enteros hasta que el usuario introduzca un `0`. Al terminar muestra cuántos números se han introducido (sin contar el 0) y su suma:
+
+          ```text
+          Has introducido 3 números que suman 15
+          ```
+        starterCode: |
+          package EstructurasControl;
+
+          import java.io.*;
+
+          public class Ejercicio6 {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+
+              }
+          }
+        solution: |
+          package EstructurasControl;
+
+          import java.io.*;
+
+          public class Ejercicio6 {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+                  int suma = 0;
+                  int cantidad = 0;
+
+                  System.out.println("Introduce un número (0 para terminar)");
+                  int num = Integer.parseInt(leer.readLine());
+                  while (num != 0) {
+                      suma += num;
+                      cantidad++;
+                      System.out.println("Introduce un número (0 para terminar)");
+                      num = Integer.parseInt(leer.readLine());
+                  }
+                  System.out.println("Has introducido " + cantidad + " números que suman " + suma);
+              }
+          }
+        hints:
+          - Lee el primer número antes del bucle y el siguiente al final de cada vuelta.
+        tests:
+          - name: Tres números
+            input: "4\n5\n6\n0\n"
+            expected: Has introducido 3 números que suman 15
+          - name: Cero directamente
+            input: "0\n"
+            expected: Has introducido 0 números que suman 0
+          - name: Con negativos
+            input: "10\n-4\n-6\n7\n0\n"
+            expected: Has introducido 4 números que suman 7
+            hidden: true
+      - id: while-2
+        title: Validar la edad
+        difficulty: facil
+        statement: |
+          Pide una edad. Mientras no esté entre 0 y 120 (ambos incluidos), muestra `Edad no válida` y vuelve a pedirla. Cuando sea válida, muestra:
+
+          ```text
+          Edad registrada: 25
+          ```
+        starterCode: |
+          package EstructurasControl;
+
+          import java.io.*;
+
+          public class Ejercicio7 {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+
+              }
+          }
+        solution: |
+          package EstructurasControl;
+
+          import java.io.*;
+
+          public class Ejercicio7 {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+                  int edad;
+
+                  do {
+                      System.out.println("Introduce tu edad");
+                      edad = Integer.parseInt(leer.readLine());
+                      if (edad < 0 || edad > 120) {
+                          System.out.println("Edad no válida");
+                      }
+                  } while (edad < 0 || edad > 120);
+
+                  System.out.println("Edad registrada: " + edad);
+              }
+          }
+        hints:
+          - Usa un `do-while` cuya condición sea "la edad NO es válida".
+        tests:
+          - name: Válida a la primera
+            input: "25\n"
+            expected: "Edad registrada: 25"
+          - name: Dos intentos fallidos
+            input: "-3\n150\n40\n"
+            expected: |
+              Edad no válida
+              Edad no válida
+              Edad registrada: 40
+          - name: Límites
+            input: "121\n120\n"
+            expected: |
+              Edad no válida
+              Edad registrada: 120
+            hidden: true
+
+  - id: for
+    title: El bucle for
+    summary: Repite un número conocido de veces. Bucles anidados.
+    minutes: 14
+    content: |
+      ## Estructura
+
+      Cuando sabes **cuántas veces** vas a repetir algo, usa `for`:
+
+      ```java
+      for (int i = 1; i <= 10; i++) {
+          System.out.println("5 x " + i + " = " + (5 * i));
+      }
+      ```
+
+      Las tres partes del `for`, separadas por `;`:
+
+      1. **Inicialización** (`int i = 1`): se ejecuta una sola vez al principio.
+      2. **Condición** (`i <= 10`): se comprueba antes de cada vuelta.
+      3. **Actualización** (`i++`): se ejecuta al final de cada vuelta.
+
+      Puedes contar hacia atrás o de dos en dos:
+
+      ```java
+      for (int i = 10; i >= 0; i -= 2) {
+          System.out.print(i + " ");     // 10 8 6 4 2 0
+      }
+      ```
+
+      ## break y continue
+
+      - `break` sale del bucle inmediatamente.
+      - `continue` salta a la siguiente vuelta.
+
+      ```java
+      for (int i = 1; i <= 10; i++) {
+          if (i % 3 == 0) {
+              continue;          // se salta los múltiplos de 3
+          }
+          System.out.print(i + " ");
+      }
+      // 1 2 4 5 7 8 10
+      ```
+
+      ## Bucles anidados
+
+      Un bucle dentro de otro. Por cada vuelta del exterior, el interior hace **todas** sus vueltas:
+
+      ```java
+      for (int fila = 1; fila <= 3; fila++) {
+          for (int col = 1; col <= 4; col++) {
+              System.out.print("* ");
+          }
+          System.out.println();
+      }
+      ```
+
+      ```text
+      * * * *
+      * * * *
+      * * * *
+      ```
+    quiz:
+      - question: ¿Cuántas veces se ejecuta este bucle?
+        code: for (int i = 0; i < 5; i++) { }
+        options: ["4", "5", "6", "Infinitas"]
+        answer: 1
+        explanation: i toma los valores 0, 1, 2, 3 y 4.
+      - question: ¿Qué hace `continue` dentro de un bucle?
+        options: ["Sale del bucle", "Salta a la siguiente iteración", "Reinicia el bucle", "Termina el programa"]
+        answer: 1
+        explanation: "`continue` abandona la vuelta actual y pasa a la siguiente; `break` sale del bucle."
+    exercises:
+      - id: for-1
+        title: Tabla de multiplicar
+        difficulty: facil
+        statement: |
+          Pide un número y muestra su tabla de multiplicar del 1 al 10:
+
+          ```text
+          7 x 1 = 7
+          7 x 2 = 14
+          ...
+          7 x 10 = 70
+          ```
+        starterCode: |
+          package EstructurasControl;
+
+          import java.io.*;
+
+          public class Ejercicio8 {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+
+              }
+          }
+        solution: |
+          package EstructurasControl;
+
+          import java.io.*;
+
+          public class Ejercicio8 {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+
+                  System.out.println("Introduce un número");
+                  int num = Integer.parseInt(leer.readLine());
+
+                  for (int i = 1; i <= 10; i++) {
+                      System.out.println(num + " x " + i + " = " + (num * i));
+                  }
+              }
+          }
+        hints:
+          - "`for (int i = 1; i <= 10; i++)`"
+        tests:
+          - name: Tabla del 7
+            input: "7\n"
+            expected: |
+              7 x 1 = 7
+              7 x 2 = 14
+              7 x 3 = 21
+              7 x 4 = 28
+              7 x 5 = 35
+              7 x 6 = 42
+              7 x 7 = 49
+              7 x 8 = 56
+              7 x 9 = 63
+              7 x 10 = 70
+          - name: Tabla del 12
+            input: "12\n"
+            expected: |
+              12 x 1 = 12
+              12 x 5 = 60
+              12 x 10 = 120
+            hidden: true
+      - id: for-2
+        title: ¿Es primo?
+        difficulty: media
+        statement: |
+          Pide un número entero mayor que 1 y di si es primo (solo es divisible entre 1 y él mismo):
+
+          ```text
+          El número 13 es primo
+          El número 15 no es primo
+          ```
+        starterCode: |
+          package EstructurasControl;
+
+          import java.io.*;
+
+          public class Ejercicio9 {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+
+              }
+          }
+        solution: |
+          package EstructurasControl;
+
+          import java.io.*;
+
+          public class Ejercicio9 {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+
+                  System.out.println("Introduce un número");
+                  int num = Integer.parseInt(leer.readLine());
+                  boolean primo = num > 1;
+
+                  for (int i = 2; i * i <= num && primo; i++) {
+                      if (num % i == 0) {
+                          primo = false;
+                      }
+                  }
+
+                  if (primo) {
+                      System.out.println("El número " + num + " es primo");
+                  } else {
+                      System.out.println("El número " + num + " no es primo");
+                  }
+              }
+          }
+        hints:
+          - Prueba a dividir entre todos los números desde 2 hasta n - 1. Si alguno da resto 0, no es primo.
+          - Usa una variable `boolean primo = true;` que cambie a `false` si encuentras un divisor.
+        tests:
+          - name: "13"
+            input: "13\n"
+            expected: El número 13 es primo
+          - name: "15"
+            input: "15\n"
+            expected: El número 15 no es primo
+          - name: "2"
+            input: "2\n"
+            expected: El número 2 es primo
+            hidden: true
+          - name: "49"
+            input: "49\n"
+            expected: El número 49 no es primo
+            hidden: true
+          - name: "7919"
+            input: "7919\n"
+            expected: El número 7919 es primo
+            hidden: true
+      - id: for-3
+        title: Triángulo de asteriscos
+        difficulty: media
+        statement: |
+          Pide la altura `n` y dibuja un triángulo rectángulo de asteriscos con bucles anidados. Para `n = 4`:
+
+          ```text
+          *
+          **
+          ***
+          ****
+          ```
+        starterCode: |
+          package EstructurasControl;
+
+          import java.io.*;
+
+          public class Ejercicio10 {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+
+              }
+          }
+        solution: |
+          package EstructurasControl;
+
+          import java.io.*;
+
+          public class Ejercicio10 {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+
+                  System.out.println("Introduce la altura");
+                  int altura = Integer.parseInt(leer.readLine());
+
+                  for (int fila = 1; fila <= altura; fila++) {
+                      for (int i = 1; i <= fila; i++) {
+                          System.out.print("*");
+                      }
+                      System.out.println();
+                  }
+              }
+          }
+        hints:
+          - El bucle exterior recorre las filas; el interior escribe tantos asteriscos como el número de fila.
+          - Usa `print` para los asteriscos y `println()` al terminar cada fila.
+        tests:
+          - name: Altura 4
+            input: "4\n"
+            expected: |
+              *
+              **
+              ***
+              ****
+          - name: Altura 1
+            input: "1\n"
+            expected: "*"
+            hidden: true
+
+  - id: menus
+    title: Programas con menú
+    summary: do-while + switch, el patrón de los ejercicios de gestión.
+    minutes: 16
+    content: |
+      ## El patrón del menú
+
+      Muchos ejercicios de clase son aplicaciones con un **menú de opciones** que se repite hasta que el usuario elige **Salir**. Siempre siguen esta estructura:
+
+      ```java
+      int opcion;
+      do {
+          System.out.println("=== TIENDA ===");
+          System.out.println("1. Calcular IVA");
+          System.out.println("2. Calcular descuento");
+          System.out.println("3. Salir");
+          System.out.println("Elige una opción");
+          opcion = Integer.parseInt(leer.readLine());
+
+          switch (opcion) {
+              case 1:
+                  // ...
+                  break;
+              case 2:
+                  // ...
+                  break;
+              case 3:
+                  System.out.println("¡Hasta pronto!");
+                  break;
+              default:
+                  System.out.println("Opción no válida");
+          }
+      } while (opcion != 3);
+      ```
+
+      Claves:
+
+      - El `do-while` garantiza que el menú se muestra al menos una vez.
+      - La condición del bucle es "**mientras no elija salir**".
+      - `default` trata las opciones que no existen.
+      - Las variables que deben **conservar su valor entre opciones** (un saldo, un stock...) se declaran **antes** del bucle.
+
+      ## Variables que persisten
+
+      ```java
+      double saldo = 0;          // fuera del bucle: se conserva
+      int opcion;
+      do {
+          // ...
+          switch (opcion) {
+              case 1:
+                  System.out.println("Cantidad a ingresar");
+                  double cantidad = Double.parseDouble(leer.readLine());
+                  saldo += cantidad;
+                  break;
+              // ...
+          }
+      } while (opcion != 4);
+      ```
+
+      Cuando aprendas **métodos**, cada opción del menú pasará a ser un método y el `main` quedará mucho más limpio.
+    quiz:
+      - question: ¿Dónde declaras el saldo de una cuenta en un programa con menú para que no se pierda entre opciones?
+        options: ["Dentro del case", "Dentro del do, antes del switch", "Antes del bucle do-while", "Da igual"]
+        answer: 2
+        explanation: Si se declara dentro del bucle, se reinicia en cada vuelta.
+    exercises:
+      - id: menu-1
+        title: Tienda de figuras
+        difficulty: dificil
+        statement: |
+          Una tienda de figuras quiere un programa con este menú, que se repite hasta elegir **5**:
+
+          ```text
+          1. Calcular el IVA de un producto
+          2. Calcular descuento
+          3. Envío gratis
+          4. Tabla de precios
+          5. Salir
+          ```
+
+          Usa `printf` con **2 decimales** en los importes:
+
+          1. Pide un precio y muestra `IVA: X €` (21 %).
+          2. Pide el número de figuras y el precio por unidad. Si compra **más de 3**, se aplica un 10 % de descuento. Muestra `Total: X €`.
+          3. Pide el importe del pedido. Si es menor que 50 € muestra `Te faltan X € para el envío gratis`; si no, `Tienes envío gratis`.
+          4. Pide un precio y muestra, de 1 a 10 unidades, una línea `N uds: X € (IVA: Y €)`.
+          5. Muestra `¡Hasta pronto!`.
+
+          Cualquier otra opción muestra `Opción no válida`.
+        starterCode: |
+          package EstructurasControl;
+
+          import java.io.*;
+
+          public class Ejercicio11 {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+                  final double IVA = 0.21;
+                  int opcion;
+
+              }
+          }
+        solution: |
+          package EstructurasControl;
+
+          import java.io.*;
+
+          public class Ejercicio11 {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+                  final double IVA = 0.21;
+                  int opcion;
+
+                  do {
+                      System.out.println("1. Calcular el IVA de un producto");
+                      System.out.println("2. Calcular descuento");
+                      System.out.println("3. Envío gratis");
+                      System.out.println("4. Tabla de precios");
+                      System.out.println("5. Salir");
+                      System.out.println("Elige una opción");
+                      opcion = Integer.parseInt(leer.readLine());
+
+                      switch (opcion) {
+                          case 1:
+                              System.out.println("Introduce el precio");
+                              double precio = Double.parseDouble(leer.readLine());
+                              System.out.printf("IVA: %.2f €%n", precio * IVA);
+                              break;
+                          case 2:
+                              System.out.println("¿Cuántas figuras compra?");
+                              int figuras = Integer.parseInt(leer.readLine());
+                              System.out.println("Precio por unidad");
+                              double unidad = Double.parseDouble(leer.readLine());
+                              double total = figuras * unidad;
+                              if (figuras > 3) {
+                                  total = total * 0.9;
+                              }
+                              System.out.printf("Total: %.2f €%n", total);
+                              break;
+                          case 3:
+                              System.out.println("Importe del pedido");
+                              double pedido = Double.parseDouble(leer.readLine());
+                              if (pedido < 50) {
+                                  System.out.printf("Te faltan %.2f € para el envío gratis%n", 50 - pedido);
+                              } else {
+                                  System.out.println("Tienes envío gratis");
+                              }
+                              break;
+                          case 4:
+                              System.out.println("Introduce el precio");
+                              double base = Double.parseDouble(leer.readLine());
+                              for (int i = 1; i <= 10; i++) {
+                                  System.out.printf("%d uds: %.2f € (IVA: %.2f €)%n", i, base * i, base * i * IVA);
+                              }
+                              break;
+                          case 5:
+                              System.out.println("¡Hasta pronto!");
+                              break;
+                          default:
+                              System.out.println("Opción no válida");
+                      }
+                  } while (opcion != 5);
+              }
+          }
+        hints:
+          - Estructura `do { menú; leer opción; switch } while (opcion != 5);`
+          - "Un 10 % de descuento equivale a multiplicar por 0.9."
+        tests:
+          - name: IVA y salir
+            input: "1\n100\n5\n"
+            expected: |
+              IVA: 21.00 €
+              ¡Hasta pronto!
+          - name: Descuento por más de 3 figuras
+            input: "2\n4\n10\n5\n"
+            expected: |
+              Total: 36.00 €
+              ¡Hasta pronto!
+          - name: Envío gratis
+            input: "3\n35.5\n3\n60\n5\n"
+            expected: |
+              Te faltan 14.50 € para el envío gratis
+              Tienes envío gratis
+          - name: Tabla de precios
+            input: "4\n10\n5\n"
+            expected: |
+              1 uds: 10.00 € (IVA: 2.10 €)
+              2 uds: 20.00 € (IVA: 4.20 €)
+              10 uds: 100.00 € (IVA: 21.00 €)
+            hidden: true
+          - name: Sin descuento y opción inválida
+            input: "2\n3\n10\n9\n5\n"
+            expected: |
+              Total: 30.00 €
+              Opción no válida
+              ¡Hasta pronto!
+            hidden: true

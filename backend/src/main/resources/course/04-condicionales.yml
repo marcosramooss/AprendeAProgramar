@@ -1,0 +1,558 @@
+id: condicionales
+title: Estructuras condicionales
+description: Toma decisiones con if, else if y switch.
+icon: git-branch
+level: Básico
+lessons:
+  - id: if-else
+    title: if y else
+    summary: Ejecuta un bloque solo si se cumple una condición.
+    minutes: 14
+    content: |
+      ## if
+
+      La sentencia `if` ejecuta un bloque **solo si la condición es verdadera**:
+
+      ```java
+      if (edad >= 18) {
+          System.out.println("Eres mayor de edad");
+      }
+      ```
+
+      ## if / else
+
+      Con `else` indicamos qué hacer cuando la condición es falsa:
+
+      ```java
+      if (nota >= 5) {
+          System.out.println("Aprobado");
+      } else {
+          System.out.println("Suspenso");
+      }
+      ```
+
+      ## Condiciones compuestas
+
+      Combina condiciones con `&&` (y) y `||` (o):
+
+      ```java
+      if (año % 4 == 0 && año % 100 != 0 || año % 400 == 0) {
+          System.out.println("El año " + año + " es bisiesto");
+      } else {
+          System.out.println("El año " + año + " no es bisiesto");
+      }
+      ```
+
+      > `&&` tiene más prioridad que `||`, por eso la condición anterior se lee como: *(divisible entre 4 **y** no entre 100) **o** divisible entre 400*.
+
+      ## Errores típicos
+
+      ```java
+      if (nota >= 5);              // ¡ERROR! El ; termina el if: el bloque se ejecuta siempre
+      {
+          System.out.println("Aprobado");
+      }
+
+      if (nota = 5) { }            // ERROR: = asigna, == compara
+
+      if (nombre == "Ana") { }     // MAL: los String se comparan con equals
+      if (nombre.equals("Ana")) { } // BIEN
+      ```
+
+      Si el bloque tiene una sola instrucción, las llaves son opcionales, pero **es buena práctica ponerlas siempre**.
+    quiz:
+      - question: ¿Qué muestra este código si `n` vale 0?
+        code: |
+          if (n > 0) {
+              System.out.println("Positivo");
+          } else {
+              System.out.println("No positivo");
+          }
+        options: ["Positivo", "No positivo", "Nada", "Error"]
+        answer: 1
+        explanation: 0 no es mayor que 0, así que se ejecuta el else.
+      - question: ¿Cómo se comparan correctamente dos String?
+        options: ["texto1 == texto2", "texto1.equals(texto2)", "texto1 = texto2", "compare(texto1, texto2)"]
+        answer: 1
+        explanation: "`==` compara referencias (posiciones de memoria), no el contenido. Usa `equals`."
+    exercises:
+      - id: if-1
+        title: Par o impar
+        difficulty: facil
+        statement: |
+          Pide un número entero y di si es par o impar:
+
+          ```text
+          El número 8 es par
+          El número 7 es impar
+          ```
+        starterCode: |
+          package EstructurasControl;
+
+          import java.io.*;
+
+          public class Ejercicio1 {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+
+              }
+          }
+        solution: |
+          package EstructurasControl;
+
+          import java.io.*;
+
+          public class Ejercicio1 {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+
+                  System.out.println("Introduce un número");
+                  int num = Integer.parseInt(leer.readLine());
+
+                  if (num % 2 == 0) {
+                      System.out.println("El número " + num + " es par");
+                  } else {
+                      System.out.println("El número " + num + " es impar");
+                  }
+              }
+          }
+        hints:
+          - Un número es par si el resto de dividirlo entre 2 es 0.
+        tests:
+          - name: Par
+            input: "8\n"
+            expected: El número 8 es par
+          - name: Impar
+            input: "7\n"
+            expected: El número 7 es impar
+          - name: Cero
+            input: "0\n"
+            expected: El número 0 es par
+            hidden: true
+          - name: Negativo impar
+            input: "-3\n"
+            expected: El número -3 es impar
+            hidden: true
+      - id: if-2
+        title: Año bisiesto
+        difficulty: media
+        statement: |
+          Pide un año y di si es bisiesto. Un año es bisiesto si es divisible entre 4 y no entre 100, o si es divisible entre 400.
+
+          ```text
+          El año 2024 es bisiesto
+          El año 1900 no es bisiesto
+          ```
+        starterCode: |
+          package EstructurasControl;
+
+          import java.io.*;
+
+          public class Ejercicio2 {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+
+              }
+          }
+        solution: |
+          package EstructurasControl;
+
+          import java.io.*;
+
+          public class Ejercicio2 {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+
+                  System.out.println("Introduce un año");
+                  int año = Integer.parseInt(leer.readLine());
+
+                  if (año % 4 == 0 && año % 100 != 0 || año % 400 == 0) {
+                      System.out.println("El año " + año + " es bisiesto");
+                  } else {
+                      System.out.println("El año " + año + " no es bisiesto");
+                  }
+              }
+          }
+        hints:
+          - Usa `%` para saber si es divisible y combina con `&&` y `||`.
+        tests:
+          - name: "2024"
+            input: "2024\n"
+            expected: El año 2024 es bisiesto
+          - name: "1900"
+            input: "1900\n"
+            expected: El año 1900 no es bisiesto
+          - name: "2000"
+            input: "2000\n"
+            expected: El año 2000 es bisiesto
+            hidden: true
+          - name: "2023"
+            input: "2023\n"
+            expected: El año 2023 no es bisiesto
+            hidden: true
+
+  - id: else-if
+    title: else if y condiciones anidadas
+    summary: Elige entre varias opciones encadenando condiciones.
+    minutes: 12
+    content: |
+      ## Varias alternativas
+
+      Cuando hay más de dos casos, encadena `else if`. Java comprueba las condiciones **de arriba abajo** y ejecuta **solo la primera** que se cumple:
+
+      ```java
+      if (nota < 5) {
+          System.out.println("Suspenso");
+      } else if (nota < 7) {
+          System.out.println("Aprobado");
+      } else if (nota < 9) {
+          System.out.println("Notable");
+      } else {
+          System.out.println("Sobresaliente");
+      }
+      ```
+
+      > Como las condiciones se evalúan en orden, en el segundo `else if` ya sabemos que `nota >= 5`, así que no hace falta escribirlo.
+
+      ## if anidados
+
+      Un `if` puede ir dentro de otro:
+
+      ```java
+      if (edad >= 18) {
+          if (tieneEntrada) {
+              System.out.println("Puedes pasar");
+          } else {
+              System.out.println("Compra una entrada");
+          }
+      } else {
+          System.out.println("Acceso solo para mayores de edad");
+      }
+      ```
+
+      ## Operador ternario
+
+      Forma compacta de un `if/else` que devuelve un valor:
+
+      ```java
+      String resultado = nota >= 5 ? "Aprobado" : "Suspenso";
+      int mayor = a > b ? a : b;
+      ```
+    quiz:
+      - question: Con `nota = 8`, ¿qué se muestra?
+        code: |
+          if (nota >= 5) {
+              System.out.println("Aprobado");
+          } else if (nota >= 7) {
+              System.out.println("Notable");
+          }
+        options: ["Aprobado", "Notable", "Aprobado y Notable", "Nada"]
+        answer: 0
+        explanation: Solo se ejecuta la primera condición verdadera. Por eso el orden de las condiciones importa.
+      - question: ¿Qué vale `x`?
+        code: "int x = 10 > 3 ? 1 : 2;"
+        options: ["1", "2", "10", "3"]
+        answer: 0
+        explanation: La condición es cierta, así que el ternario devuelve el primer valor.
+    exercises:
+      - id: elseif-1
+        title: Calificación
+        difficulty: facil
+        statement: |
+          Pide una nota decimal entre 0 y 10 y muestra su calificación:
+
+          | Nota | Calificación |
+          |------|--------------|
+          | menor que 5 | Suspenso |
+          | de 5 a menos de 6 | Suficiente |
+          | de 6 a menos de 7 | Bien |
+          | de 7 a menos de 9 | Notable |
+          | 9 o más | Sobresaliente |
+
+          Si la nota no está entre 0 y 10, muestra `Nota no válida`.
+        starterCode: |
+          package EstructurasControl;
+
+          import java.io.*;
+
+          public class Ejercicio3 {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+
+              }
+          }
+        solution: |
+          package EstructurasControl;
+
+          import java.io.*;
+
+          public class Ejercicio3 {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+
+                  System.out.println("Introduce la nota");
+                  double nota = Double.parseDouble(leer.readLine());
+
+                  if (nota < 0 || nota > 10) {
+                      System.out.println("Nota no válida");
+                  } else if (nota < 5) {
+                      System.out.println("Suspenso");
+                  } else if (nota < 6) {
+                      System.out.println("Suficiente");
+                  } else if (nota < 7) {
+                      System.out.println("Bien");
+                  } else if (nota < 9) {
+                      System.out.println("Notable");
+                  } else {
+                      System.out.println("Sobresaliente");
+                  }
+              }
+          }
+        hints:
+          - Comprueba primero si la nota es válida.
+          - Ordena las condiciones de menor a mayor.
+        tests:
+          - name: Notable
+            input: "7.5\n"
+            expected: Notable
+          - name: Suspenso
+            input: "4.99\n"
+            expected: Suspenso
+          - name: Fuera de rango
+            input: "11\n"
+            expected: Nota no válida
+          - name: Límite 5
+            input: "5\n"
+            expected: Suficiente
+            hidden: true
+          - name: Límite 9
+            input: "9\n"
+            expected: Sobresaliente
+            hidden: true
+          - name: Bien
+            input: "6.2\n"
+            expected: Bien
+            hidden: true
+      - id: elseif-2
+        title: El mayor de tres
+        difficulty: media
+        statement: |
+          Pide tres números enteros y muestra el mayor **sin usar `Math.max`**:
+
+          ```text
+          El mayor es 12
+          ```
+        starterCode: |
+          package EstructurasControl;
+
+          import java.io.*;
+
+          public class Ejercicio4 {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+
+              }
+          }
+        solution: |
+          package EstructurasControl;
+
+          import java.io.*;
+
+          public class Ejercicio4 {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+
+                  System.out.println("Introduce el primer número");
+                  int a = Integer.parseInt(leer.readLine());
+                  System.out.println("Introduce el segundo número");
+                  int b = Integer.parseInt(leer.readLine());
+                  System.out.println("Introduce el tercer número");
+                  int c = Integer.parseInt(leer.readLine());
+
+                  int mayor;
+                  if (a >= b && a >= c) {
+                      mayor = a;
+                  } else if (b >= c) {
+                      mayor = b;
+                  } else {
+                      mayor = c;
+                  }
+                  System.out.println("El mayor es " + mayor);
+              }
+          }
+        hints:
+          - "`a` es el mayor si `a >= b && a >= c`."
+        tests:
+          - name: El mayor al final
+            input: "3\n7\n12\n"
+            expected: El mayor es 12
+          - name: El mayor al principio
+            input: "20\n7\n12\n"
+            expected: El mayor es 20
+          - name: Negativos
+            input: "-5\n-2\n-9\n"
+            expected: El mayor es -2
+            hidden: true
+          - name: Empates
+            input: "4\n4\n1\n"
+            expected: El mayor es 4
+            hidden: true
+
+  - id: switch
+    title: switch
+    summary: Elige entre muchos valores concretos de forma limpia.
+    minutes: 12
+    content: |
+      ## switch clásico
+
+      Cuando comparas **una variable** con **muchos valores concretos**, `switch` es más legible que muchos `else if`:
+
+      ```java
+      switch (dia) {
+          case 1:
+              System.out.println("Lunes");
+              break;
+          case 2:
+              System.out.println("Martes");
+              break;
+          case 6:
+          case 7:
+              System.out.println("Fin de semana");
+              break;
+          default:
+              System.out.println("Otro día");
+      }
+      ```
+
+      - Cada `case` es un valor posible.
+      - `break` sale del switch. **Si lo olvidas**, la ejecución "cae" al siguiente case.
+      - `default` se ejecuta si ningún case coincide.
+      - Funciona con `int`, `char`, `String` y enumerados.
+
+      ## switch con flechas (Java 14+)
+
+      Más compacto, sin `break` y sin riesgo de "caer" al siguiente caso:
+
+      ```java
+      switch (opcion) {
+          case 1 -> System.out.println("Calcular IVA");
+          case 2 -> System.out.println("Calcular descuento");
+          case 3, 4 -> System.out.println("Otras opciones");
+          default -> System.out.println("Opción no válida");
+      }
+      ```
+
+      ## switch como expresión
+
+      ```java
+      String nombreMes = switch (mes) {
+          case 1 -> "Enero";
+          case 2 -> "Febrero";
+          default -> "Otro mes";
+      };
+      ```
+
+      `switch` es la base de los **menús** que harás en muchos ejercicios: el usuario elige una opción numérica y el programa ejecuta la acción correspondiente.
+    quiz:
+      - question: ¿Qué pasa si olvidas el `break` en un case del switch clásico?
+        options: ["Error de compilación", "Se ejecuta también el código de los case siguientes", "El programa termina", "No pasa nada"]
+        answer: 1
+        explanation: Sin break la ejecución continúa ("fall-through") hasta encontrar un break o el final del switch.
+      - question: ¿Qué bloque se ejecuta si ningún case coincide?
+        options: ["else", "default", "otherwise", "finally"]
+        answer: 1
+        explanation: "`default` es el caso por defecto del switch."
+    exercises:
+      - id: switch-1
+        title: Calculadora con operador
+        difficulty: media
+        statement: |
+          Pide dos números enteros y un operador (`+`, `-`, `*`, `/`) en ese orden. Usa un `switch` para mostrar el resultado:
+
+          ```text
+          Resultado: 15
+          ```
+
+          - Si se divide entre 0, muestra `No se puede dividir entre 0`.
+          - Si el operador no es válido, muestra `Operador no válido`.
+        starterCode: |
+          package EstructurasControl;
+
+          import java.io.*;
+
+          public class Ejercicio5 {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+
+              }
+          }
+        solution: |
+          package EstructurasControl;
+
+          import java.io.*;
+
+          public class Ejercicio5 {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+
+                  System.out.println("Introduce el primer número");
+                  int num1 = Integer.parseInt(leer.readLine());
+                  System.out.println("Introduce el segundo número");
+                  int num2 = Integer.parseInt(leer.readLine());
+                  System.out.println("Introduce el operador (+, -, *, /)");
+                  String operador = leer.readLine();
+
+                  switch (operador) {
+                      case "+":
+                          System.out.println("Resultado: " + (num1 + num2));
+                          break;
+                      case "-":
+                          System.out.println("Resultado: " + (num1 - num2));
+                          break;
+                      case "*":
+                          System.out.println("Resultado: " + (num1 * num2));
+                          break;
+                      case "/":
+                          if (num2 == 0) {
+                              System.out.println("No se puede dividir entre 0");
+                          } else {
+                              System.out.println("Resultado: " + (num1 / num2));
+                          }
+                          break;
+                      default:
+                          System.out.println("Operador no válido");
+                  }
+              }
+          }
+        hints:
+          - Lee el operador como `String` y usa `case "+":`.
+          - Dentro del `case "/"` puedes usar un `if`.
+        tests:
+          - name: Suma
+            input: "10\n5\n+\n"
+            expected: "Resultado: 15"
+          - name: División entre cero
+            input: "10\n0\n/\n"
+            expected: No se puede dividir entre 0
+          - name: Producto
+            input: "6\n7\n*\n"
+            expected: "Resultado: 42"
+            hidden: true
+          - name: Operador raro
+            input: "6\n7\n^\n"
+            expected: Operador no válido
+            hidden: true
+          - name: División
+            input: "17\n5\n/\n"
+            expected: "Resultado: 3"
+            hidden: true

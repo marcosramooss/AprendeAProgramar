@@ -1,0 +1,908 @@
+id: metodos
+title: Métodos y recursividad
+description: Divide el programa en métodos reutilizables, devuelve resultados y resuelve problemas con recursividad.
+icon: function
+level: Intermedio
+lessons:
+  - id: metodos-intro
+    title: Definir y llamar métodos
+    summary: Cabecera, parámetros, void y cómo organizar el programa.
+    minutes: 16
+    content: |
+      ## ¿Por qué métodos?
+
+      Un **método** es un bloque de código con nombre que realiza una tarea. Sirven para:
+
+      - **No repetir código:** lo escribes una vez y lo llamas las veces que quieras.
+      - **Organizar:** cada método hace una sola cosa, y el `main` se lee como un índice.
+      - **Probar y corregir** más fácilmente.
+
+      ## Anatomía de un método
+
+      ```java
+      public static void saludar(String nombre) {
+          System.out.println("Hola, " + nombre);
+      }
+      ```
+
+      | Parte | Significado |
+      |-------|-------------|
+      | `public` | Visibilidad: se puede usar desde cualquier clase |
+      | `static` | Pertenece a la clase; se puede llamar desde `main` sin crear objetos |
+      | `void` | Tipo de retorno: `void` significa que **no devuelve nada** |
+      | `saludar` | Nombre del método (verbo en camelCase) |
+      | `(String nombre)` | **Parámetros**: datos que recibe el método |
+
+      ## Llamar a un método
+
+      ```java
+      public class Ejercicio1 {
+
+          public static void main(String[] args) {
+              saludar("Ana");
+              saludar("Luis");
+          }
+
+          public static void saludar(String nombre) {
+              System.out.println("Hola, " + nombre);
+          }
+      }
+      ```
+
+      Los valores que pasas al llamar (`"Ana"`) se llaman **argumentos**; se copian en los **parámetros** (`nombre`).
+
+      ## Varios parámetros
+
+      ```java
+      public static void mostrarRectangulo(int ancho, int alto) {
+          for (int i = 0; i < alto; i++) {
+              for (int j = 0; j < ancho; j++) {
+                  System.out.print("*");
+              }
+              System.out.println();
+          }
+      }
+      ```
+
+      El número, el orden y el tipo de los argumentos debe coincidir con los parámetros: `mostrarRectangulo(5, 2)`.
+
+      ## Ámbito de las variables
+
+      Las variables declaradas dentro de un método **solo existen dentro de él** (variables locales). Si dos métodos necesitan el mismo dato, se lo pasas como parámetro.
+    quiz:
+      - question: ¿Qué significa `void` en la cabecera de un método?
+        options: ["Que no recibe parámetros", "Que no devuelve ningún valor", "Que es privado", "Que está vacío"]
+        answer: 1
+        explanation: void indica que el método no devuelve nada.
+      - question: ¿Por qué los métodos que llamamos desde main llevan `static`?
+        options: ["Para que sean más rápidos", "Porque main es static y solo puede llamar directamente a métodos static", "Es obligatorio en todos los métodos", "Para que no se puedan modificar"]
+        answer: 1
+        explanation: Desde un contexto static no se puede llamar a métodos de instancia sin crear un objeto. Lo verás en POO.
+    exercises:
+      - id: metodos-1
+        title: Saludo personalizado
+        difficulty: facil
+        statement: |
+          Implementa un método `saludar(String nombre)` que, dado un nombre, muestre `Hola, <nombre>. ¡Bienvenido/a!`.
+
+          En el `main`, pide un nombre y llama al método:
+
+          ```text
+          Hola, Irene. ¡Bienvenido/a!
+          ```
+        starterCode: |
+          package Metodos;
+
+          import java.io.*;
+
+          public class Ejercicio1 {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+
+              }
+
+          }
+        solution: |
+          package Metodos;
+
+          import java.io.*;
+
+          public class Ejercicio1 {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+
+                  System.out.println("Introduce tu nombre");
+                  String nombre = leer.readLine();
+                  saludar(nombre);
+              }
+
+              public static void saludar(String nombre) {
+                  System.out.println("Hola, " + nombre + ". ¡Bienvenido/a!");
+              }
+          }
+        hints:
+          - El método va dentro de la clase pero fuera del `main`.
+        tests:
+          - name: Irene
+            input: "Irene\n"
+            expected: Hola, Irene. ¡Bienvenido/a!
+          - name: Oculta
+            input: "Pablo\n"
+            expected: Hola, Pablo. ¡Bienvenido/a!
+            hidden: true
+
+  - id: metodos-return
+    title: Devolver valores con return
+    summary: Métodos que calculan y devuelven un resultado.
+    minutes: 15
+    content: |
+      ## return
+
+      Si un método debe **calcular algo y devolverlo**, en lugar de `void` se indica el **tipo del valor devuelto** y se usa `return`:
+
+      ```java
+      public static int cubo(int n) {
+          return n * n * n;
+      }
+      ```
+
+      Quien llama recoge el resultado y decide qué hacer con él:
+
+      ```java
+      int resultado = cubo(3);                 // 27
+      System.out.println("El cubo de 4 es " + cubo(4));
+      ```
+
+      > Un método que devuelve un valor **no debería mostrar nada por pantalla**: calcula y devuelve. Así puedes reutilizarlo en cualquier contexto.
+
+      ## Métodos que devuelven boolean
+
+      Muy útiles para preguntas de sí/no. Por convenio se nombran con `es...` o `tiene...`:
+
+      ```java
+      public static boolean esPar(int n) {
+          return n % 2 == 0;
+      }
+
+      if (esPar(numero)) {
+          System.out.println("Es par");
+      }
+      ```
+
+      ## Reutilizar métodos
+
+      Un método puede llamar a otro:
+
+      ```java
+      public static int multiplicar(int a, int b) {
+          return a * b;
+      }
+
+      public static void tablaMultiplicar(int n) {
+          for (int i = 1; i <= 10; i++) {
+              System.out.println(n + " x " + i + " = " + multiplicar(n, i));
+          }
+      }
+      ```
+
+      ## Sobrecarga
+
+      Puedes tener varios métodos con **el mismo nombre** si sus parámetros son distintos:
+
+      ```java
+      public static int sumar(int a, int b) { return a + b; }
+      public static double sumar(double a, double b) { return a + b; }
+      public static int sumar(int a, int b, int c) { return a + b + c; }
+      ```
+
+      ## Todos los caminos deben devolver
+
+      ```java
+      public static String calificar(double nota) {
+          if (nota >= 5) {
+              return "Aprobado";
+          }
+          return "Suspenso";       // sin esta línea: "missing return statement"
+      }
+      ```
+    quiz:
+      - question: ¿Qué tipo de retorno debe tener un método que calcula la media de varios números?
+        options: ["void", "int", "double", "boolean"]
+        answer: 2
+        explanation: La media puede tener decimales, así que lo adecuado es double.
+      - question: ¿Qué ocurre al ejecutar `return` dentro de un método?
+        options: ["Se repite el método", "Se sale del método devolviendo el valor", "Se muestra el valor por pantalla", "Termina el programa"]
+        answer: 1
+        explanation: return termina la ejecución del método y entrega el valor a quien lo llamó.
+    exercises:
+      - id: metodos-2
+        title: Cubo y paridad
+        difficulty: facil
+        statement: |
+          Implementa dos métodos:
+
+          - `int cubo(int n)` que devuelve el cubo de `n`.
+          - `boolean esPar(int n)` que devuelve si `n` es par.
+
+          En el `main`, pide un número y muestra:
+
+          ```text
+          El cubo de 3 es 27
+          El número 3 es impar
+          ```
+        starterCode: |
+          package Metodos;
+
+          import java.io.*;
+
+          public class Ejercicio2 {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+
+              }
+
+          }
+        solution: |
+          package Metodos;
+
+          import java.io.*;
+
+          public class Ejercicio2 {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+
+                  System.out.println("Introduce un número");
+                  int num = Integer.parseInt(leer.readLine());
+
+                  System.out.println("El cubo de " + num + " es " + cubo(num));
+                  if (esPar(num)) {
+                      System.out.println("El número " + num + " es par");
+                  } else {
+                      System.out.println("El número " + num + " es impar");
+                  }
+              }
+
+              public static int cubo(int n) {
+                  return n * n * n;
+              }
+
+              public static boolean esPar(int n) {
+                  return n % 2 == 0;
+              }
+          }
+        hints:
+          - "`return n % 2 == 0;` devuelve directamente el boolean."
+        tests:
+          - name: "3"
+            input: "3\n"
+            expected: |
+              El cubo de 3 es 27
+              El número 3 es impar
+          - name: "-4"
+            input: "-4\n"
+            expected: |
+              El cubo de -4 es -64
+              El número -4 es par
+            hidden: true
+      - id: metodos-3
+        title: Cuenta bancaria con métodos
+        difficulty: dificil
+        statement: |
+          Reescribe la cuenta bancaria usando **un método por operación**. El saldo empieza en 0 y el menú se repite hasta elegir 4:
+
+          ```text
+          1. Ingresar dinero
+          2. Retirar dinero
+          3. Consultar saldo
+          4. Salir
+          ```
+
+          - `double ingresar(double saldo, double cantidad)` devuelve el nuevo saldo.
+          - `double retirar(double saldo, double cantidad)`: si no hay saldo suficiente muestra `Saldo insuficiente` y devuelve el saldo sin cambios.
+          - `void consultar(double saldo)` muestra `Saldo actual: X €` con 2 decimales.
+          - Al salir, muestra `¡Hasta pronto!`.
+        starterCode: |
+          package Metodos;
+
+          import java.io.*;
+
+          public class Ejercicio3 {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+                  double saldo = 0;
+                  int opcion;
+
+              }
+
+          }
+        solution: |
+          package Metodos;
+
+          import java.io.*;
+
+          public class Ejercicio3 {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+                  double saldo = 0;
+                  int opcion;
+
+                  do {
+                      System.out.println("1. Ingresar dinero");
+                      System.out.println("2. Retirar dinero");
+                      System.out.println("3. Consultar saldo");
+                      System.out.println("4. Salir");
+                      opcion = Integer.parseInt(leer.readLine());
+
+                      switch (opcion) {
+                          case 1:
+                              System.out.println("Cantidad a ingresar");
+                              saldo = ingresar(saldo, Double.parseDouble(leer.readLine()));
+                              break;
+                          case 2:
+                              System.out.println("Cantidad a retirar");
+                              saldo = retirar(saldo, Double.parseDouble(leer.readLine()));
+                              break;
+                          case 3:
+                              consultar(saldo);
+                              break;
+                          case 4:
+                              System.out.println("¡Hasta pronto!");
+                              break;
+                          default:
+                              System.out.println("Opción no válida");
+                      }
+                  } while (opcion != 4);
+              }
+
+              public static double ingresar(double saldo, double cantidad) {
+                  return saldo + cantidad;
+              }
+
+              public static double retirar(double saldo, double cantidad) {
+                  if (cantidad > saldo) {
+                      System.out.println("Saldo insuficiente");
+                      return saldo;
+                  }
+                  return saldo - cantidad;
+              }
+
+              public static void consultar(double saldo) {
+                  System.out.printf("Saldo actual: %.2f €%n", saldo);
+              }
+          }
+        hints:
+          - "Recoge el valor devuelto: `saldo = ingresar(saldo, cantidad);`"
+          - Los parámetros son copias; si no asignas el resultado, el saldo del main no cambia.
+        tests:
+          - name: Ingresar y consultar
+            input: "1\n100\n3\n4\n"
+            expected: |
+              Saldo actual: 100.00 €
+              ¡Hasta pronto!
+          - name: Retirar sin saldo
+            input: "1\n50\n2\n80\n3\n4\n"
+            expected: |
+              Saldo insuficiente
+              Saldo actual: 50.00 €
+          - name: Varias operaciones
+            input: "1\n200\n2\n75.5\n1\n10\n3\n4\n"
+            expected: "Saldo actual: 134.50 €"
+            hidden: true
+
+  - id: recursividad
+    title: Recursividad
+    summary: Métodos que se llaman a sí mismos. Caso base y caso recursivo.
+    minutes: 18
+    content: |
+      ## ¿Qué es la recursividad?
+
+      Un método es **recursivo** cuando **se llama a sí mismo** para resolver una versión más pequeña del mismo problema.
+
+      Todo método recursivo necesita dos partes:
+
+      1. **Caso base:** la situación más simple, que se resuelve sin volver a llamarse. **Detiene** la recursión.
+      2. **Caso recursivo:** la llamada a sí mismo con un problema **más pequeño**, que se acerca al caso base.
+
+      ## Cuenta atrás
+
+      ```java
+      public static void cuentaAtras(int n) {
+          if (n == 0) {                      // caso base
+              System.out.println("¡Despegue!");
+          } else {
+              System.out.println(n);
+              cuentaAtras(n - 1);            // caso recursivo
+          }
+      }
+      ```
+
+      ## Factorial
+
+      `5! = 5 · 4 · 3 · 2 · 1`. Fíjate en que `5! = 5 · 4!`:
+
+      ```java
+      public static long factorial(int n) {
+          if (n <= 1) {
+              return 1;
+          }
+          return n * factorial(n - 1);
+      }
+      ```
+
+      Así se ejecuta `factorial(4)`:
+
+      ```text
+      factorial(4) = 4 * factorial(3)
+                         = 3 * factorial(2)
+                               = 2 * factorial(1)
+                                     = 1          ← caso base
+                   = 4 * 3 * 2 * 1 = 24
+      ```
+
+      ## Suma de dígitos
+
+      ```java
+      public static int sumaDigitos(int n) {
+          if (n < 10) {
+              return n;
+          }
+          return n % 10 + sumaDigitos(n / 10);
+      }
+      ```
+
+      ## Recursividad con texto
+
+      ```java
+      public static int contarVocales(String texto, int pos) {
+          if (pos == texto.length()) {
+              return 0;
+          }
+          char c = Character.toLowerCase(texto.charAt(pos));
+          int esVocal = "aeiouáéíóú".indexOf(c) >= 0 ? 1 : 0;
+          return esVocal + contarVocales(texto, pos + 1);
+      }
+      ```
+
+      > Sin caso base, o si el problema no se hace más pequeño, se produce un **StackOverflowError**: la pila de llamadas se llena.
+    quiz:
+      - question: ¿Qué ocurre si un método recursivo no tiene caso base?
+        options: ["Devuelve 0", "Se produce un StackOverflowError", "El compilador lo impide", "Se ejecuta una sola vez"]
+        answer: 1
+        explanation: Las llamadas se acumulan sin fin hasta llenar la pila.
+      - question: ¿Qué devuelve `misterio(4)`?
+        code: |
+          public static int misterio(int n) {
+              if (n == 0) return 0;
+              return n + misterio(n - 1);
+          }
+        options: ["4", "10", "24", "0"]
+        answer: 1
+        explanation: 4 + 3 + 2 + 1 + 0 = 10. Suma los naturales hasta n.
+    exercises:
+      - id: recursividad-1
+        title: Suma de naturales
+        difficulty: facil
+        statement: |
+          Crea un método **recursivo** `int sumar(int n)` que sume los números naturales desde 1 hasta `n`. Pide `n` y muestra:
+
+          ```text
+          La suma de 1 a 5 es 15
+          ```
+        starterCode: |
+          package Metodos;
+
+          import java.io.*;
+
+          public class Ejercicio4 {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+
+              }
+
+          }
+        solution: |
+          package Metodos;
+
+          import java.io.*;
+
+          public class Ejercicio4 {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+
+                  System.out.println("Introduce un número");
+                  int n = Integer.parseInt(leer.readLine());
+                  System.out.println("La suma de 1 a " + n + " es " + sumar(n));
+              }
+
+              public static int sumar(int n) {
+                  if (n <= 0) {
+                      return 0;
+                  }
+                  return n + sumar(n - 1);
+              }
+          }
+        hints:
+          - "Caso base: si n es 0, la suma es 0."
+          - "Caso recursivo: n + sumar(n - 1)."
+        tests:
+          - name: "5"
+            input: "5\n"
+            expected: La suma de 1 a 5 es 15
+          - name: "1"
+            input: "1\n"
+            expected: La suma de 1 a 1 es 1
+            hidden: true
+          - name: "100"
+            input: "100\n"
+            expected: La suma de 1 a 100 es 5050
+            hidden: true
+      - id: recursividad-2
+        title: ¿Es binario?
+        difficulty: media
+        statement: |
+          Crea un método **recursivo** `boolean esBinario(int n)` que compruebe si un número está formado solo por ceros y unos (pista: mira la última cifra con `% 10` y quítala con `/ 10`).
+
+          ```text
+          El número 101101 es binario
+          El número 1021 no es binario
+          ```
+        starterCode: |
+          package Metodos;
+
+          import java.io.*;
+
+          public class Ejercicio5 {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+
+              }
+
+          }
+        solution: |
+          package Metodos;
+
+          import java.io.*;
+
+          public class Ejercicio5 {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+
+                  System.out.println("Introduce un número");
+                  int num = Integer.parseInt(leer.readLine());
+
+                  if (esBinario(num)) {
+                      System.out.println("El número " + num + " es binario");
+                  } else {
+                      System.out.println("El número " + num + " no es binario");
+                  }
+              }
+
+              public static boolean esBinario(int n) {
+                  if (n < 10) {
+                      return n == 0 || n == 1;
+                  }
+                  int ultima = n % 10;
+                  return (ultima == 0 || ultima == 1) && esBinario(n / 10);
+              }
+          }
+        hints:
+          - "Caso base: si n tiene una sola cifra (n < 10), es binario si vale 0 o 1."
+        tests:
+          - name: "101101"
+            input: "101101\n"
+            expected: El número 101101 es binario
+          - name: "1021"
+            input: "1021\n"
+            expected: El número 1021 no es binario
+          - name: "0"
+            input: "0\n"
+            expected: El número 0 es binario
+            hidden: true
+          - name: "2"
+            input: "2\n"
+            expected: El número 2 no es binario
+            hidden: true
+      - id: recursividad-3
+        title: Fibonacci
+        difficulty: media
+        statement: |
+          Crea un método **recursivo** `int fibonacci(int n)` (donde `fibonacci(0) = 0`, `fibonacci(1) = 1` y cada término es la suma de los dos anteriores). Pide `N` y muestra los `N` primeros términos separados por espacios:
+
+          ```text
+          0 1 1 2 3 5 8 13
+          ```
+        starterCode: |
+          package Metodos;
+
+          import java.io.*;
+
+          public class Ejercicio6 {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+
+              }
+
+          }
+        solution: |
+          package Metodos;
+
+          import java.io.*;
+
+          public class Ejercicio6 {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+
+                  System.out.println("¿Cuántos términos quieres?");
+                  int n = Integer.parseInt(leer.readLine());
+
+                  for (int i = 0; i < n; i++) {
+                      System.out.print(fibonacci(i) + " ");
+                  }
+                  System.out.println();
+              }
+
+              public static int fibonacci(int n) {
+                  if (n <= 1) {
+                      return n;
+                  }
+                  return fibonacci(n - 1) + fibonacci(n - 2);
+              }
+          }
+        hints:
+          - "Dos casos base: n = 0 y n = 1 devuelven n."
+          - Usa un for en el main que llame a `fibonacci(i)` para cada i.
+        tests:
+          - name: 8 términos
+            input: "8\n"
+            expected: 0 1 1 2 3 5 8 13
+          - name: 12 términos
+            input: "12\n"
+            expected: 0 1 1 2 3 5 8 13 21 34 55 89
+            hidden: true
+
+  - id: strings
+    title: Trabajar con String
+    summary: length, charAt, equals, substring, split, StringBuilder y más.
+    minutes: 16
+    content: |
+      ## Métodos esenciales de String
+
+      | Método | Qué hace | Ejemplo con `s = "Java DAW"` |
+      |--------|----------|------------------------------|
+      | `length()` | Número de caracteres | `8` |
+      | `charAt(i)` | Carácter en la posición `i` (desde 0) | `s.charAt(0)` → `'J'` |
+      | `toUpperCase()` / `toLowerCase()` | Mayúsculas / minúsculas | `"JAVA DAW"` |
+      | `equals(otro)` | ¿Mismo contenido? | `s.equals("Java DAW")` → `true` |
+      | `equalsIgnoreCase(otro)` | Igual sin importar mayúsculas | |
+      | `indexOf(texto)` | Primera posición (o `-1`) | `s.indexOf("DAW")` → `5` |
+      | `contains(texto)` | ¿Contiene el texto? | `true` |
+      | `substring(ini, fin)` | Trozo de `ini` a `fin - 1` | `s.substring(0, 4)` → `"Java"` |
+      | `trim()` | Quita espacios de los extremos | |
+      | `replace(a, b)` | Reemplaza | `s.replace("a", "4")` |
+      | `split(sep)` | Divide en un array | `s.split(" ")` → `["Java", "DAW"]` |
+
+      ## Recorrer un String
+
+      ```java
+      String texto = "programar";
+      int vocales = 0;
+      for (int i = 0; i < texto.length(); i++) {
+          char c = texto.charAt(i);
+          if (c == 'a' || c == 'e' || c == 'i' || c == 'o' || c == 'u') {
+              vocales++;
+          }
+      }
+      ```
+
+      ## La clase Character
+
+      ```java
+      Character.isDigit('7')        // true
+      Character.isLetter('a')       // true
+      Character.isUpperCase('A')    // true
+      Character.isLowerCase('a')    // true
+      Character.toUpperCase('b')    // 'B'
+      ```
+
+      ## Los String son inmutables
+
+      Los métodos de String **no modifican** el texto original: devuelven uno nuevo.
+
+      ```java
+      String nombre = "ana";
+      nombre.toUpperCase();              // no hace nada útil
+      nombre = nombre.toUpperCase();     // ahora sí: "ANA"
+      ```
+
+      ## StringBuilder
+
+      Para construir textos dentro de bucles o darles la vuelta, usa `StringBuilder`:
+
+      ```java
+      StringBuilder sb = new StringBuilder("hola");
+      sb.append(" mundo");
+      sb.reverse();
+      String resultado = sb.toString();   // "odnum aloh"
+      ```
+
+      ## Comparar textos: nunca con ==
+
+      ```java
+      if (respuesta.equals("si")) { ... }            // BIEN
+      if (respuesta.equalsIgnoreCase("SI")) { ... }  // BIEN, ignora mayúsculas
+      if (respuesta == "si") { ... }                 // MAL
+      ```
+    quiz:
+      - question: ¿Qué devuelve `"Programacion".charAt(3)`?
+        options: ["'o'", "'g'", "'r'", "'P'"]
+        answer: 1
+        explanation: Las posiciones empiezan en 0. P(0) r(1) o(2) g(3).
+      - question: ¿Qué devuelve `"Hola mundo".substring(5)`?
+        options: ["\"Hola \"", "\"mundo\"", "\" mundo\"", "\"m\""]
+        answer: 1
+        explanation: substring(5) devuelve desde la posición 5 hasta el final.
+      - question: ¿Cuál es el valor de `s` tras este código?
+        code: |
+          String s = "java";
+          s.toUpperCase();
+        options: ["\"JAVA\"", "\"java\"", "\"Java\"", "null"]
+        answer: 1
+        explanation: Los String son inmutables. toUpperCase devuelve un String nuevo que aquí no se guarda.
+    exercises:
+      - id: strings-1
+        title: Palíndromo
+        difficulty: media
+        statement: |
+          Crea un método `String invertir(String texto)` y otro `boolean esPalindromo(String texto)` que ignore mayúsculas y espacios. Pide un texto y muestra, por ejemplo para `Anita lava la tina`:
+
+          ```text
+          Invertido: anit al aval atinA
+          Longitud: 18
+          Es palíndromo
+          ```
+
+          o `No es palíndromo`. La longitud es la del texto original.
+        starterCode: |
+          package Metodos;
+
+          import java.io.*;
+
+          public class Ejercicio7 {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+
+              }
+
+          }
+        solution: |
+          package Metodos;
+
+          import java.io.*;
+
+          public class Ejercicio7 {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+
+                  System.out.println("Introduce un texto");
+                  String texto = leer.readLine();
+
+                  System.out.println("Invertido: " + invertir(texto));
+                  System.out.println("Longitud: " + texto.length());
+                  if (esPalindromo(texto)) {
+                      System.out.println("Es palíndromo");
+                  } else {
+                      System.out.println("No es palíndromo");
+                  }
+              }
+
+              public static String invertir(String texto) {
+                  return new StringBuilder(texto).reverse().toString();
+              }
+
+              public static boolean esPalindromo(String texto) {
+                  String limpio = texto.replace(" ", "").toLowerCase();
+                  return limpio.equals(invertir(limpio));
+              }
+          }
+        hints:
+          - "`new StringBuilder(texto).reverse().toString()` invierte un texto."
+          - Antes de comparar, elimina los espacios con `replace(" ", "")` y pasa a minúsculas.
+        tests:
+          - name: La casa…
+            input: "La casa panada\n"
+            expected: |
+              Invertido: adanap asac aL
+              Longitud: 14
+              No es palíndromo
+          - name: Anita lava la tina
+            input: "Anita lava la tina\n"
+            expected: |
+              Invertido: anit al aval atinA
+              Longitud: 18
+              Es palíndromo
+          - name: Una letra
+            input: "a\n"
+            expected: Es palíndromo
+            hidden: true
+          - name: Reconocer
+            input: "Reconocer\n"
+            expected: Es palíndromo
+            hidden: true
+      - id: strings-2
+        title: Generador de acrónimos
+        difficulty: media
+        statement: |
+          Crea un método `String acronimo(String frase)` que devuelva las iniciales de cada palabra en mayúsculas. Para `organización naciones unidas`:
+
+          ```text
+          Acrónimo: ONU
+          ```
+
+          Todas las palabras cuentan: `desarrollo de aplicaciones web` → `DDAW`. Ten cuidado con los espacios repetidos.
+        starterCode: |
+          package Metodos;
+
+          import java.io.*;
+
+          public class Ejercicio8 {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+
+              }
+
+          }
+        solution: |
+          package Metodos;
+
+          import java.io.*;
+
+          public class Ejercicio8 {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+
+                  System.out.println("Introduce una frase");
+                  String frase = leer.readLine();
+                  System.out.println("Acrónimo: " + acronimo(frase));
+              }
+
+              public static String acronimo(String frase) {
+                  String resultado = "";
+                  String[] palabras = frase.trim().split(" +");
+                  for (int i = 0; i < palabras.length; i++) {
+                      if (!palabras[i].isEmpty()) {
+                          resultado += Character.toUpperCase(palabras[i].charAt(0));
+                      }
+                  }
+                  return resultado;
+              }
+          }
+        hints:
+          - '`frase.split(" ")` devuelve un array con las palabras.'
+          - "`Character.toUpperCase(palabra.charAt(0))` da la inicial en mayúscula."
+        tests:
+          - name: Tres palabras
+            input: "organización naciones unidas\n"
+            expected: "Acrónimo: ONU"
+          - name: Cuatro palabras
+            input: "desarrollo de aplicaciones web\n"
+            expected: "Acrónimo: DDAW"
+          - name: Espacios dobles
+            input: "  tecnologias   de la informacion  \n"
+            expected: "Acrónimo: TDLI"
+            hidden: true

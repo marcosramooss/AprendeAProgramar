@@ -1,0 +1,369 @@
+package com.aprendeaprogramar.execution;
+
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.io.UncheckedIOException;
+import java.lang.reflect.Method;
+import java.lang.reflect.Modifier;
+import java.net.URL;
+import java.net.URLClassLoader;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Locale;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.Semaphore;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
+import java.util.stream.Stream;
+
+import javax.tools.Diagnostic;
+import javax.tools.DiagnosticCollector;
+import javax.tools.JavaCompiler;
+import javax.tools.JavaFileObject;
+import javax.tools.StandardJavaFileManager;
+import javax.tools.ToolProvider;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Service;
+
+/**
+ * Compila el código del alumno con javac (en memoria del proceso del servidor) y
+ * lo ejecuta en una JVM hija aislada, con límite de tiempo, memoria y salida.
+ */
+@Service
+public class JavaCodeRunner {
+
+    private static final Logger log = LoggerFactory.getLogger(JavaCodeRunner.class);
+
+    private final ExecutionProperties props;
+    private final Semaphore slots;
+    private final JavaCompiler compiler;
+    private final Path javaBinary;
+
+    public JavaCodeRunner(ExecutionProperties props) {
+        this.props = props;
+        this.slots = new Semaphore(props.maxConcurrent(), true);
+        this.compiler = ToolProvider.getSystemJavaCompiler();
+        if (compiler == null) {
+            throw new IllegalStateException("No se encuentra javac: el servidor debe ejecutarse con un JDK, no con un JRE.");
+        }
+        this.javaBinary = Path.of(System.getProperty("java.home"), "bin", "java");
+    }
+
+    /**
+     * Programa ya compilado en un directorio temporal. Se borra al cerrarlo.
+     */
+    public final class CompiledProgram implements AutoCloseable {
+
+        private final Path workDir;
+        private final Path classesDir;
+        private final String mainClass;
+        private final List<CompilerDiagnostic> diagnostics;
+        private final long compileMs;
+
+        private CompiledProgram(Path workDir, Path classesDir, String mainClass,
+                List<CompilerDiagnostic> diagnostics, long compileMs) {
+            this.workDir = workDir;
+            this.classesDir = classesDir;
+            this.mainClass = mainClass;
+            this.diagnostics = diagnostics;
+            this.compileMs = compileMs;
+        }
+
+        public boolean success() {
+            return mainClass != null && diagnostics.stream().noneMatch(d -> "ERROR".equals(d.severity()));
+        }
+
+        public List<CompilerDiagnostic> diagnostics() {
+            return diagnostics;
+        }
+
+        public long compileMs() {
+            return compileMs;
+        }
+
+        public ExecutionResult run(String stdin) {
+            if (!success()) {
+                return ExecutionResult.compileError(diagnostics, compileMs);
+            }
+            return execute(this, stdin == null ? "" : stdin);
+        }
+
+        @Override
+        public void close() {
+            deleteRecursively(workDir);
+        }
+    }
+
+    /**
+     * Atajo: compila, ejecuta con la entrada dada y limpia.
+     */
+    public ExecutionResult compileAndRun(String source, String stdin) {
+        try (CompiledProgram program = compile(source)) {
+            return program.run(stdin);
+        }
+    }
+
+    public CompiledProgram compile(String source) {
+        long start = System.nanoTime();
+        Path workDir;
+        try {
+            workDir = Files.createTempDirectory("aap-run-");
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+        Path srcDir = workDir.resolve("src");
+        Path classesDir = workDir.resolve("classes");
+        try {
+            SourceAnalyzer.SourceInfo info = SourceAnalyzer.analyze(source);
+            Path sourceFile = srcDir.resolve(info.relativePath());
+            Files.createDirectories(sourceFile.getParent());
+            Files.createDirectories(classesDir);
+            Files.writeString(sourceFile, source, StandardCharsets.UTF_8);
+
+            DiagnosticCollector<JavaFileObject> collector = new DiagnosticCollector<>();
+            boolean ok;
+            try (StandardJavaFileManager fm = compiler.getStandardFileManager(collector, Locale.ROOT, StandardCharsets.UTF_8)) {
+                List<String> options = List.of("-d", classesDir.toString(), "-encoding", "UTF-8",
+                        "-proc:none", "-g", "-Xmaxerrs", "30");
+                Iterable<? extends JavaFileObject> units = fm.getJavaFileObjects(sourceFile);
+                ok = compiler.getTask(null, fm, collector, options, null, units).call();
+            }
+            List<CompilerDiagnostic> diagnostics = new ArrayList<>();
+            for (Diagnostic<? extends JavaFileObject> d : collector.getDiagnostics()) {
+                if (d.getKind() == Diagnostic.Kind.NOTE) {
+                    continue;
+                }
+                String severity = d.getKind() == Diagnostic.Kind.ERROR ? "ERROR" : "WARNING";
+                long col = Math.max(1, d.getColumnNumber());
+                long endCol = col;
+                if (d.getStartPosition() >= 0 && d.getEndPosition() > d.getStartPosition()) {
+                    endCol = col + Math.min(80, d.getEndPosition() - d.getStartPosition());
+                }
+                diagnostics.add(new CompilerDiagnostic(severity, Math.max(1, d.getLineNumber()), col, endCol,
+                        d.getCode(), d.getMessage(Locale.ROOT), ErrorHints.forCompilerCode(d.getCode())));
+            }
+            String mainClass = null;
+            if (ok) {
+                mainClass = findMainClass(classesDir, info);
+                if (mainClass == null) {
+                    diagnostics.add(new CompilerDiagnostic("ERROR", 1, 1, 1, "aap.no.main",
+                            "No se ha encontrado el método main.",
+                            "Todo programa necesita: public static void main(String[] args) dentro de una clase."));
+                }
+            }
+            long ms = (System.nanoTime() - start) / 1_000_000;
+            return new CompiledProgram(workDir, classesDir, mainClass, List.copyOf(diagnostics), ms);
+        } catch (IOException e) {
+            deleteRecursively(workDir);
+            throw new UncheckedIOException(e);
+        } catch (RuntimeException e) {
+            deleteRecursively(workDir);
+            throw e;
+        }
+    }
+
+    /**
+     * Localiza la clase con main. Se cargan las clases sin inicializarlas, así que
+     * no se ejecuta código del alumno dentro del servidor.
+     */
+    private String findMainClass(Path classesDir, SourceAnalyzer.SourceInfo info) throws IOException {
+        List<String> candidates;
+        try (Stream<Path> files = Files.walk(classesDir)) {
+            candidates = files
+                    .filter(p -> p.toString().endsWith(".class"))
+                    .map(p -> classesDir.relativize(p).toString())
+                    .map(p -> p.substring(0, p.length() - ".class".length()).replace('/', '.').replace('\\', '.'))
+                    .sorted(Comparator.comparing((String c) -> c.contains("$")).thenComparing(c -> c))
+                    .toList();
+        }
+        String preferred = (info.packageName() == null ? "" : info.packageName() + ".")
+                + info.fileName().replace(".java", "");
+        try (URLClassLoader loader = new URLClassLoader(new URL[] {classesDir.toUri().toURL()},
+                ClassLoader.getPlatformClassLoader())) {
+            List<String> ordered = new ArrayList<>();
+            if (candidates.contains(preferred)) {
+                ordered.add(preferred);
+            }
+            candidates.stream().filter(c -> !c.equals(preferred)).forEach(ordered::add);
+            for (String name : ordered) {
+                try {
+                    Class<?> cls = Class.forName(name, false, loader);
+                    Method main = cls.getDeclaredMethod("main", String[].class);
+                    if (Modifier.isStatic(main.getModifiers()) && main.getReturnType() == void.class) {
+                        return name;
+                    }
+                } catch (ReflectiveOperationException | LinkageError ignored) {
+                    // no es la clase principal
+                }
+            }
+        }
+        return null;
+    }
+
+    private ExecutionResult execute(CompiledProgram program, String stdin) {
+        boolean acquired;
+        try {
+            acquired = slots.tryAcquire(props.queueTimeout().toMillis(), TimeUnit.MILLISECONDS);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new ExecutionBusyException();
+        }
+        if (!acquired) {
+            throw new ExecutionBusyException();
+        }
+        try {
+            return doExecute(program, stdin);
+        } finally {
+            slots.release();
+        }
+    }
+
+    private ExecutionResult doExecute(CompiledProgram program, String stdin) {
+        List<String> cmd = List.of(
+                javaBinary.toString(),
+                "-Xmx" + props.maxMemoryMb() + "m",
+                "-Xss4m",
+                "-XX:+UseSerialGC",
+                "-XX:TieredStopAtLevel=1",
+                "-XX:-UsePerfData",
+                "-XX:+DisableAttachMechanism",
+                "-Xshare:auto",
+                "-Dfile.encoding=UTF-8",
+                "-Dstdout.encoding=UTF-8",
+                "-Dstderr.encoding=UTF-8",
+                "-Duser.language=es",
+                "-Duser.country=ES",
+                "-cp", program.classesDir.toString(),
+                program.mainClass);
+        ProcessBuilder pb = new ProcessBuilder(cmd).directory(program.workDir.toFile());
+        pb.environment().clear();
+        pb.environment().put("LANG", "C.UTF-8");
+        pb.environment().put("PATH", "/usr/bin:/bin");
+
+        long start = System.nanoTime();
+        Process process;
+        try {
+            process = pb.start();
+        } catch (IOException e) {
+            throw new UncheckedIOException("No se ha podido arrancar la JVM", e);
+        }
+        LimitedCapture out = new LimitedCapture(props.maxOutputBytes());
+        LimitedCapture err = new LimitedCapture(props.maxOutputBytes());
+        CompletableFuture<Void> outTask = CompletableFuture.runAsync(() -> out.drain(process.getInputStream()), Thread::startVirtualThread);
+        CompletableFuture<Void> errTask = CompletableFuture.runAsync(() -> err.drain(process.getErrorStream()), Thread::startVirtualThread);
+        Thread.startVirtualThread(() -> {
+            try (OutputStream in = process.getOutputStream()) {
+                in.write(stdin.getBytes(StandardCharsets.UTF_8));
+            } catch (IOException ignored) {
+                // el programa terminó sin leer toda la entrada
+            }
+        });
+
+        boolean finished;
+        try {
+            finished = process.waitFor(props.timeout().toMillis(), TimeUnit.MILLISECONDS);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            finished = false;
+        }
+        if (!finished) {
+            process.descendants().forEach(ProcessHandle::destroyForcibly);
+            process.destroyForcibly();
+            try {
+                process.waitFor(2, TimeUnit.SECONDS);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+        }
+        try {
+            CompletableFuture.allOf(outTask, errTask).get(2, TimeUnit.SECONDS);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        } catch (ExecutionException | TimeoutException e) {
+            log.debug("Lectura de salida incompleta", e);
+        }
+        long ms = (System.nanoTime() - start) / 1_000_000;
+
+        String stdout = out.text();
+        String stderr = err.text();
+        boolean truncated = out.truncated() || err.truncated();
+        if (!finished) {
+            return new ExecutionResult(ExecutionStatus.TIMEOUT, program.diagnostics(), stdout, stderr, null, ms,
+                    truncated, ErrorHints.forTimeout(props.timeout().toSeconds()));
+        }
+        int exit = process.exitValue();
+        ExecutionStatus status = exit == 0 ? ExecutionStatus.OK : ExecutionStatus.RUNTIME_ERROR;
+        String hint = exit == 0 ? null : ErrorHints.forRuntime(stderr);
+        if (exit != 0 && hint == null && stderr.contains("OutOfMemoryError")) {
+            hint = ErrorHints.forRuntime("java.lang.OutOfMemoryError");
+        }
+        return new ExecutionResult(status, program.diagnostics(), stdout, stderr, exit, ms, truncated, hint);
+    }
+
+    private static final class LimitedCapture {
+
+        private final int limit;
+        private final ByteArrayOutputStream buffer = new ByteArrayOutputStream();
+        private volatile boolean truncated;
+
+        LimitedCapture(int limit) {
+            this.limit = limit;
+        }
+
+        void drain(InputStream in) {
+            byte[] chunk = new byte[8192];
+            try (in) {
+                int read;
+                while ((read = in.read(chunk)) != -1) {
+                    synchronized (buffer) {
+                        int room = limit - buffer.size();
+                        if (room > 0) {
+                            buffer.write(chunk, 0, Math.min(room, read));
+                        }
+                        if (read > room) {
+                            truncated = true;
+                        }
+                    }
+                }
+            } catch (IOException ignored) {
+                // proceso destruido
+            }
+        }
+
+        String text() {
+            synchronized (buffer) {
+                return buffer.toString(StandardCharsets.UTF_8);
+            }
+        }
+
+        boolean truncated() {
+            return truncated;
+        }
+    }
+
+    private static void deleteRecursively(Path dir) {
+        if (dir == null || !Files.exists(dir)) {
+            return;
+        }
+        try (Stream<Path> walk = Files.walk(dir)) {
+            walk.sorted(Comparator.reverseOrder()).forEach(p -> {
+                try {
+                    Files.deleteIfExists(p);
+                } catch (IOException ignored) {
+                    // se intentará en la próxima limpieza del SO
+                }
+            });
+        } catch (IOException e) {
+            log.warn("No se pudo borrar {}", dir, e);
+        }
+    }
+}

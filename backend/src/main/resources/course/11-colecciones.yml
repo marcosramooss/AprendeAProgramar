@@ -1,0 +1,298 @@
+id: colecciones
+title: Colecciones
+description: Listas dinámicas con ArrayList y diccionarios clave-valor con HashMap.
+icon: layers
+level: Avanzado
+lessons:
+  - id: arraylist
+    title: ArrayList
+    summary: Una lista que crece sola. Añadir, recorrer, buscar y eliminar.
+    minutes: 16
+    content: |
+      ## Arrays vs. ArrayList
+
+      Los arrays tienen **tamaño fijo**. Un `ArrayList` es una **lista dinámica**: crece y decrece según añades o quitas elementos (por dentro hace lo mismo que tú con `Arrays.copyOf`).
+
+      ```java
+      import java.util.ArrayList;
+
+      ArrayList<String> nombres = new ArrayList<>();
+      nombres.add("Ana");
+      nombres.add("Luis");
+      nombres.add("Sara");
+      System.out.println(nombres);           // [Ana, Luis, Sara]
+      ```
+
+      Entre `< >` se indica el **tipo de los elementos**. Solo admite objetos, así que para números se usan las clases envoltorio: `Integer`, `Double`, `Character`, `Boolean`.
+
+      ```java
+      ArrayList<Integer> numeros = new ArrayList<>();
+      numeros.add(5);           // Java convierte int → Integer automáticamente
+      ```
+
+      ## Métodos principales
+
+      | Método | Qué hace |
+      |--------|----------|
+      | `add(e)` | Añade al final |
+      | `add(i, e)` | Inserta en la posición `i` |
+      | `get(i)` | Devuelve el elemento de la posición `i` |
+      | `set(i, e)` | Reemplaza el elemento de la posición `i` |
+      | `remove(i)` / `remove(objeto)` | Elimina por posición o por valor |
+      | `size()` | Número de elementos |
+      | `contains(e)` | ¿Está el elemento? |
+      | `indexOf(e)` | Posición del elemento (o `-1`) |
+      | `isEmpty()` | ¿Está vacía? |
+      | `clear()` | Vacía la lista |
+
+      ## Recorrer
+
+      ```java
+      for (int i = 0; i < nombres.size(); i++) {
+          System.out.println(i + ": " + nombres.get(i));
+      }
+
+      for (String n : nombres) {
+          System.out.println(n);
+      }
+      ```
+
+      ## Ordenar
+
+      ```java
+      import java.util.Collections;
+
+      Collections.sort(nombres);             // orden alfabético
+      Collections.sort(numeros);             // de menor a mayor
+      ```
+
+      ## Listas de objetos
+
+      ```java
+      ArrayList<Producto> carrito = new ArrayList<>();
+      carrito.add(new Producto("Teclado", 25));
+      double total = 0;
+      for (Producto p : carrito) {
+          total += p.getPrecio();
+      }
+      ```
+
+      > No elimines elementos de una lista mientras la recorres con for-each: lanza `ConcurrentModificationException`. Usa `removeIf` o recórrela por índice desde el final.
+    quiz:
+      - question: ¿Cómo se obtiene el número de elementos de un ArrayList `lista`?
+        options: ["lista.length", "lista.length()", "lista.size()", "lista.count()"]
+        answer: 2
+        explanation: Las colecciones usan size().
+      - question: ¿Qué tipo pones entre `< >` para una lista de enteros?
+        options: ["int", "Integer", "Int", "Number[]"]
+        answer: 1
+        explanation: Las colecciones solo guardan objetos; Integer es la clase envoltorio de int.
+    exercises:
+      - id: arraylist-1
+        title: Lista de la compra
+        difficulty: media
+        statement: |
+          Lee productos (uno por línea) hasta que se escriba `fin`. No añadas productos repetidos (muestra `X ya está en la lista`). Al terminar, ordena la lista alfabéticamente y muestra:
+
+          ```text
+          Tu lista (3 productos):
+          - leche
+          - pan
+          - tomates
+          ```
+        starterCode: |
+          package Colecciones;
+
+          import java.io.*;
+          import java.util.ArrayList;
+          import java.util.Collections;
+
+          public class Ejercicio1 {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+                  ArrayList<String> lista = new ArrayList<>();
+
+              }
+          }
+        solution: |
+          package Colecciones;
+
+          import java.io.*;
+          import java.util.ArrayList;
+          import java.util.Collections;
+
+          public class Ejercicio1 {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+                  ArrayList<String> lista = new ArrayList<>();
+
+                  System.out.println("Introduce un producto (fin para terminar)");
+                  String producto = leer.readLine();
+                  while (!producto.equalsIgnoreCase("fin")) {
+                      if (lista.contains(producto)) {
+                          System.out.println(producto + " ya está en la lista");
+                      } else {
+                          lista.add(producto);
+                      }
+                      System.out.println("Introduce un producto (fin para terminar)");
+                      producto = leer.readLine();
+                  }
+
+                  Collections.sort(lista);
+                  System.out.println("Tu lista (" + lista.size() + " productos):");
+                  for (String p : lista) {
+                      System.out.println("- " + p);
+                  }
+              }
+          }
+        hints:
+          - Usa `lista.contains(producto)` antes de añadir.
+          - Compara con `equals` o `equalsIgnoreCase`, nunca con `==`.
+        tests:
+          - name: Con repetido
+            input: "pan\nleche\npan\ntomates\nfin\n"
+            expected: |
+              pan ya está en la lista
+              Tu lista (3 productos):
+              - leche
+              - pan
+              - tomates
+          - name: Vacía
+            input: "fin\n"
+            expected: "Tu lista (0 productos):"
+            hidden: true
+
+  - id: hashmap
+    title: HashMap
+    summary: Asocia claves con valores para buscar al instante.
+    minutes: 15
+    content: |
+      ## Clave → valor
+
+      Un `HashMap` guarda **parejas clave-valor**, como un diccionario: buscas por la clave y obtienes el valor al instante. Las claves **no se repiten**.
+
+      ```java
+      import java.util.HashMap;
+
+      HashMap<String, Double> precios = new HashMap<>();
+      precios.put("pan", 1.20);
+      precios.put("leche", 0.95);
+      precios.put("pan", 1.10);              // reemplaza el valor anterior
+
+      System.out.println(precios.get("pan"));    // 1.1
+      System.out.println(precios.get("agua"));   // null: no existe
+      ```
+
+      ## Métodos principales
+
+      | Método | Qué hace |
+      |--------|----------|
+      | `put(k, v)` | Añade o reemplaza |
+      | `get(k)` | Valor asociado (o `null`) |
+      | `getOrDefault(k, def)` | Valor asociado o `def` si no existe |
+      | `containsKey(k)` | ¿Existe la clave? |
+      | `remove(k)` | Elimina la pareja |
+      | `size()` | Número de parejas |
+      | `keySet()` | Conjunto de claves |
+      | `values()` | Colección de valores |
+
+      ## Recorrer
+
+      ```java
+      for (String producto : precios.keySet()) {
+          System.out.println(producto + ": " + precios.get(producto));
+      }
+      ```
+
+      > `HashMap` **no garantiza ningún orden**. Si necesitas las claves ordenadas usa `TreeMap`, que tiene los mismos métodos.
+
+      ## Contar apariciones
+
+      El uso estrella: contar cuántas veces aparece cada cosa.
+
+      ```java
+      HashMap<String, Integer> contador = new HashMap<>();
+      for (String palabra : texto.split(" ")) {
+          contador.put(palabra, contador.getOrDefault(palabra, 0) + 1);
+      }
+      ```
+    quiz:
+      - question: ¿Qué devuelve `get` si la clave no existe?
+        options: ["0", "Una excepción", "null", "\"\""]
+        answer: 2
+        explanation: get devuelve null cuando la clave no está en el mapa.
+      - question: ¿Qué ocurre si haces `put` con una clave que ya existe?
+        options: ["Error", "Se duplica la clave", "Se reemplaza el valor", "Se ignora"]
+        answer: 2
+        explanation: Las claves son únicas; put sustituye el valor anterior.
+    exercises:
+      - id: hashmap-1
+        title: Frecuencia de palabras
+        difficulty: media
+        statement: |
+          Lee una frase y cuenta cuántas veces aparece cada palabra (en minúsculas). Usa un `TreeMap<String, Integer>` para que salgan **en orden alfabético**:
+
+          ```text
+          el: 2
+          gato: 1
+          perro: 1
+          y: 1
+          ```
+        starterCode: |
+          package Colecciones;
+
+          import java.io.*;
+          import java.util.TreeMap;
+
+          public class Ejercicio2 {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+
+              }
+          }
+        solution: |
+          package Colecciones;
+
+          import java.io.*;
+          import java.util.TreeMap;
+
+          public class Ejercicio2 {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+                  TreeMap<String, Integer> frecuencias = new TreeMap<>();
+
+                  System.out.println("Introduce una frase");
+                  String frase = leer.readLine().toLowerCase().trim();
+
+                  for (String palabra : frase.split(" +")) {
+                      if (!palabra.isEmpty()) {
+                          frecuencias.put(palabra, frecuencias.getOrDefault(palabra, 0) + 1);
+                      }
+                  }
+
+                  for (String palabra : frecuencias.keySet()) {
+                      System.out.println(palabra + ": " + frecuencias.get(palabra));
+                  }
+              }
+          }
+        hints:
+          - '`frase.split(" ")` separa las palabras.'
+          - "`mapa.put(p, mapa.getOrDefault(p, 0) + 1);`"
+        tests:
+          - name: Perro y gato
+            input: "El perro y el gato\n"
+            expected: |
+              el: 2
+              gato: 1
+              perro: 1
+              y: 1
+          - name: Repeticiones
+            input: "java java JAVA daw\n"
+            expected: |
+              daw: 1
+              java: 3
+            hidden: true

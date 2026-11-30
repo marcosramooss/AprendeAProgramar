@@ -1,0 +1,244 @@
+id: entrada-datos
+title: Entrada de datos
+description: Pide datos al usuario con BufferedReader y conviértelos al tipo que necesitas.
+icon: keyboard
+level: Básico
+lessons:
+  - id: bufferedreader
+    title: Leer del teclado con BufferedReader
+    summary: La forma de leer datos que usarás en todos los ejercicios de clase.
+    minutes: 15
+    content: |
+      ## La plantilla de siempre
+
+      Para leer lo que escribe el usuario usaremos `BufferedReader`. Esta es la estructura que repetirás en casi todos los ejercicios:
+
+      ```java
+      package EntradaDatos;
+
+      import java.io.*;
+
+      public class Ejercicio1 {
+
+          public static void main(String[] args) throws IOException {
+              BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+
+              System.out.println("Introduce tu nombre");
+              String nombre = leer.readLine();
+
+              System.out.println("Introduce tu edad");
+              int edad = Integer.parseInt(leer.readLine());
+
+              System.out.println("Hola " + nombre + ", tienes " + edad + " años");
+          }
+      }
+      ```
+
+      ### Pieza a pieza
+
+      - `import java.io.*;` importa las clases de entrada/salida (`BufferedReader`, `InputStreamReader`, `IOException`).
+      - `throws IOException` en la cabecera de `main`: leer del teclado **puede fallar**, y Java nos obliga a indicarlo. Lo entenderás a fondo en el tema de **excepciones**.
+      - `new InputStreamReader(System.in)` convierte los bytes del teclado en caracteres; `BufferedReader` los agrupa para poder leer **líneas completas**.
+      - `leer.readLine()` lee una línea **y siempre devuelve un `String`**.
+
+      ## Convertir lo leído
+
+      Como `readLine()` devuelve texto, hay que convertirlo al tipo que necesites:
+
+      ```java
+      int n = Integer.parseInt(leer.readLine());
+      double precio = Double.parseDouble(leer.readLine());
+      char letra = leer.readLine().charAt(0);
+      ```
+
+      ## Cómo probarlo en esta plataforma
+
+      En el panel **Entrada (stdin)** del editor escribe los datos que teclearía el usuario, **uno por línea**. Por ejemplo, para el programa de arriba:
+
+      ```text
+      Lucía
+      19
+      ```
+
+      > Cuando corrijas un ejercicio, la plataforma comprueba que tu programa **muestra el resultado correcto**. Los mensajes con los que pides datos ("Introduce tu edad") pueden tener el texto que quieras.
+    quiz:
+      - question: ¿Qué tipo devuelve siempre `leer.readLine()`?
+        options: ["int", "String", "char", "Depende de lo que escriba el usuario"]
+        answer: 1
+        explanation: Devuelve siempre un String. Para obtener un número hay que convertirlo con `Integer.parseInt` o `Double.parseDouble`.
+      - question: ¿Por qué añadimos `throws IOException` a main?
+        options: ["Para que el programa sea más rápido", "Porque leer de la entrada puede lanzar una excepción comprobada", "Es opcional y no hace nada", "Para poder usar println"]
+        answer: 1
+        explanation: "`readLine()` puede lanzar IOException y Java obliga a capturarla o propagarla con throws."
+    exercises:
+      - id: entrada-1
+        title: Suma de dos números
+        difficulty: facil
+        statement: |
+          Pide dos números enteros y muestra su suma con este formato:
+
+          ```text
+          La suma de 4 y 7 es 11
+          ```
+        starterCode: |
+          package EntradaDatos;
+
+          import java.io.*;
+
+          public class Ejercicio1 {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+
+              }
+          }
+        solution: |
+          package EntradaDatos;
+
+          import java.io.*;
+
+          public class Ejercicio1 {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+
+                  System.out.println("Introduce el primer número");
+                  int num1 = Integer.parseInt(leer.readLine());
+                  System.out.println("Introduce el segundo número");
+                  int num2 = Integer.parseInt(leer.readLine());
+
+                  System.out.println("La suma de " + num1 + " y " + num2 + " es " + (num1 + num2));
+              }
+          }
+        hints:
+          - "`int num1 = Integer.parseInt(leer.readLine());`"
+        tests:
+          - name: 4 y 7
+            input: |
+              4
+              7
+            expected: La suma de 4 y 7 es 11
+          - name: Con negativos
+            input: |
+              -10
+              3
+            expected: La suma de -10 y 3 es -7
+          - name: Oculta
+            input: |
+              1000
+              2345
+            expected: La suma de 1000 y 2345 es 3345
+            hidden: true
+      - id: entrada-2
+        title: Precio con IVA
+        difficulty: facil
+        statement: |
+          Pide el precio de un producto (puede tener decimales) y muestra el precio final con un 21 % de IVA, usando `printf` con **2 decimales**:
+
+          ```text
+          Precio con IVA: 121.00
+          ```
+
+          Declara el IVA como una constante: `final double IVA = 0.21;`
+        starterCode: |
+          package EntradaDatos;
+
+          import java.io.*;
+
+          public class Ejercicio2 {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+                  final double IVA = 0.21;
+
+              }
+          }
+        solution: |
+          package EntradaDatos;
+
+          import java.io.*;
+
+          public class Ejercicio2 {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+                  final double IVA = 0.21;
+
+                  System.out.println("Introduce el precio del producto");
+                  double precio = Double.parseDouble(leer.readLine());
+                  double total = precio + precio * IVA;
+
+                  System.out.printf("Precio con IVA: %.2f%n", total);
+              }
+          }
+        hints:
+          - Usa `Double.parseDouble` para leer decimales.
+          - '`System.out.printf("Precio con IVA: %.2f%n", total);`'
+        tests:
+          - name: 100 €
+            input: "100\n"
+            expected: "Precio con IVA: 121.00"
+          - name: 19.99 €
+            input: "19.99\n"
+            expected: "Precio con IVA: 24.19"
+          - name: Oculta
+            input: "0.5\n"
+            expected: "Precio con IVA: 0.61"
+            hidden: true
+      - id: entrada-3
+        title: Media de tres notas
+        difficulty: media
+        statement: |
+          Pide tres notas enteras y muestra la media **con decimales**:
+
+          ```text
+          La media es 7.333333333333333
+          ```
+
+          Cuidado con la división entera: `(5 + 8 + 9) / 3` da `7`, no `7.33`.
+        starterCode: |
+          package EntradaDatos;
+
+          import java.io.*;
+
+          public class Ejercicio3 {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+
+              }
+          }
+        solution: |
+          package EntradaDatos;
+
+          import java.io.*;
+
+          public class Ejercicio3 {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+
+                  System.out.println("Introduce la primera nota");
+                  int nota1 = Integer.parseInt(leer.readLine());
+                  System.out.println("Introduce la segunda nota");
+                  int nota2 = Integer.parseInt(leer.readLine());
+                  System.out.println("Introduce la tercera nota");
+                  int nota3 = Integer.parseInt(leer.readLine());
+
+                  double media = (nota1 + nota2 + nota3) / 3.0;
+                  System.out.println("La media es " + media);
+              }
+          }
+        hints:
+          - Divide entre `3.0` en lugar de `3`, o haz un cast a `double`.
+        tests:
+          - name: 7, 6, 9
+            input: "7\n6\n9\n"
+            expected: La media es 7.333333333333333
+          - name: 5, 5, 5
+            input: "5\n5\n5\n"
+            expected: La media es 5.0
+          - name: Oculta
+            input: "10\n9\n4\n"
+            expected: La media es 7.666666666666667
+            hidden: true

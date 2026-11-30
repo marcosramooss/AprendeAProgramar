@@ -1,0 +1,407 @@
+id: variables-operadores
+title: Variables, tipos y operadores
+description: Guarda datos en memoria, elige el tipo adecuado y opera con ellos.
+icon: variable
+level: Básico
+lessons:
+  - id: variables-tipos
+    title: Variables y tipos primitivos
+    summary: int, double, char, boolean, String y cómo declararlos.
+    minutes: 14
+    content: |
+      ## ¿Qué es una variable?
+
+      Una **variable** es un espacio de memoria con un **nombre**, un **tipo** y un **valor**. En Java hay que declarar el tipo antes de usarla:
+
+      ```java
+      int edad;          // declaración
+      edad = 19;         // asignación
+      int curso = 1;     // declaración + inicialización
+      ```
+
+      ## Tipos primitivos
+
+      | Tipo | Tamaño | Ejemplo | Uso |
+      |------|--------|---------|-----|
+      | `byte` | 8 bits | `100` | Enteros muy pequeños |
+      | `short` | 16 bits | `30000` | Enteros pequeños |
+      | `int` | 32 bits | `2024` | **Enteros (el más usado)** |
+      | `long` | 64 bits | `9000000000L` | Enteros enormes |
+      | `float` | 32 bits | `3.5f` | Decimales (poca precisión) |
+      | `double` | 64 bits | `3.14159` | **Decimales (el más usado)** |
+      | `char` | 16 bits | `'A'` | Un carácter (comillas simples) |
+      | `boolean` | 1 bit | `true` / `false` | Verdadero o falso |
+
+      ## String: el texto
+
+      `String` **no es primitivo**, es una clase, pero se usa a todas horas. Va entre **comillas dobles**:
+
+      ```java
+      String nombre = "Lucía";
+      char inicial = 'L';      // char va con comillas simples
+      ```
+
+      ## Constantes
+
+      Una constante no puede cambiar de valor. Se declara con `final` y su nombre va en mayúsculas:
+
+      ```java
+      final double IVA = 0.21;
+      final int MAX_ALUMNOS = 30;
+      ```
+
+      ## Reglas para los nombres
+
+      - Empiezan por letra, `_` o `$` (nunca por número).
+      - No pueden ser palabras reservadas (`class`, `int`, `public`...).
+      - Usa **camelCase** y nombres descriptivos: `precioTotal` mejor que `pt`.
+
+      ```java
+      int numeroAlumnos = 25;
+      double notaMedia = 7.5;
+      boolean aprobado = notaMedia >= 5;
+      System.out.println("Alumnos: " + numeroAlumnos + ", media: " + notaMedia + ", aprobado: " + aprobado);
+      ```
+    quiz:
+      - question: ¿Qué tipo usarías para guardar el precio de un producto, por ejemplo 19.99?
+        options: ["int", "double", "char", "boolean"]
+        answer: 1
+        explanation: Para números con decimales se usa `double`.
+      - question: ¿Cuál de estas declaraciones es correcta?
+        options: ["char letra = \"a\";", "String texto = 'Hola';", "char letra = 'a';", "int 2numero = 5;"]
+        answer: 2
+        explanation: "`char` va con comillas simples, `String` con dobles, y un nombre no puede empezar por número."
+      - question: ¿Qué palabra hace que una variable no pueda cambiar de valor?
+        options: ["static", "const", "final", "fixed"]
+        answer: 2
+        explanation: "`final` convierte la variable en constante."
+    exercises:
+      - id: variables-1
+        title: Ficha de alumno
+        difficulty: facil
+        statement: |
+          Declara estas variables con el tipo adecuado:
+
+          - `nombre` con el valor `Marta`
+          - `edad` con el valor `20`
+          - `notaMedia` con el valor `8.25`
+          - `repetidor` con el valor `false`
+
+          y muéstralas exactamente así:
+
+          ```text
+          Nombre: Marta
+          Edad: 20
+          Nota media: 8.25
+          Repetidor: false
+          ```
+        starterCode: |
+          package Variables;
+
+          public class Ejercicio1 {
+
+              public static void main(String[] args) {
+
+              }
+          }
+        solution: |
+          package Variables;
+
+          public class Ejercicio1 {
+
+              public static void main(String[] args) {
+                  String nombre = "Marta";
+                  int edad = 20;
+                  double notaMedia = 8.25;
+                  boolean repetidor = false;
+
+                  System.out.println("Nombre: " + nombre);
+                  System.out.println("Edad: " + edad);
+                  System.out.println("Nota media: " + notaMedia);
+                  System.out.println("Repetidor: " + repetidor);
+              }
+          }
+        hints:
+          - "`String` para texto, `int` para enteros, `double` para decimales y `boolean` para verdadero/falso."
+        tests:
+          - name: Ficha
+            expected: |
+              Nombre: Marta
+              Edad: 20
+              Nota media: 8.25
+              Repetidor: false
+            match: exact
+
+  - id: operadores
+    title: Operadores
+    summary: Aritméticos, relacionales, lógicos, incremento y asignación compuesta.
+    minutes: 15
+    content: |
+      ## Operadores aritméticos
+
+      | Operador | Operación | Ejemplo | Resultado |
+      |----------|-----------|---------|-----------|
+      | `+` | Suma | `7 + 2` | `9` |
+      | `-` | Resta | `7 - 2` | `5` |
+      | `*` | Multiplicación | `7 * 2` | `14` |
+      | `/` | División | `7 / 2` | `3` (¡entera!) |
+      | `%` | Resto (módulo) | `7 % 2` | `1` |
+
+      > **División entera:** si los dos operandos son `int`, el resultado es `int` y se pierden los decimales. `7 / 2` da `3`, pero `7 / 2.0` da `3.5`.
+
+      El operador `%` es muy útil: `n % 2 == 0` indica que `n` es **par**.
+
+      ## Operadores relacionales
+
+      Comparan valores y devuelven un `boolean`:
+
+      | Operador | Significado |
+      |----------|-------------|
+      | `==` | Igual a |
+      | `!=` | Distinto de |
+      | `>`, `<` | Mayor que, menor que |
+      | `>=`, `<=` | Mayor o igual, menor o igual |
+
+      ## Operadores lógicos
+
+      | Operador | Nombre | Es `true` cuando... |
+      |----------|--------|---------------------|
+      | `&&` | Y (AND) | **ambas** condiciones son ciertas |
+      | `\|\|` | O (OR) | **alguna** condición es cierta |
+      | `!` | NO (NOT) | la condición es falsa |
+
+      ```java
+      int edad = 20;
+      boolean tieneCarnet = true;
+      boolean puedeConducir = edad >= 18 && tieneCarnet;   // true
+      ```
+
+      ## Incremento y asignación compuesta
+
+      ```java
+      int contador = 5;
+      contador++;        // 6  (equivale a contador = contador + 1)
+      contador--;        // 5
+      contador += 10;    // 15 (contador = contador + 10)
+      contador *= 2;     // 30
+      contador %= 7;     // 2
+      ```
+
+      ## Precedencia
+
+      Igual que en matemáticas: primero `*`, `/`, `%`; después `+`, `-`; luego relacionales; luego `&&` y por último `||`. Ante la duda, **usa paréntesis**.
+    quiz:
+      - question: ¿Cuánto vale `17 % 5`?
+        options: ["3", "2", "3.4", "12"]
+        answer: 1
+        explanation: 17 entre 5 es 3 y sobran 2. El operador `%` devuelve el resto.
+      - question: ¿Qué valor tiene `x` después de este código?
+        code: |
+          int x = 10;
+          x += 5;
+          x--;
+        options: ["15", "14", "16", "4"]
+        answer: 1
+        explanation: 10 + 5 = 15 y luego se resta 1.
+      - question: ¿Cuánto vale `9 / 2` en Java si ambos son int?
+        options: ["4.5", "4", "5", "Error"]
+        answer: 1
+        explanation: La división entre enteros descarta los decimales.
+    exercises:
+      - id: operadores-1
+        title: Calculadora básica
+        difficulty: facil
+        statement: |
+          Con `int a = 17` e `int b = 5`, muestra el resultado de las cinco operaciones aritméticas exactamente así:
+
+          ```text
+          17 + 5 = 22
+          17 - 5 = 12
+          17 * 5 = 85
+          17 / 5 = 3
+          17 % 5 = 2
+          ```
+
+          Los resultados los debe calcular Java a partir de las variables.
+        starterCode: |
+          package Variables;
+
+          public class Ejercicio2 {
+
+              public static void main(String[] args) {
+                  int a = 17;
+                  int b = 5;
+
+              }
+          }
+        solution: |
+          package Variables;
+
+          public class Ejercicio2 {
+
+              public static void main(String[] args) {
+                  int a = 17;
+                  int b = 5;
+
+                  System.out.println(a + " + " + b + " = " + (a + b));
+                  System.out.println(a + " - " + b + " = " + (a - b));
+                  System.out.println(a + " * " + b + " = " + (a * b));
+                  System.out.println(a + " / " + b + " = " + (a / b));
+                  System.out.println(a + " % " + b + " = " + (a % b));
+              }
+          }
+        hints:
+          - 'Mete cada operación entre paréntesis: `"= " + (a + b)`.'
+        tests:
+          - name: Operaciones
+            expected: |
+              17 + 5 = 22
+              17 - 5 = 12
+              17 * 5 = 85
+              17 / 5 = 3
+              17 % 5 = 2
+            match: exact
+      - id: operadores-2
+        title: Segundos a horas
+        difficulty: media
+        statement: |
+          Dada la variable `int segundos = 7385`, calcula cuántas horas, minutos y segundos son usando `/` y `%`, y muestra:
+
+          ```text
+          7385 segundos son 2 h 3 min 5 s
+          ```
+        starterCode: |
+          package Variables;
+
+          public class Ejercicio3 {
+
+              public static void main(String[] args) {
+                  int segundos = 7385;
+
+              }
+          }
+        solution: |
+          package Variables;
+
+          public class Ejercicio3 {
+
+              public static void main(String[] args) {
+                  int segundos = 7385;
+                  int horas = segundos / 3600;
+                  int minutos = segundos % 3600 / 60;
+                  int resto = segundos % 60;
+
+                  System.out.println(segundos + " segundos son " + horas + " h " + minutos + " min " + resto + " s");
+              }
+          }
+        hints:
+          - Una hora son 3600 segundos.
+          - "`segundos % 3600` te da los segundos que sobran tras quitar las horas completas."
+        tests:
+          - name: Conversión
+            expected: 7385 segundos son 2 h 3 min 5 s
+            match: exact
+
+  - id: conversiones-math
+    title: Conversiones y la clase Math
+    summary: Casting, conversión de texto a número y funciones matemáticas.
+    minutes: 12
+    content: |
+      ## Conversión automática (ensanchamiento)
+
+      Java convierte solo de un tipo "pequeño" a uno "grande" sin perder información:
+
+      ```java
+      int entero = 7;
+      double decimal = entero;   // 7.0
+      ```
+
+      ## Casting (estrechamiento)
+
+      Para pasar de un tipo grande a uno pequeño hay que forzarlo con un **cast**. Se pierden los decimales (se truncan, no se redondean):
+
+      ```java
+      double precio = 9.99;
+      int euros = (int) precio;          // 9
+      double media = (double) 7 / 2;     // 3.5
+      ```
+
+      ## De texto a número
+
+      Muy importante para leer datos del teclado (los recibirás siempre como `String`):
+
+      ```java
+      int n = Integer.parseInt("42");
+      double d = Double.parseDouble("3.75");
+      String s = String.valueOf(100);    // "100"
+      ```
+
+      Si el texto no es un número, se produce una **NumberFormatException** (lo verás en el tema de excepciones).
+
+      ## La clase Math
+
+      | Método | Qué hace | Ejemplo |
+      |--------|----------|---------|
+      | `Math.pow(b, e)` | Potencia | `Math.pow(2, 10)` → `1024.0` |
+      | `Math.sqrt(x)` | Raíz cuadrada | `Math.sqrt(81)` → `9.0` |
+      | `Math.abs(x)` | Valor absoluto | `Math.abs(-5)` → `5` |
+      | `Math.max(a, b)` | Máximo | `Math.max(3, 8)` → `8` |
+      | `Math.min(a, b)` | Mínimo | `Math.min(3, 8)` → `3` |
+      | `Math.round(x)` | Redondeo | `Math.round(2.5)` → `3` |
+      | `Math.random()` | Aleatorio en [0, 1) | `(int)(Math.random() * 10) + 1` → 1..10 |
+      | `Math.PI` | Constante π | `3.141592...` |
+
+      ```java
+      double radio = 3;
+      double area = Math.PI * Math.pow(radio, 2);
+      System.out.printf("Área: %.2f%n", area);   // Área: 28,27
+      ```
+    quiz:
+      - question: ¿Qué valor tiene `(int) 7.9`?
+        options: ["8", "7", "7.9", "Error de compilación"]
+        answer: 1
+        explanation: "El cast a int trunca: elimina los decimales sin redondear."
+      - question: ¿Qué método convierte el texto "25" en el número 25?
+        options: ["Integer.valueOf(25)", "Integer.parseInt(\"25\")", "String.parseInt(\"25\")", "(int) \"25\""]
+        answer: 1
+        explanation: "`Integer.parseInt` convierte un String a int."
+    exercises:
+      - id: math-1
+        title: Hipotenusa
+        difficulty: facil
+        statement: |
+          Dados los catetos `double a = 6` y `double b = 8`, calcula la hipotenusa con `Math.sqrt` y `Math.pow` y muéstrala:
+
+          ```text
+          La hipotenusa es 10.0
+          ```
+        starterCode: |
+          package Variables;
+
+          public class Ejercicio4 {
+
+              public static void main(String[] args) {
+                  double a = 6;
+                  double b = 8;
+
+              }
+          }
+        solution: |
+          package Variables;
+
+          public class Ejercicio4 {
+
+              public static void main(String[] args) {
+                  double a = 6;
+                  double b = 8;
+                  double hipotenusa = Math.sqrt(Math.pow(a, 2) + Math.pow(b, 2));
+
+                  System.out.println("La hipotenusa es " + hipotenusa);
+              }
+          }
+        hints:
+          - "h = √(a² + b²)"
+        tests:
+          - name: Hipotenusa 6-8
+            expected: La hipotenusa es 10.0
+            match: exact

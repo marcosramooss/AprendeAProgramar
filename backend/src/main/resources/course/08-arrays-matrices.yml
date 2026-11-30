@@ -1,0 +1,695 @@
+id: arrays-matrices
+title: Arrays y matrices
+description: Guarda colecciones de datos del mismo tipo, recórrelas, ordénalas y trabaja con tablas.
+icon: grid
+level: Intermedio
+lessons:
+  - id: arrays
+    title: Arrays unidimensionales
+    summary: Declarar, inicializar, recorrer y el famoso String[] args.
+    minutes: 16
+    content: |
+      ## ¿Qué es un array?
+
+      Un **array** es una colección de **tamaño fijo** que contiene variables **del mismo tipo**. Por ejemplo, un array de `int` que almacena 8 notas:
+
+      ```java
+      int[] notas = new int[8];
+      ```
+
+      Los corchetes pueden ir tras el tipo o tras el nombre (`int notas[]`), pero la forma recomendada es **`tipo[] nombre`**; la otra solo existe por compatibilidad con C.
+
+      ```java
+      String[] nombres = new String[8];
+      boolean[] condiciones = new boolean[8];
+      char[] letras = new char[8];
+      ```
+
+      ## Posiciones y length
+
+      - Cada elemento se identifica por un **índice** que empieza en **0**: `notas[0]` es el primero y `notas[notas.length - 1]` el último.
+      - `length` (sin paréntesis) da el número de elementos.
+
+      ```java
+      int[] notas = new int[5];
+      for (int i = 0; i < notas.length; i++) {
+          notas[i] = i * 2;
+      }   // 0, 2, 4, 6, 8
+      ```
+
+      > Acceder a una posición que no existe (`notas[5]` en un array de 5) lanza **ArrayIndexOutOfBoundsException**.
+
+      ## Valores por defecto
+
+      Si no inicializas los elementos, toman el valor por defecto del tipo: `0` para números, `false` para `boolean`, `'\u0000'` para `char` y `null` para objetos como `String`.
+
+      ## Inicializar con valores
+
+      ```java
+      int[] notas = {6, 7, 8, 1, 10, 5};             // array de 6 enteros
+      String[] nombres = {"Adrian", "Sonia", "Teresa"};
+      for (int i = 0; i < nombres.length; i++) {
+          System.out.print("[" + nombres[i] + "]");
+      }   // [Adrian][Sonia][Teresa]
+      ```
+
+      No se puede crear un array sin tamaño ni valores: `new int[]` es un **error de compilación**.
+
+      ## Leer un array desde teclado
+
+      ```java
+      System.out.println("¿Cuántas notas?");
+      int n = Integer.parseInt(leer.readLine());
+      double[] notas = new double[n];
+      for (int i = 0; i < notas.length; i++) {
+          System.out.println("Nota " + (i + 1));
+          notas[i] = Double.parseDouble(leer.readLine());
+      }
+      ```
+
+      ## Algoritmos típicos
+
+      ```java
+      // Suma y media
+      double suma = 0;
+      for (int i = 0; i < notas.length; i++) {
+          suma += notas[i];
+      }
+      double media = suma / notas.length;
+
+      // Máximo
+      double max = notas[0];
+      for (int i = 1; i < notas.length; i++) {
+          if (notas[i] > max) {
+              max = notas[i];
+          }
+      }
+
+      // Búsqueda
+      int posicion = -1;
+      for (int i = 0; i < notas.length && posicion == -1; i++) {
+          if (notas[i] == 10) {
+              posicion = i;
+          }
+      }
+      ```
+
+      ## El famoso String[] args
+
+      Ahora ya entiendes la cabecera de `main`: es un método que no devuelve nada (`void`) y que recibe **un array de String**, `args`, con los argumentos escritos al lanzar el programa por consola (`java Programa uno dos`).
+    quiz:
+      - question: En `int[] v = new int[10];`, ¿cuál es el índice del último elemento?
+        options: ["10", "9", "11", "1"]
+        answer: 1
+        explanation: Los índices van de 0 a length - 1.
+      - question: ¿Qué valor tienen los elementos de `new int[3]` sin inicializar?
+        options: ["null", "0", "Basura aleatoria", "Error de compilación"]
+        answer: 1
+        explanation: Los arrays numéricos se inicializan a 0 automáticamente.
+      - question: ¿Cómo se obtiene el tamaño de un array `datos`?
+        options: ["datos.length()", "datos.size()", "datos.length", "length(datos)"]
+        answer: 2
+        explanation: En los arrays length es un atributo (sin paréntesis). En String es un método, length().
+    exercises:
+      - id: arrays-1
+        title: Estadísticas de notas
+        difficulty: media
+        statement: |
+          Pide cuántas notas hay, guárdalas en un array de `double` y muestra:
+
+          ```text
+          Media: 6.75
+          Nota máxima: 9.5
+          Nota mínima: 4.0
+          Aprobados: 3
+          ```
+
+          La media con `printf` y 2 decimales.
+        starterCode: |
+          package ArraysMatrices;
+
+          import java.io.*;
+
+          public class Ejercicio1 {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+
+              }
+
+          }
+        solution: |
+          package ArraysMatrices;
+
+          import java.io.*;
+
+          public class Ejercicio1 {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+
+                  System.out.println("¿Cuántas notas vas a introducir?");
+                  int n = Integer.parseInt(leer.readLine());
+                  double[] notas = new double[n];
+
+                  for (int i = 0; i < notas.length; i++) {
+                      System.out.println("Nota " + (i + 1));
+                      notas[i] = Double.parseDouble(leer.readLine());
+                  }
+
+                  double suma = 0;
+                  double max = notas[0];
+                  double min = notas[0];
+                  int aprobados = 0;
+                  for (int i = 0; i < notas.length; i++) {
+                      suma += notas[i];
+                      if (notas[i] > max) {
+                          max = notas[i];
+                      }
+                      if (notas[i] < min) {
+                          min = notas[i];
+                      }
+                      if (notas[i] >= 5) {
+                          aprobados++;
+                      }
+                  }
+
+                  System.out.printf("Media: %.2f%n", suma / notas.length);
+                  System.out.println("Nota máxima: " + max);
+                  System.out.println("Nota mínima: " + min);
+                  System.out.println("Aprobados: " + aprobados);
+              }
+          }
+        hints:
+          - Inicializa el máximo y el mínimo con el primer elemento del array, no con 0.
+        tests:
+          - name: Cuatro notas
+            input: "4\n4\n9.5\n7.5\n6\n"
+            expected: |
+              Media: 6.75
+              Nota máxima: 9.5
+              Nota mínima: 4.0
+              Aprobados: 3
+          - name: Todas suspensas
+            input: "3\n1\n2\n3\n"
+            expected: |
+              Media: 2.00
+              Nota máxima: 3.0
+              Nota mínima: 1.0
+              Aprobados: 0
+            hidden: true
+          - name: Una nota
+            input: "1\n5\n"
+            expected: |
+              Media: 5.00
+              Nota máxima: 5.0
+              Nota mínima: 5.0
+              Aprobados: 1
+            hidden: true
+      - id: arrays-2
+        title: Invertir un array
+        difficulty: media
+        statement: |
+          Pide 5 números enteros, guárdalos en un array y crea un método `int[] invertir(int[] v)` que devuelva **un array nuevo** con los elementos en orden inverso. Muestra ambos con `Arrays.toString`:
+
+          ```text
+          Original: [1, 2, 3, 4, 5]
+          Invertido: [5, 4, 3, 2, 1]
+          ```
+        starterCode: |
+          package ArraysMatrices;
+
+          import java.io.*;
+          import java.util.Arrays;
+
+          public class Ejercicio2 {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+
+              }
+
+          }
+        solution: |
+          package ArraysMatrices;
+
+          import java.io.*;
+          import java.util.Arrays;
+
+          public class Ejercicio2 {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+                  int[] numeros = new int[5];
+
+                  for (int i = 0; i < numeros.length; i++) {
+                      System.out.println("Introduce el número " + (i + 1));
+                      numeros[i] = Integer.parseInt(leer.readLine());
+                  }
+
+                  System.out.println("Original: " + Arrays.toString(numeros));
+                  System.out.println("Invertido: " + Arrays.toString(invertir(numeros)));
+              }
+
+              public static int[] invertir(int[] v) {
+                  int[] resultado = new int[v.length];
+                  for (int i = 0; i < v.length; i++) {
+                      resultado[i] = v[v.length - 1 - i];
+                  }
+                  return resultado;
+              }
+          }
+        hints:
+          - La posición `i` del nuevo array toma el valor de la posición `v.length - 1 - i` del original.
+        tests:
+          - name: 1..5
+            input: "1\n2\n3\n4\n5\n"
+            expected: |
+              Original: [1, 2, 3, 4, 5]
+              Invertido: [5, 4, 3, 2, 1]
+          - name: Desordenados
+            input: "9\n-2\n7\n0\n3\n"
+            expected: |
+              Original: [9, -2, 7, 0, 3]
+              Invertido: [3, 0, 7, -2, 9]
+            hidden: true
+
+  - id: foreach-arrays-clase
+    title: for-each, copias y la clase Arrays
+    summary: Recorrido abreviado, copia por referencia, clone, sort y copyOf.
+    minutes: 16
+    content: |
+      ## for-each
+
+      Forma abreviada de recorrer **todos** los elementos cuando no necesitas el índice:
+
+      ```java
+      int[] array = {1, 4, 5, 6, 7, 8, 3, 8};
+      for (int n : array) {
+          System.out.print(n);
+      }   // 14567838
+      ```
+
+      Se lee "para cada `n` en `array`". No sirve para modificar posiciones ni para saber en qué posición estás.
+
+      ## Arrays.toString
+
+      ```java
+      import java.util.Arrays;
+
+      int[] array2 = {1, 4, 5, 6};
+      System.out.println(Arrays.toString(array2));   // [1, 4, 5, 6]
+      System.out.println(array2);                    // [I@7440e464  ← dirección de memoria
+      ```
+
+      ## Copia por referencia
+
+      Un array **no es un tipo primitivo**: la variable guarda la **dirección** del array en memoria. Si "copias" con `=`, ambas variables apuntan **al mismo array**:
+
+      ```java
+      int[] nums = {1, 2, 3, 4, 5};
+      int[] copiaArray = nums;
+      copiaArray[0] = 0;
+      System.out.println(Arrays.toString(nums));        // [0, 2, 3, 4, 5]  ¡cambia el original!
+      ```
+
+      ## clone(): una copia independiente
+
+      ```java
+      int[] primos = {1, 2, 3, 5, 7};
+      int[] copiaClonado = primos.clone();
+      copiaClonado[0] = 0;                              // no afecta a primos
+      ```
+
+      ## Arrays.sort
+
+      Ordena de menor a mayor (o alfabéticamente). **Modifica el array original**:
+
+      ```java
+      int[] numeros = {5, 3, 8, 1, 9, 2};
+      Arrays.sort(numeros);                  // [1, 2, 3, 5, 8, 9]
+
+      String[] nombres = {"Sonia", "Adrian", "Teresa"};
+      Arrays.sort(nombres);                  // [Adrian, Sonia, Teresa]
+
+      int[] datos = {9, 5, 2, 8, 1};
+      Arrays.sort(datos, 1, 4);              // ordena las posiciones 1, 2 y 3 → [9, 2, 5, 8, 1]
+      ```
+
+      ## Arrays.copyOf y copyOfRange
+
+      `copyOf` copia indicando el **tamaño** de la copia. Las posiciones extra se rellenan con el valor por defecto; si es menor, se recorta:
+
+      ```java
+      int[] original = {1, 2, 3, 4, 5};
+      int[] mayor = Arrays.copyOf(original, 8);          // [1, 2, 3, 4, 5, 0, 0, 0]
+      int[] menor = Arrays.copyOf(original, 3);          // [1, 2, 3]
+      int[] tramo = Arrays.copyOfRange(original, 1, 4);  // [2, 3, 4]
+      ```
+
+      Es la forma de **"hacer crecer"** un array cuando se te queda pequeño.
+    quiz:
+      - question: ¿Qué muestra el código?
+        code: |
+          int[] a = {1, 2, 3};
+          int[] b = a;
+          b[0] = 99;
+          System.out.println(a[0]);
+        options: ["1", "99", "0", "Error"]
+        answer: 1
+        explanation: b = a copia la referencia; ambos apuntan al mismo array.
+      - question: ¿Qué devuelve `Arrays.copyOf(new int[]{4, 5}, 4)`?
+        options: ["[4, 5]", "[4, 5, 4, 5]", "[4, 5, 0, 0]", "Error"]
+        answer: 2
+        explanation: Las posiciones nuevas se rellenan con el valor por defecto (0).
+    exercises:
+      - id: arrays-3
+        title: Ranking de puntuaciones
+        difficulty: media
+        statement: |
+          Lee puntuaciones enteras hasta que se introduzca `-1`. Como no sabes cuántas habrá, empieza con un array de tamaño 2 y usa `Arrays.copyOf` para **duplicar su tamaño** cuando se llene. Al terminar, recorta el array al número real de puntuaciones, ordénalo con `Arrays.sort` y muestra:
+
+          ```text
+          Puntuaciones: [12, 40, 55, 80]
+          Mejor: 80
+          ```
+        starterCode: |
+          package ArraysMatrices;
+
+          import java.io.*;
+          import java.util.Arrays;
+
+          public class Ejercicio3 {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+                  int[] puntos = new int[2];
+                  int cantidad = 0;
+
+              }
+
+          }
+        solution: |
+          package ArraysMatrices;
+
+          import java.io.*;
+          import java.util.Arrays;
+
+          public class Ejercicio3 {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+                  int[] puntos = new int[2];
+                  int cantidad = 0;
+
+                  System.out.println("Introduce una puntuación (-1 para terminar)");
+                  int valor = Integer.parseInt(leer.readLine());
+                  while (valor != -1) {
+                      if (cantidad == puntos.length) {
+                          puntos = Arrays.copyOf(puntos, puntos.length * 2);
+                      }
+                      puntos[cantidad] = valor;
+                      cantidad++;
+                      System.out.println("Introduce una puntuación (-1 para terminar)");
+                      valor = Integer.parseInt(leer.readLine());
+                  }
+
+                  puntos = Arrays.copyOf(puntos, cantidad);
+                  Arrays.sort(puntos);
+                  System.out.println("Puntuaciones: " + Arrays.toString(puntos));
+                  if (cantidad > 0) {
+                      System.out.println("Mejor: " + puntos[cantidad - 1]);
+                  }
+              }
+          }
+        hints:
+          - "Si `cantidad == puntos.length`, el array está lleno: `puntos = Arrays.copyOf(puntos, puntos.length * 2);`"
+          - Tras ordenar, la mejor puntuación está en la última posición.
+        tests:
+          - name: Cuatro puntuaciones
+            input: "55\n12\n80\n40\n-1\n"
+            expected: |
+              Puntuaciones: [12, 40, 55, 80]
+              Mejor: 80
+          - name: Muchas puntuaciones
+            input: "5\n3\n9\n1\n7\n2\n8\n-1\n"
+            expected: |
+              Puntuaciones: [1, 2, 3, 5, 7, 8, 9]
+              Mejor: 9
+            hidden: true
+          - name: Ninguna
+            input: "-1\n"
+            expected: "Puntuaciones: []"
+            hidden: true
+
+  - id: matrices
+    title: Arrays bidimensionales (matrices)
+    summary: Tablas de filas y columnas, recorrido con bucles anidados y matrices irregulares.
+    minutes: 18
+    content: |
+      ## Declaración
+
+      Una **matriz** es un array en el que cada posición se identifica con **dos índices**: fila y columna.
+
+      ```java
+      int[][] ventas = new int[10][5];      // 10 filas (ciudades) x 5 columnas (ventas)
+      double[][] notas = new double[30][3];
+      String[][] ciudades = new String[10][5];
+      ```
+
+      Inicialización con valores:
+
+      ```java
+      int[][] matriz = {
+          {1, 2, 3, 4, 5},
+          {6, 7, 8, 9, 10},
+          {11, 12, 13, 14, 15}
+      };
+      ```
+
+      ## Acceso y length
+
+      - `matriz[fila][columna]` → `matriz[1][2]` vale `8`.
+      - `matriz.length` → número de **filas** (3).
+      - `matriz[0].length` → número de **columnas** de la fila 0 (5).
+
+      ## Recorrido con bucles anidados
+
+      El bucle externo recorre las filas; el interno, los elementos de **la fila actual**:
+
+      ```java
+      int[][] matriz = {{1, 4, 5}, {6, 7, 2}, {8, 3, 8}};
+      for (int fila = 0; fila < matriz.length; fila++) {
+          for (int columna = 0; columna < matriz[fila].length; columna++) {
+              System.out.print(matriz[fila][columna] + " ");
+          }
+          System.out.println();
+      }
+      ```
+
+      ```text
+      1 4 5
+      6 7 2
+      8 3 8
+      ```
+
+      ## for-each y Arrays.toString con matrices
+
+      ```java
+      for (int[] fila : matriz) {
+          System.out.println(Arrays.toString(fila));
+      }
+      ```
+
+      ## Matrices irregulares
+
+      Cada fila puede tener un tamaño distinto (por eso se usa `matriz[fila].length` y no un número fijo):
+
+      ```java
+      int[][] b = {{1, 2, 3}, {4, 5, 6, 7}, {8, 9}};   // b[2][2] no existe
+
+      int[][] c = new int[3][];
+      c[0] = new int[3];
+      c[1] = new int[4];
+      c[2] = new int[2];
+      ```
+
+      ## Operaciones típicas
+
+      ```java
+      // Suma de cada fila
+      for (int f = 0; f < m.length; f++) {
+          int suma = 0;
+          for (int c = 0; c < m[f].length; c++) {
+              suma += m[f][c];
+          }
+          System.out.println("Fila " + f + ": " + suma);
+      }
+
+      // Diagonal principal (matriz cuadrada): posiciones donde fila == columna
+      int diagonal = 0;
+      for (int i = 0; i < m.length; i++) {
+          diagonal += m[i][i];
+      }
+      ```
+    quiz:
+      - question: En `int[][] m = new int[4][6];`, ¿cuánto vale `m.length`?
+        options: ["6", "4", "24", "10"]
+        answer: 1
+        explanation: m.length es el número de filas.
+      - question: ¿Qué valor tiene `m[1][0]`?
+        code: int[][] m = {{3, 8}, {5, 2}, {7, 1}};
+        options: ["8", "5", "3", "7"]
+        answer: 1
+        explanation: Fila 1 es {5, 2}; columna 0 es 5.
+    exercises:
+      - id: matrices-1
+        title: Suma de filas y columnas
+        difficulty: media
+        statement: |
+          Pide el número de filas y de columnas, rellena una matriz de enteros (por filas) y muestra la suma de cada fila y de cada columna:
+
+          ```text
+          Fila 1: 6
+          Fila 2: 15
+          Columna 1: 5
+          Columna 2: 7
+          Columna 3: 9
+          ```
+        starterCode: |
+          package ArraysMatrices;
+
+          import java.io.*;
+
+          public class Ejercicio4 {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+
+              }
+
+          }
+        solution: |
+          package ArraysMatrices;
+
+          import java.io.*;
+
+          public class Ejercicio4 {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+
+                  System.out.println("Número de filas");
+                  int filas = Integer.parseInt(leer.readLine());
+                  System.out.println("Número de columnas");
+                  int columnas = Integer.parseInt(leer.readLine());
+                  int[][] matriz = new int[filas][columnas];
+
+                  for (int f = 0; f < filas; f++) {
+                      for (int c = 0; c < columnas; c++) {
+                          System.out.println("Valor [" + f + "][" + c + "]");
+                          matriz[f][c] = Integer.parseInt(leer.readLine());
+                      }
+                  }
+
+                  for (int f = 0; f < filas; f++) {
+                      int suma = 0;
+                      for (int c = 0; c < columnas; c++) {
+                          suma += matriz[f][c];
+                      }
+                      System.out.println("Fila " + (f + 1) + ": " + suma);
+                  }
+
+                  for (int c = 0; c < columnas; c++) {
+                      int suma = 0;
+                      for (int f = 0; f < filas; f++) {
+                          suma += matriz[f][c];
+                      }
+                      System.out.println("Columna " + (c + 1) + ": " + suma);
+                  }
+              }
+          }
+        hints:
+          - Para sumar columnas, el bucle externo recorre las columnas y el interno las filas.
+        tests:
+          - name: 2x3
+            input: "2\n3\n1\n2\n3\n4\n5\n6\n"
+            expected: |
+              Fila 1: 6
+              Fila 2: 15
+              Columna 1: 5
+              Columna 2: 7
+              Columna 3: 9
+          - name: 3x2
+            input: "3\n2\n1\n1\n2\n2\n3\n-3\n"
+            expected: |
+              Fila 1: 2
+              Fila 2: 4
+              Fila 3: 0
+              Columna 1: 6
+              Columna 2: 0
+            hidden: true
+      - id: matrices-2
+        title: Matriz traspuesta
+        difficulty: dificil
+        statement: |
+          La matriz `int[][] m = {{1, 2, 3}, {4, 5, 6}}` ya está declarada. Crea un método `int[][] traspuesta(int[][] m)` que devuelva su **traspuesta** (las filas pasan a ser columnas) y otro `void mostrar(int[][] m)` que imprima la matriz fila a fila con los números separados por un espacio:
+
+          ```text
+          1 4
+          2 5
+          3 6
+          ```
+        starterCode: |
+          package ArraysMatrices;
+
+          public class Ejercicio5 {
+
+              public static void main(String[] args) {
+                  int[][] m = {{1, 2, 3}, {4, 5, 6}};
+
+              }
+
+          }
+        solution: |
+          package ArraysMatrices;
+
+          public class Ejercicio5 {
+
+              public static void main(String[] args) {
+                  int[][] m = {{1, 2, 3}, {4, 5, 6}};
+                  mostrar(traspuesta(m));
+              }
+
+              public static int[][] traspuesta(int[][] m) {
+                  int[][] t = new int[m[0].length][m.length];
+                  for (int f = 0; f < m.length; f++) {
+                      for (int c = 0; c < m[f].length; c++) {
+                          t[c][f] = m[f][c];
+                      }
+                  }
+                  return t;
+              }
+
+              public static void mostrar(int[][] m) {
+                  for (int f = 0; f < m.length; f++) {
+                      for (int c = 0; c < m[f].length; c++) {
+                          System.out.print(m[f][c]);
+                          if (c < m[f].length - 1) {
+                              System.out.print(" ");
+                          }
+                      }
+                      System.out.println();
+                  }
+              }
+          }
+        hints:
+          - "Si m tiene F filas y C columnas, la traspuesta tiene C filas y F columnas: `new int[m[0].length][m.length]`."
+          - "`t[c][f] = m[f][c];`"
+        tests:
+          - name: Traspuesta 2x3
+            expected: |
+              1 4
+              2 5
+              3 6
+            match: exact

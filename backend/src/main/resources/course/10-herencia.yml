@@ -1,0 +1,536 @@
+id: herencia
+title: Herencia, polimorfismo e interfaces
+description: Reutiliza código con extends, redefine comportamiento y programa contra abstracciones.
+icon: network
+level: Avanzado
+lessons:
+  - id: herencia-basica
+    title: Herencia con extends
+    summary: Superclase, subclase, super y sobrescritura de métodos.
+    minutes: 18
+    content: |
+      ## ¿Qué es la herencia?
+
+      La **herencia** permite crear una clase nueva (**subclase**) a partir de otra existente (**superclase**), **heredando** sus atributos y métodos. Se expresa con `extends` y responde a la relación **"es un"**: un `Perro` **es un** `Animal`.
+
+      ```java
+      class Animal {
+          protected String nombre;
+
+          public Animal(String nombre) {
+              this.nombre = nombre;
+          }
+
+          public String hablar() {
+              return "...";
+          }
+
+          public String presentarse() {
+              return "Soy " + nombre + " y digo " + hablar();
+          }
+      }
+
+      class Perro extends Animal {
+          public Perro(String nombre) {
+              super(nombre);            // llama al constructor del padre
+          }
+
+          @Override
+          public String hablar() {      // sobrescribe el método heredado
+              return "¡Guau!";
+          }
+      }
+      ```
+
+      ```java
+      Perro p = new Perro("Toby");
+      System.out.println(p.presentarse());   // Soy Toby y digo ¡Guau!
+      ```
+
+      ## Claves
+
+      - Java solo permite **herencia simple**: una clase solo puede tener **un padre**.
+      - `super(...)` llama al constructor de la superclase y debe ser **la primera instrucción** del constructor.
+      - `super.metodo()` llama a la versión del padre de un método sobrescrito.
+      - `protected` permite que las subclases accedan al atributo.
+      - `@Override` le pide al compilador que compruebe que de verdad estás sobrescribiendo un método (si te equivocas en el nombre, avisa).
+      - Todas las clases heredan, en última instancia, de `Object` (por eso todas tienen `toString`, `equals`...).
+
+      ## Reutilizar la versión del padre
+
+      ```java
+      class Empleado {
+          protected double sueldoBase;
+          public double sueldo() { return sueldoBase; }
+      }
+
+      class Jefe extends Empleado {
+          private double plus;
+          @Override
+          public double sueldo() {
+              return super.sueldo() + plus;
+          }
+      }
+      ```
+    quiz:
+      - question: ¿Cuántas superclases directas puede tener una clase en Java?
+        options: ["Ninguna", "Una", "Dos", "Ilimitadas"]
+        answer: 1
+        explanation: Java solo admite herencia simple de clases.
+      - question: ¿Dónde debe ir la llamada a `super(...)` en un constructor?
+        options: ["Al final", "En cualquier sitio", "Como primera instrucción", "Fuera del constructor"]
+        answer: 2
+        explanation: super(...) debe ser la primera sentencia del constructor.
+    exercises:
+      - id: herencia-1
+        title: Empleados y jefes
+        difficulty: media
+        statement: |
+          Completa la jerarquía:
+
+          - `Empleado` con atributos `protected` `nombre` y `sueldoBase`, constructor, método `double sueldo()` que devuelve el sueldo base y `toString()` que devuelve `nombre: sueldo €` usando `sueldo()`.
+          - `Jefe extends Empleado` con un atributo `plus`. Su constructor recibe nombre, sueldo base y plus, y llama a `super`. Sobrescribe `sueldo()` para devolver `super.sueldo() + plus`.
+
+          El `main` ya está escrito. Salida esperada:
+
+          ```text
+          Lucía: 1500.0 €
+          Marcos: 2300.0 €
+          ```
+        starterCode: |
+          package Herencia;
+
+          public class Ejercicio1 {
+
+              public static void main(String[] args) {
+                  Empleado e = new Empleado("Lucía", 1500);
+                  Jefe j = new Jefe("Marcos", 1800, 500);
+                  System.out.println(e);
+                  System.out.println(j);
+              }
+          }
+
+          class Empleado {
+
+          }
+
+          class Jefe extends Empleado {
+
+          }
+        solution: |
+          package Herencia;
+
+          public class Ejercicio1 {
+
+              public static void main(String[] args) {
+                  Empleado e = new Empleado("Lucía", 1500);
+                  Jefe j = new Jefe("Marcos", 1800, 500);
+                  System.out.println(e);
+                  System.out.println(j);
+              }
+          }
+
+          class Empleado {
+              protected String nombre;
+              protected double sueldoBase;
+
+              public Empleado(String nombre, double sueldoBase) {
+                  this.nombre = nombre;
+                  this.sueldoBase = sueldoBase;
+              }
+
+              public double sueldo() {
+                  return sueldoBase;
+              }
+
+              @Override
+              public String toString() {
+                  return nombre + ": " + sueldo() + " €";
+              }
+          }
+
+          class Jefe extends Empleado {
+              private double plus;
+
+              public Jefe(String nombre, double sueldoBase, double plus) {
+                  super(nombre, sueldoBase);
+                  this.plus = plus;
+              }
+
+              @Override
+              public double sueldo() {
+                  return super.sueldo() + plus;
+              }
+          }
+        hints:
+          - Si `toString` llama a `sueldo()`, en un `Jefe` se ejecutará la versión sobrescrita automáticamente.
+        tests:
+          - name: Salida
+            expected: |
+              Lucía: 1500.0 €
+              Marcos: 2300.0 €
+            match: exact
+
+  - id: polimorfismo-abstractas
+    title: Polimorfismo y clases abstractas
+    summary: Una referencia del padre, muchos comportamientos distintos.
+    minutes: 18
+    content: |
+      ## Polimorfismo
+
+      Una variable del tipo de la **superclase** puede guardar objetos de **cualquier subclase**. Al llamar a un método, se ejecuta la versión **del objeto real**:
+
+      ```java
+      Animal[] animales = { new Perro("Toby"), new Gato("Misi"), new Perro("Rex") };
+      for (Animal a : animales) {
+          System.out.println(a.hablar());     // ¡Guau! ¡Miau! ¡Guau!
+      }
+      ```
+
+      Esto permite escribir código general que funciona con tipos que aún no existen.
+
+      ## Clases abstractas
+
+      A veces la superclase **no tiene sentido por sí sola**: ¿cuál es el área de una "figura" genérica? Se declara `abstract`:
+
+      ```java
+      abstract class Figura {
+          protected String nombre;
+
+          public Figura(String nombre) {
+              this.nombre = nombre;
+          }
+
+          public abstract double area();       // sin cuerpo: las subclases DEBEN implementarlo
+
+          public String describir() {
+              return nombre + " de área " + area();
+          }
+      }
+
+      class Circulo extends Figura {
+          private double radio;
+
+          public Circulo(double radio) {
+              super("Círculo");
+              this.radio = radio;
+          }
+
+          @Override
+          public double area() {
+              return Math.PI * radio * radio;
+          }
+      }
+      ```
+
+      - No se pueden crear objetos de una clase abstracta: `new Figura(...)` da error.
+      - Una subclase concreta **está obligada** a implementar todos los métodos abstractos.
+
+      ## instanceof y casting
+
+      ```java
+      if (a instanceof Perro p) {      // comprueba el tipo y lo convierte (Java 16+)
+          p.traerPelota();
+      }
+      ```
+    quiz:
+      - question: ¿Se puede hacer `new` de una clase abstracta?
+        options: ["Sí, siempre", "No", "Solo si no tiene métodos abstractos", "Solo desde main"]
+        answer: 1
+        explanation: Las clases abstractas no se pueden instanciar; se usan como base de otras.
+      - question: Con `Animal a = new Perro("Toby");`, `a.hablar()` ejecuta...
+        options: ["La versión de Animal", "La versión de Perro", "Ambas", "Da error"]
+        answer: 1
+        explanation: Se ejecuta el método del objeto real (enlace dinámico).
+    exercises:
+      - id: herencia-2
+        title: Figuras geométricas
+        difficulty: dificil
+        statement: |
+          Crea la clase abstracta `Figura` con el método abstracto `double area()` y el método `String getNombre()`. Crea `Circulo` (radio), `Rectangulo` (base, altura) y `Triangulo` (base, altura).
+
+          El `main` ya crea un array `Figura[]`. Recórrelo y muestra cada figura con 2 decimales, y al final la figura de mayor área:
+
+          ```text
+          Círculo: 12.57
+          Rectángulo: 15.00
+          Triángulo: 6.00
+          Mayor: Rectángulo
+          ```
+        starterCode: |
+          package Herencia;
+
+          public class Ejercicio2 {
+
+              public static void main(String[] args) {
+                  Figura[] figuras = {
+                      new Circulo(2),
+                      new Rectangulo(5, 3),
+                      new Triangulo(4, 3)
+                  };
+
+              }
+          }
+
+          abstract class Figura {
+
+          }
+        solution: |
+          package Herencia;
+
+          public class Ejercicio2 {
+
+              public static void main(String[] args) {
+                  Figura[] figuras = {
+                      new Circulo(2),
+                      new Rectangulo(5, 3),
+                      new Triangulo(4, 3)
+                  };
+
+                  Figura mayor = figuras[0];
+                  for (Figura f : figuras) {
+                      System.out.printf("%s: %.2f%n", f.getNombre(), f.area());
+                      if (f.area() > mayor.area()) {
+                          mayor = f;
+                      }
+                  }
+                  System.out.println("Mayor: " + mayor.getNombre());
+              }
+          }
+
+          abstract class Figura {
+              private String nombre;
+
+              public Figura(String nombre) {
+                  this.nombre = nombre;
+              }
+
+              public String getNombre() {
+                  return nombre;
+              }
+
+              public abstract double area();
+          }
+
+          class Circulo extends Figura {
+              private double radio;
+
+              public Circulo(double radio) {
+                  super("Círculo");
+                  this.radio = radio;
+              }
+
+              @Override
+              public double area() {
+                  return Math.PI * radio * radio;
+              }
+          }
+
+          class Rectangulo extends Figura {
+              private double base;
+              private double altura;
+
+              public Rectangulo(double base, double altura) {
+                  super("Rectángulo");
+                  this.base = base;
+                  this.altura = altura;
+              }
+
+              @Override
+              public double area() {
+                  return base * altura;
+              }
+          }
+
+          class Triangulo extends Figura {
+              private double base;
+              private double altura;
+
+              public Triangulo(double base, double altura) {
+                  super("Triángulo");
+                  this.base = base;
+                  this.altura = altura;
+              }
+
+              @Override
+              public double area() {
+                  return base * altura / 2;
+              }
+          }
+        hints:
+          - Cada subclase pasa su nombre a la superclase con `super("Círculo")`.
+          - '`System.out.printf("%s: %.2f%n", f.getNombre(), f.area());`'
+        tests:
+          - name: Salida
+            expected: |
+              Círculo: 12.57
+              Rectángulo: 15.00
+              Triángulo: 6.00
+              Mayor: Rectángulo
+            match: exact
+
+  - id: interfaces
+    title: Interfaces
+    summary: Contratos que cualquier clase puede cumplir.
+    minutes: 14
+    content: |
+      ## ¿Qué es una interfaz?
+
+      Una **interfaz** es un **contrato**: una lista de métodos que una clase se compromete a implementar. Responde a la relación **"puede hacer"**.
+
+      ```java
+      interface Pagable {
+          double calcularPago();
+      }
+
+      class Factura implements Pagable {
+          private double importe;
+
+          public Factura(double importe) {
+              this.importe = importe;
+          }
+
+          @Override
+          public double calcularPago() {
+              return importe * 1.21;
+          }
+      }
+
+      class Nomina implements Pagable {
+          private double sueldo;
+
+          public Nomina(double sueldo) {
+              this.sueldo = sueldo;
+          }
+
+          @Override
+          public double calcularPago() {
+              return sueldo;
+          }
+      }
+      ```
+
+      Una `Factura` y una `Nomina` no tienen nada en común salvo que **se pueden pagar**. Gracias a la interfaz se pueden tratar igual:
+
+      ```java
+      Pagable[] pagos = { new Factura(100), new Nomina(1200) };
+      double total = 0;
+      for (Pagable p : pagos) {
+          total += p.calcularPago();
+      }
+      ```
+
+      ## Interfaz vs. clase abstracta
+
+      | | Clase abstracta | Interfaz |
+      |---|---|---|
+      | Relación | "es un" | "puede hacer" |
+      | Herencia | Solo una (`extends`) | Varias (`implements A, B`) |
+      | Atributos | Sí | Solo constantes |
+      | Constructores | Sí | No |
+
+      ```java
+      class Pato extends Animal implements Volador, Nadador { ... }
+      ```
+
+      ## Interfaces de Java muy usadas
+
+      - `Comparable<T>`: define el orden natural (`compareTo`) para que `Arrays.sort` y `Collections.sort` sepan ordenar tus objetos.
+      - `Runnable`, `Comparator<T>`, `Iterable<T>`...
+    quiz:
+      - question: ¿Cuántas interfaces puede implementar una clase?
+        options: ["Ninguna", "Solo una", "Varias", "Solo dos"]
+        answer: 2
+        explanation: Una clase puede implementar tantas interfaces como necesite.
+      - question: ¿Qué palabra se usa para que una clase cumpla una interfaz?
+        options: ["extends", "implements", "interface", "uses"]
+        answer: 1
+        explanation: implements indica que la clase implementa la interfaz.
+    exercises:
+      - id: interfaces-1
+        title: Pagos de una empresa
+        difficulty: media
+        statement: |
+          Crea la interfaz `Pagable` con el método `double calcularPago()`, y las clases:
+
+          - `Factura` (importe): paga el importe más un 21 % de IVA.
+          - `Nomina` (sueldo): paga el sueldo.
+
+          El `main` ya crea los pagos. Calcula el total con un for-each y muéstralo con 2 decimales:
+
+          ```text
+          Total a pagar: 2531.00 €
+          ```
+        starterCode: |
+          package Herencia;
+
+          public class Ejercicio3 {
+
+              public static void main(String[] args) {
+                  Pagable[] pagos = {
+                      new Factura(100),
+                      new Nomina(1200),
+                      new Factura(1000)
+                  };
+
+              }
+          }
+
+          interface Pagable {
+
+          }
+        solution: |
+          package Herencia;
+
+          public class Ejercicio3 {
+
+              public static void main(String[] args) {
+                  Pagable[] pagos = {
+                      new Factura(100),
+                      new Nomina(1200),
+                      new Factura(1000)
+                  };
+
+                  double total = 0;
+                  for (Pagable p : pagos) {
+                      total += p.calcularPago();
+                  }
+                  System.out.printf("Total a pagar: %.2f €%n", total);
+              }
+          }
+
+          interface Pagable {
+              double calcularPago();
+          }
+
+          class Factura implements Pagable {
+              private double importe;
+
+              public Factura(double importe) {
+                  this.importe = importe;
+              }
+
+              @Override
+              public double calcularPago() {
+                  return importe * 1.21;
+              }
+          }
+
+          class Nomina implements Pagable {
+              private double sueldo;
+
+              public Nomina(double sueldo) {
+                  this.sueldo = sueldo;
+              }
+
+              @Override
+              public double calcularPago() {
+                  return sueldo;
+              }
+          }
+        hints:
+          - Los métodos de una interfaz son públicos; en la clase deben implementarse con `public`.
+        tests:
+          - name: Total
+            expected: "Total a pagar: 2531.00 €"
+            match: exact

@@ -1,0 +1,763 @@
+id: excepciones
+title: Excepciones
+description: Detecta, captura, lanza y crea tus propias excepciones para que el programa no se rompa.
+icon: shield-alert
+level: Intermedio
+lessons:
+  - id: try-catch
+    title: Capturar excepciones con try/catch
+    summary: Checked y unchecked, la jerarquía Throwable y varios catch.
+    minutes: 18
+    content: |
+      ## Dos formas de tratar un error
+
+      Cuando prevés que una parte del código puede fallar tienes dos opciones:
+
+      1. **Evitar** que el error ocurra con un `if`:
+
+      ```java
+      if (divisor != 0) {
+          cociente = dividendo / divisor;
+      } else {
+          System.out.println("ERROR");
+      }
+      ```
+
+      2. **Manejar** el error cuando ocurra. Para eso Java tiene las **excepciones**: cuando algo va mal, Java crea un objeto excepción y lo **lanza**. Si nadie lo captura, el programa termina con un mensaje en rojo.
+
+      ## Checked y unchecked
+
+      | Tipo | Hereda de | ¿Obligatorio tratarla? | Ejemplos |
+      |------|-----------|------------------------|----------|
+      | **Verificadas (checked)** | `Exception` | Sí, en tiempo de compilación | `IOException`, `FileNotFoundException` |
+      | **No verificadas (unchecked)** | `RuntimeException` | No | `ArithmeticException`, `NumberFormatException`, `NullPointerException`, `ArrayIndexOutOfBoundsException`, `StringIndexOutOfBoundsException` |
+
+      Por eso escribimos `throws IOException` en `main`: `readLine()` lanza una excepción **checked** y Java nos obliga a tratarla.
+
+      ## La clase Throwable
+
+      Todas las excepciones heredan de `Throwable`, que tiene dos ramas:
+
+      ```text
+      Throwable
+      ├── Error            → problemas graves de la JVM (StackOverflowError, OutOfMemoryError)
+      └── Exception        → errores que se pueden manejar
+          ├── IOException ...                     (checked)
+          └── RuntimeException                    (unchecked)
+              ├── ArithmeticException
+              ├── NumberFormatException
+              └── ...
+      ```
+
+      ## try / catch
+
+      ```java
+      try {
+          int num = Integer.parseInt("hola");   // lanza NumberFormatException
+          System.out.println(num);              // no se ejecuta
+      } catch (NumberFormatException e) {
+          System.out.println("El formato del número es incorrecto");
+      }
+      System.out.println("El programa sigue");
+      ```
+
+      - En `try` va el código que **puede** fallar.
+      - Si se lanza una excepción, se salta el resto del `try` y se ejecuta el `catch` **del tipo adecuado**.
+      - Después, el programa **continúa con normalidad**.
+
+      ## Varios catch
+
+      ```java
+      try {
+          System.out.println("Introduce un número entero");
+          int num1 = Integer.parseInt(leer.readLine());   // NumberFormatException
+          System.out.println(100 / num1);                 // ArithmeticException
+      } catch (ArithmeticException e) {
+          System.out.println("Error aritmético: " + e.getMessage());
+      } catch (NumberFormatException e) {
+          System.out.println("Error de formato numérico: " + e.getMessage());
+      } catch (IOException e) {
+          System.out.println("Error de entrada/salida: " + e.getMessage());
+      }
+      ```
+
+      - `e.getMessage()` devuelve una descripción del error.
+      - `e.printStackTrace()` muestra la traza completa (útil para depurar).
+      - `catch (Exception e)` captura **cualquier** excepción. Si lo usas, ponlo **el último**: los catch se comprueban en orden.
+
+      ## Volver a pedir un dato mal introducido
+
+      El patrón que usarás constantemente: un bucle que se repite **hasta que el dato sea correcto**.
+
+      ```java
+      int num = 0;
+      boolean valido = false;
+      do {
+          try {
+              System.out.println("Introduce un número entero");
+              num = Integer.parseInt(leer.readLine());
+              valido = true;
+          } catch (NumberFormatException e) {
+              System.out.println("Debes introducir un número entero");
+          }
+      } while (!valido);
+      ```
+    quiz:
+      - question: ¿De qué clase heredan las excepciones no verificadas (unchecked)?
+        options: ["Error", "IOException", "RuntimeException", "Throwable directamente"]
+        answer: 2
+        explanation: Las unchecked heredan de RuntimeException y no es obligatorio tratarlas.
+      - question: ¿Qué excepción lanza `Integer.parseInt("doce")`?
+        options: ["ArithmeticException", "NumberFormatException", "IOException", "NullPointerException"]
+        answer: 1
+        explanation: parseInt lanza NumberFormatException cuando el texto no es un número válido.
+      - question: Si se lanza una excepción en mitad del try, ¿qué pasa con las líneas siguientes del try?
+        options: ["Se ejecutan igualmente", "Se saltan y se pasa al catch correspondiente", "Se ejecutan después del catch", "El programa termina siempre"]
+        answer: 1
+        explanation: El flujo salta directamente al catch que coincide con el tipo de la excepción.
+    exercises:
+      - id: excepciones-1
+        title: División segura
+        difficulty: media
+        statement: |
+          Pide dos números enteros y muestra el resultado de dividirlos (división entera):
+
+          ```text
+          Resultado: 3
+          ```
+
+          - Si el usuario escribe algo que no es un número, muestra `Debes introducir un número entero` y **vuelve a pedir ese número**.
+          - Si el divisor es 0, captura la `ArithmeticException` y muestra `No se puede dividir entre cero`.
+        starterCode: |
+          package Excepciones;
+
+          import java.io.*;
+
+          public class Ejercicio1 {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+
+              }
+
+          }
+        solution: |
+          package Excepciones;
+
+          import java.io.*;
+
+          public class Ejercicio1 {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+
+                  int dividendo = pedirEntero(leer, "Introduce el dividendo");
+                  int divisor = pedirEntero(leer, "Introduce el divisor");
+
+                  try {
+                      System.out.println("Resultado: " + (dividendo / divisor));
+                  } catch (ArithmeticException e) {
+                      System.out.println("No se puede dividir entre cero");
+                  }
+              }
+
+              public static int pedirEntero(BufferedReader leer, String mensaje) throws IOException {
+                  while (true) {
+                      try {
+                          System.out.println(mensaje);
+                          return Integer.parseInt(leer.readLine());
+                      } catch (NumberFormatException e) {
+                          System.out.println("Debes introducir un número entero");
+                      }
+                  }
+              }
+          }
+        hints:
+          - Haz un método `pedirEntero` con un bucle que solo termine cuando `parseInt` funcione.
+          - La división va en otro `try` que capture `ArithmeticException`.
+        tests:
+          - name: División normal
+            input: "17\n5\n"
+            expected: "Resultado: 3"
+          - name: Divisor cero
+            input: "8\n0\n"
+            expected: No se puede dividir entre cero
+          - name: Texto en lugar de número
+            input: "hola\n20\ntres\n4\n"
+            expected: |
+              Debes introducir un número entero
+              Debes introducir un número entero
+              Resultado: 5
+          - name: Decimal no válido
+            input: "7.5\n15\n-3\n"
+            expected: |
+              Debes introducir un número entero
+              Resultado: -5
+            hidden: true
+      - id: excepciones-2
+        title: Letra en una posición
+        difficulty: media
+        statement: |
+          Pide una palabra y una posición, y muestra el carácter que hay en esa posición:
+
+          ```text
+          En la posición 2 está la letra v
+          ```
+
+          - Si la posición no es un número, muestra `La posición debe ser un número` y vuelve a pedirla.
+          - Si la posición no existe en la palabra, captura `StringIndexOutOfBoundsException` y muestra `La posición 9 no existe en la palabra`.
+        starterCode: |
+          package Excepciones;
+
+          import java.io.*;
+
+          public class Ejercicio2 {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+
+              }
+
+          }
+        solution: |
+          package Excepciones;
+
+          import java.io.*;
+
+          public class Ejercicio2 {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+
+                  System.out.println("Introduce una palabra");
+                  String palabra = leer.readLine();
+
+                  int posicion = 0;
+                  boolean valido = false;
+                  do {
+                      try {
+                          System.out.println("Introduce una posición");
+                          posicion = Integer.parseInt(leer.readLine());
+                          valido = true;
+                      } catch (NumberFormatException e) {
+                          System.out.println("La posición debe ser un número");
+                      }
+                  } while (!valido);
+
+                  try {
+                      System.out.println("En la posición " + posicion + " está la letra " + palabra.charAt(posicion));
+                  } catch (StringIndexOutOfBoundsException e) {
+                      System.out.println("La posición " + posicion + " no existe en la palabra");
+                  }
+              }
+          }
+        hints:
+          - "`charAt` lanza `StringIndexOutOfBoundsException` si la posición es negativa o >= length()."
+        tests:
+          - name: Posición válida
+            input: "Java\n2\n"
+            expected: En la posición 2 está la letra v
+          - name: Fuera de rango
+            input: "Java\n9\n"
+            expected: La posición 9 no existe en la palabra
+          - name: Texto como posición
+            input: "Programa\ndos\n0\n"
+            expected: |
+              La posición debe ser un número
+              En la posición 0 está la letra P
+            hidden: true
+          - name: Negativa
+            input: "Hola\n-1\n"
+            expected: La posición -1 no existe en la palabra
+            hidden: true
+
+  - id: finally-throw
+    title: finally, throw y throws
+    summary: Código que se ejecuta siempre, lanzar excepciones y propagarlas.
+    minutes: 16
+    content: |
+      ## finally
+
+      El bloque `finally` se ejecuta **siempre** que el `try` haya empezado: haya excepción o no, y aunque ningún `catch` la capture.
+
+      ```java
+      try {
+          int a = 1 / 0;
+          System.out.println(a);
+      } catch (ArithmeticException e) {
+          System.out.println("Error");
+      } finally {
+          System.out.println("Fin del programa");
+      }
+      System.out.println("Esto se muestra");
+      ```
+
+      Si la excepción **no** coincide con ningún catch, se ejecuta el `finally` y después la excepción se propaga (el código posterior **no** se ejecuta). Se usa para liberar recursos: cerrar ficheros, conexiones...
+
+      ## Flujo de ejecución
+
+      ```java
+      //bloque1
+      try {
+          //bloque2
+      } catch (ArithmeticException e) {
+          //bloque3
+      } finally {
+          //bloque4
+      }
+      //bloque5
+      ```
+
+      | Situación | Bloques ejecutados |
+      |-----------|--------------------|
+      | Sin excepciones | 1 → 2 → 4 → 5 |
+      | ArithmeticException en el bloque 2 | 1 → 2* → 3 → 4 → 5 |
+      | Otra excepción en el bloque 2 | 1 → 2* → 4 (y se propaga) |
+
+      ## throw: lanzar una excepción
+
+      Con `throw` lanzas tú mismo una excepción cuando detectas una situación no válida:
+
+      ```java
+      if (minutos < 0 || minutos >= 60) {
+          throw new IllegalArgumentException("Valor fuera de rango, de 0 a 59");
+      }
+      ```
+
+      Al ejecutar `throw` se sale inmediatamente del bloque y Java busca un `catch` adecuado, subiendo por los métodos que se han llamado hasta llegar a `main`. Si nadie la captura, el programa termina.
+
+      ## throws: propagar
+
+      En la cabecera indicas qué excepciones **checked** puede lanzar el método, para que las trate quien lo llame:
+
+      ```java
+      // Propaga la excepción hacia arriba
+      public static int leerEntero(BufferedReader leer) throws IOException {
+          return Integer.parseInt(leer.readLine());
+      }
+
+      // La captura dentro y no la propaga
+      public static String leerTexto(BufferedReader leer) {
+          try {
+              return leer.readLine();
+          } catch (IOException e) {
+              return "";
+          }
+      }
+      ```
+
+      ## Ejemplo completo
+
+      ```java
+      public static void dividir(int n, int m) {
+          if (m == 0) {
+              throw new ArithmeticException("El divisor no puede ser 0");
+          }
+          System.out.println(n + "/" + m + "=" + (n / m));
+      }
+
+      public static void main(String[] args) {
+          try {
+              dividir(3, 0);
+          } catch (ArithmeticException e) {
+              System.out.println("Capturando excepción en el main: " + e.getMessage());
+          }
+      }
+      ```
+    quiz:
+      - question: ¿Cuándo se ejecuta el bloque finally?
+        options: ["Solo si hay excepción", "Solo si no hay excepción", "Siempre que se haya entrado en el try", "Nunca si hay un catch"]
+        answer: 2
+        explanation: finally se ejecuta siempre, se produzca o no la excepción.
+      - question: ¿Qué palabra se usa para lanzar una excepción?
+        options: ["throws", "throw", "catch", "raise"]
+        answer: 1
+        explanation: "`throw` lanza; `throws` se escribe en la cabecera para declarar que un método puede lanzarla."
+    exercises:
+      - id: excepciones-3
+        title: Validar edad con IllegalArgumentException
+        difficulty: media
+        statement: |
+          Crea un método `void validarEdad(int edad)` que lance `IllegalArgumentException` con el mensaje:
+
+          - `La edad no puede ser negativa` si es menor que 0.
+          - `La edad no puede ser mayor que 120` si es mayor que 120.
+
+          El `main` pide la edad, llama al método y captura la excepción mostrando `Error: <mensaje>`. Si es válida muestra `Edad válida: X`. Pase lo que pase, al final debe mostrarse `Programa finalizado` (usa `finally`).
+        starterCode: |
+          package Excepciones;
+
+          import java.io.*;
+
+          public class Ejercicio3 {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+
+              }
+
+          }
+        solution: |
+          package Excepciones;
+
+          import java.io.*;
+
+          public class Ejercicio3 {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+
+                  System.out.println("Introduce tu edad");
+                  int edad = Integer.parseInt(leer.readLine());
+
+                  try {
+                      validarEdad(edad);
+                      System.out.println("Edad válida: " + edad);
+                  } catch (IllegalArgumentException e) {
+                      System.out.println("Error: " + e.getMessage());
+                  } finally {
+                      System.out.println("Programa finalizado");
+                  }
+              }
+
+              public static void validarEdad(int edad) {
+                  if (edad < 0) {
+                      throw new IllegalArgumentException("La edad no puede ser negativa");
+                  }
+                  if (edad > 120) {
+                      throw new IllegalArgumentException("La edad no puede ser mayor que 120");
+                  }
+              }
+          }
+        hints:
+          - '`throw new IllegalArgumentException("mensaje");`'
+          - El mensaje se recupera con `e.getMessage()`.
+        tests:
+          - name: Válida
+            input: "30\n"
+            expected: |
+              Edad válida: 30
+              Programa finalizado
+          - name: Negativa
+            input: "-5\n"
+            expected: |
+              Error: La edad no puede ser negativa
+              Programa finalizado
+          - name: Demasiado alta
+            input: "121\n"
+            expected: |
+              Error: La edad no puede ser mayor que 120
+              Programa finalizado
+            hidden: true
+          - name: Límite 0
+            input: "0\n"
+            expected: "Edad válida: 0"
+            hidden: true
+
+  - id: excepciones-propias
+    title: Excepciones propias
+    summary: Crea tus excepciones para representar los errores de tu programa.
+    minutes: 16
+    content: |
+      ## ¿Para qué?
+
+      Además de las excepciones de Java, puedes crear las tuyas con el nombre que quieras para representar **errores concretos de tu programa**. En un banco es mucho más claro lanzar `SaldoInsuficienteException` que una excepción genérica.
+
+      ## Cómo se crea
+
+      Una excepción propia es una clase pequeña que hereda de `RuntimeException` (unchecked) o de `Exception` (checked):
+
+      ```java
+      public class SaldoInsuficienteException extends RuntimeException {
+          public SaldoInsuficienteException(String mensaje) {
+              super(mensaje);
+          }
+      }
+      ```
+
+      - `extends RuntimeException` hace que se comporte como cualquier excepción unchecked: la puedes lanzar con `throw` y capturar con `catch`, sin obligación de declararla.
+      - El constructor recibe el mensaje y se lo pasa a la clase padre con `super(mensaje)`, para poder recuperarlo después con `getMessage()`.
+
+      Por ahora basta con copiar esta plantilla cambiando el nombre. Lo entenderás del todo en **POO**.
+
+      > En clase pondrías cada excepción en su **propio fichero** `.java`. En esta plataforma todo va en un único fichero, así que escribe la excepción **sin `public`**, debajo de tu clase principal.
+
+      ## Cómo se usa
+
+      ```java
+      public class Banco {
+
+          public static void main(String[] args) {
+              try {
+                  retirar(100, 150);
+              } catch (SaldoInsuficienteException e) {
+                  System.out.println("Error: " + e.getMessage());
+              }
+          }
+
+          public static void retirar(double saldo, double cantidad) {
+              if (cantidad > saldo) {
+                  throw new SaldoInsuficienteException("No hay saldo suficiente");
+              }
+              System.out.println("Retirada realizada correctamente");
+          }
+      }
+
+      class SaldoInsuficienteException extends RuntimeException {
+          public SaldoInsuficienteException(String mensaje) {
+              super(mensaje);
+          }
+      }
+      ```
+
+      ## ¿Checked o unchecked?
+
+      - **`RuntimeException` (unchecked):** cuando el error es una **regla de tu programa** que se ha incumplido (saldo insuficiente, nota fuera de rango, stock agotado). Es lo más habitual.
+      - **`Exception` (checked):** cuando el error depende de algo **externo** y quieres **obligar** a quien llama a tratarlo. El compilador exigirá `throws` en la cabecera o un `try/catch`.
+
+      ```java
+      class EntradaNoDisponibleException extends Exception {
+          public EntradaNoDisponibleException(String mensaje) {
+              super(mensaje);
+          }
+      }
+
+      public static void reservarAsiento(int libres) throws EntradaNoDisponibleException {
+          if (libres == 0) {
+              throw new EntradaNoDisponibleException("No quedan asientos libres");
+          }
+      }
+      ```
+
+      Sea cual sea el tipo, el mensaje debe **explicar claramente qué ha pasado**.
+    quiz:
+      - question: ¿De qué clase heredarías una excepción propia para una nota fuera de rango?
+        options: ["Error", "RuntimeException", "Throwable", "String"]
+        answer: 1
+        explanation: Es una regla de tu programa, así que lo habitual es una excepción unchecked.
+      - question: Si tu excepción extiende de `Exception`, ¿qué te obliga a hacer el compilador?
+        options: ["Nada", "Capturarla o declararla con throws", "Ponerla en otro paquete", "Llamarla desde main"]
+        answer: 1
+        explanation: Las excepciones checked deben capturarse o declararse con throws en la cabecera.
+    exercises:
+      - id: excepciones-4
+        title: Tienda con control de stock
+        difficulty: dificil
+        statement: |
+          Crea la excepción propia `StockInsuficienteException` (unchecked). El stock empieza en 0. Haz un menú que se repita hasta elegir 4:
+
+          ```text
+          1. Añadir stock
+          2. Vender unidades
+          3. Consultar stock
+          4. Salir
+          ```
+
+          - **1:** pide una cantidad y la suma. Muestra `Stock actualizado: X`.
+          - **2:** pide las unidades. Usa un método `int vender(int stock, int unidades)` que lance `StockInsuficienteException` con el mensaje `Stock insuficiente. Quedan X unidades` si no hay suficientes; si las hay, devuelve el nuevo stock y se muestra `Venta realizada. Stock: X`.
+          - **3:** muestra `Stock actual: X`.
+          - **4:** muestra `¡Hasta pronto!`.
+
+          El `main` captura la excepción, muestra su mensaje y **el programa continúa**.
+        starterCode: |
+          package Excepciones;
+
+          import java.io.*;
+
+          public class Ejercicio4 {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+                  int stock = 0;
+                  int opcion;
+
+              }
+
+          }
+        solution: |
+          package Excepciones;
+
+          import java.io.*;
+
+          public class Ejercicio4 {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+                  int stock = 0;
+                  int opcion;
+
+                  do {
+                      System.out.println("1. Añadir stock");
+                      System.out.println("2. Vender unidades");
+                      System.out.println("3. Consultar stock");
+                      System.out.println("4. Salir");
+                      opcion = Integer.parseInt(leer.readLine());
+
+                      switch (opcion) {
+                          case 1:
+                              System.out.println("Cantidad a añadir");
+                              stock += Integer.parseInt(leer.readLine());
+                              System.out.println("Stock actualizado: " + stock);
+                              break;
+                          case 2:
+                              System.out.println("Unidades a vender");
+                              int unidades = Integer.parseInt(leer.readLine());
+                              try {
+                                  stock = vender(stock, unidades);
+                                  System.out.println("Venta realizada. Stock: " + stock);
+                              } catch (StockInsuficienteException e) {
+                                  System.out.println(e.getMessage());
+                              }
+                              break;
+                          case 3:
+                              System.out.println("Stock actual: " + stock);
+                              break;
+                          case 4:
+                              System.out.println("¡Hasta pronto!");
+                              break;
+                          default:
+                              System.out.println("Opción no válida");
+                      }
+                  } while (opcion != 4);
+              }
+
+              public static int vender(int stock, int unidades) {
+                  if (unidades > stock) {
+                      throw new StockInsuficienteException("Stock insuficiente. Quedan " + stock + " unidades");
+                  }
+                  return stock - unidades;
+              }
+          }
+
+          class StockInsuficienteException extends RuntimeException {
+              public StockInsuficienteException(String mensaje) {
+                  super(mensaje);
+              }
+          }
+        hints:
+          - Escribe la clase de la excepción debajo de la clase principal, sin `public`.
+          - El `try/catch` va alrededor de la llamada a `vender`, dentro del `case 2`.
+        tests:
+          - name: Añadir y vender
+            input: "1\n10\n2\n4\n3\n4\n"
+            expected: |
+              Stock actualizado: 10
+              Venta realizada. Stock: 6
+              Stock actual: 6
+              ¡Hasta pronto!
+          - name: Sin stock suficiente
+            input: "1\n3\n2\n5\n3\n4\n"
+            expected: |
+              Stock insuficiente. Quedan 3 unidades
+              Stock actual: 3
+          - name: Vender todo
+            input: "1\n5\n2\n5\n2\n1\n4\n"
+            expected: |
+              Venta realizada. Stock: 0
+              Stock insuficiente. Quedan 0 unidades
+            hidden: true
+      - id: excepciones-5
+        title: Validador de contraseñas
+        difficulty: dificil
+        statement: |
+          Crea la excepción propia `ClaveInvalidaException` (unchecked) y un método `void validarClave(String clave)` que la lance indicando **el primer requisito que falla**, en este orden:
+
+          1. `Debe tener al menos 8 caracteres`
+          2. `Debe tener al menos una mayúscula`
+          3. `Debe tener al menos una minúscula`
+          4. `Debe tener al menos un número`
+
+          El `main` pide la contraseña; si no es válida muestra `Contraseña no válida: <mensaje>` y la vuelve a pedir. Cuando sea válida, muestra `Contraseña aceptada`.
+        starterCode: |
+          package Excepciones;
+
+          import java.io.*;
+
+          public class Ejercicio5 {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+
+              }
+
+          }
+        solution: |
+          package Excepciones;
+
+          import java.io.*;
+
+          public class Ejercicio5 {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+                  boolean valida = false;
+
+                  do {
+                      System.out.println("Introduce una contraseña");
+                      String clave = leer.readLine();
+                      try {
+                          validarClave(clave);
+                          valida = true;
+                          System.out.println("Contraseña aceptada");
+                      } catch (ClaveInvalidaException e) {
+                          System.out.println("Contraseña no válida: " + e.getMessage());
+                      }
+                  } while (!valida);
+              }
+
+              public static void validarClave(String clave) {
+                  boolean mayuscula = false;
+                  boolean minuscula = false;
+                  boolean numero = false;
+
+                  for (int i = 0; i < clave.length(); i++) {
+                      char c = clave.charAt(i);
+                      if (Character.isUpperCase(c)) {
+                          mayuscula = true;
+                      } else if (Character.isLowerCase(c)) {
+                          minuscula = true;
+                      } else if (Character.isDigit(c)) {
+                          numero = true;
+                      }
+                  }
+
+                  if (clave.length() < 8) {
+                      throw new ClaveInvalidaException("Debe tener al menos 8 caracteres");
+                  }
+                  if (!mayuscula) {
+                      throw new ClaveInvalidaException("Debe tener al menos una mayúscula");
+                  }
+                  if (!minuscula) {
+                      throw new ClaveInvalidaException("Debe tener al menos una minúscula");
+                  }
+                  if (!numero) {
+                      throw new ClaveInvalidaException("Debe tener al menos un número");
+                  }
+              }
+          }
+
+          class ClaveInvalidaException extends RuntimeException {
+              public ClaveInvalidaException(String mensaje) {
+                  super(mensaje);
+              }
+          }
+        hints:
+          - Recorre la contraseña con un `for` y usa `Character.isUpperCase`, `isLowerCase` e `isDigit`.
+          - Comprueba los requisitos en el orden indicado y lanza la excepción en el primero que falle.
+        tests:
+          - name: Válida a la primera
+            input: "JavaDaw2026\n"
+            expected: Contraseña aceptada
+          - name: Corta y luego válida
+            input: "Ab1\nSegura123\n"
+            expected: |
+              Contraseña no válida: Debe tener al menos 8 caracteres
+              Contraseña aceptada
+          - name: Todos los fallos
+            input: "abcdefgh1\nABCDEFGH1\nAbcdefghi\nAbcdefgh1\n"
+            expected: |
+              Contraseña no válida: Debe tener al menos una mayúscula
+              Contraseña no válida: Debe tener al menos una minúscula
+              Contraseña no válida: Debe tener al menos un número
+              Contraseña aceptada
+            hidden: true

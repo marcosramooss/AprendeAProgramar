@@ -1,0 +1,359 @@
+id: primeros-pasos
+title: Primeros pasos
+description: Qué es Java, cómo se ejecuta un programa y cómo mostrar información por pantalla.
+icon: rocket
+level: Básico
+lessons:
+  - id: que-es-java
+    title: ¿Qué es Java?
+    summary: JDK, JVM y el viaje de tu código desde el .java hasta la pantalla.
+    minutes: 8
+    content: |
+      ## Un lenguaje que se ejecuta en cualquier sitio
+
+      Java es un lenguaje de programación **compilado e interpretado**, **orientado a objetos** y **fuertemente tipado**. Se creó en 1995 con una idea clara: *write once, run anywhere* (escríbelo una vez, ejecútalo en cualquier sitio).
+
+      Hoy lo encuentras en aplicaciones empresariales, servidores, apps Android, sistemas bancarios y en casi cualquier ciclo de **DAM/DAW**.
+
+      ## Del código fuente al programa
+
+      Cuando programas en Java pasan tres cosas:
+
+      1. **Escribes** el código fuente en un fichero `.java`.
+      2. **Compilas** con `javac`, que traduce el código a **bytecode** (un fichero `.class`).
+      3. **Ejecutas** con `java`: la **JVM** (Máquina Virtual de Java) interpreta ese bytecode en tu sistema operativo.
+
+      ```text
+      Hola.java  ──javac──▶  Hola.class  ──java (JVM)──▶  "Hola, mundo"
+      ```
+
+      > El bytecode es el mismo en Windows, Linux o macOS. Lo que cambia es la JVM, que sabe "hablar" con cada sistema.
+
+      ## JDK, JRE y JVM
+
+      | Sigla | Qué es | Para qué la necesitas |
+      |-------|--------|-----------------------|
+      | **JVM** | Máquina virtual que ejecuta bytecode | Ejecutar programas |
+      | **JRE** | JVM + librerías estándar | Ejecutar programas (versiones antiguas) |
+      | **JDK** | JRE + compilador `javac` + herramientas | **Programar** en Java |
+
+      Para aprender necesitas el **JDK**. En esta plataforma no tienes que instalar nada: cada vez que pulsas **Ejecutar**, el servidor compila tu código con `javac` y lo ejecuta en una JVM real.
+
+      ## Características clave
+
+      - **Fuertemente tipado:** cada variable tiene un tipo (`int`, `String`...) y el compilador lo comprueba.
+      - **Orientado a objetos:** todo el código vive dentro de **clases**.
+      - **Gestión automática de memoria:** el *Garbage Collector* libera la memoria que ya no usas.
+      - **Sensible a mayúsculas:** `Main`, `main` y `MAIN` son tres nombres distintos.
+    quiz:
+      - question: ¿Qué programa traduce el código fuente `.java` a bytecode?
+        options: ["java", "javac", "JVM", "jar"]
+        answer: 1
+        explanation: "`javac` es el compilador. `java` lanza la JVM, que ejecuta el bytecode ya compilado."
+      - question: ¿Qué necesitas instalar para poder programar en Java en tu ordenador?
+        options: ["Solo la JVM", "El JRE", "El JDK", "Un navegador"]
+        answer: 2
+        explanation: El JDK incluye el compilador y las herramientas de desarrollo, además del entorno de ejecución.
+      - question: ¿Qué extensión tienen los ficheros de bytecode?
+        options: [".java", ".exe", ".class", ".byte"]
+        answer: 2
+        explanation: "`javac` genera un fichero `.class` por cada clase."
+
+  - id: hola-mundo
+    title: Tu primer programa
+    summary: La estructura mínima de un programa Java, paquete a paquete.
+    minutes: 12
+    content: |
+      ## Hola, mundo
+
+      Este es el programa más pequeño que puedes escribir en Java:
+
+      ```java
+      package PrimerosPasos;
+
+      public class Ejercicio1 {
+
+          public static void main(String[] args) {
+              System.out.println("¡Hola, mundo!");
+          }
+      }
+      ```
+
+      Vamos línea a línea:
+
+      - `package PrimerosPasos;` indica el **paquete** (la carpeta) al que pertenece la clase. Sirve para organizar el código. Es opcional, pero en clase lo usarás siempre.
+      - `public class Ejercicio1` declara una **clase pública**. El fichero **debe llamarse igual**: `Ejercicio1.java`.
+      - `public static void main(String[] args)` es el **método principal**: el punto donde empieza la ejecución. Escríbelo siempre igual.
+      - `System.out.println(...)` muestra un texto por pantalla y salta de línea.
+      - Cada instrucción termina en **punto y coma** `;`.
+      - Las **llaves** `{ }` delimitan bloques: la clase y el método.
+
+      ## Reglas de nombres
+
+      | Elemento | Convención | Ejemplo |
+      |----------|-----------|---------|
+      | Clase | `PascalCase` | `Ejercicio1`, `CuentaBancaria` |
+      | Método y variable | `camelCase` | `main`, `precioTotal` |
+      | Constante | `MAYUSCULAS` | `IVA`, `MAX_INTENTOS` |
+
+      ## Comentarios
+
+      Los comentarios no se ejecutan; sirven para explicar el código.
+
+      ```java
+      // Comentario de una línea
+
+      /*
+         Comentario de
+         varias líneas
+      */
+
+      /**
+       * Comentario de documentación (Javadoc)
+       */
+      ```
+
+      ## Errores típicos
+
+      - Olvidar el `;` → *';' expected*.
+      - Escribir `system.out.println` en minúscula → *cannot find symbol* (Java distingue mayúsculas).
+      - Dejar una llave sin cerrar → *reached end of file while parsing*.
+
+      Pruébalo: rompe el programa a propósito en el editor y mira cómo te avisa el compilador.
+    quiz:
+      - question: ¿Cómo debe llamarse el fichero que contiene `public class Calculadora`?
+        options: ["calculadora.java", "Calculadora.java", "Calculadora.class", "Cualquier nombre"]
+        answer: 1
+        explanation: El nombre del fichero debe coincidir exactamente (mayúsculas incluidas) con el de la clase pública.
+      - question: ¿Qué falta en esta línea?
+        code: System.out.println("Hola")
+        options: ["Las llaves", "El punto y coma final", "La palabra public", "Nada, es correcta"]
+        answer: 1
+        explanation: Toda instrucción en Java termina con `;`.
+    exercises:
+      - id: hola-mundo-1
+        title: Saluda al mundo
+        difficulty: facil
+        statement: |
+          Escribe un programa que muestre exactamente este texto:
+
+          ```text
+          ¡Hola, mundo!
+          ```
+        starterCode: |
+          package PrimerosPasos;
+
+          public class Ejercicio1 {
+
+              public static void main(String[] args) {
+                  // Escribe aquí tu código
+              }
+          }
+        solution: |
+          package PrimerosPasos;
+
+          public class Ejercicio1 {
+
+              public static void main(String[] args) {
+                  System.out.println("¡Hola, mundo!");
+              }
+          }
+        hints:
+          - Usa `System.out.println("...")`.
+          - No olvides el punto y coma al final.
+        tests:
+          - name: Muestra el saludo
+            expected: ¡Hola, mundo!
+            match: exact
+      - id: hola-mundo-2
+        title: Tarjeta de presentación
+        difficulty: facil
+        statement: |
+          Muestra una tarjeta de presentación en **tres líneas**, exactamente así:
+
+          ```text
+          Nombre: Ada Lovelace
+          Ciclo: DAW
+          Lenguaje favorito: Java
+          ```
+        starterCode: |
+          package PrimerosPasos;
+
+          public class Ejercicio2 {
+
+              public static void main(String[] args) {
+
+              }
+          }
+        solution: |
+          package PrimerosPasos;
+
+          public class Ejercicio2 {
+
+              public static void main(String[] args) {
+                  System.out.println("Nombre: Ada Lovelace");
+                  System.out.println("Ciclo: DAW");
+                  System.out.println("Lenguaje favorito: Java");
+              }
+          }
+        hints:
+          - Cada `println` escribe una línea y salta a la siguiente.
+        tests:
+          - name: Tarjeta completa
+            expected: |
+              Nombre: Ada Lovelace
+              Ciclo: DAW
+              Lenguaje favorito: Java
+            match: exact
+
+  - id: salida-por-pantalla
+    title: Mostrar datos por pantalla
+    summary: print, println, printf y secuencias de escape.
+    minutes: 12
+    content: |
+      ## print y println
+
+      - `System.out.println(x)` escribe `x` **y salta de línea**.
+      - `System.out.print(x)` escribe `x` **sin saltar** de línea.
+
+      ```java
+      System.out.print("Hola ");
+      System.out.print("a ");
+      System.out.println("todos");
+      System.out.println("Nueva línea");
+      ```
+
+      Salida:
+
+      ```text
+      Hola a todos
+      Nueva línea
+      ```
+
+      ## Concatenar con +
+
+      El operador `+` une textos (y textos con números):
+
+      ```java
+      System.out.println("Tengo " + 20 + " años");   // Tengo 20 años
+      System.out.println("2 + 3 = " + 2 + 3);         // 2 + 3 = 23  ¡cuidado!
+      System.out.println("2 + 3 = " + (2 + 3));       // 2 + 3 = 5
+      ```
+
+      > Java evalúa de izquierda a derecha: en cuanto aparece un `String`, el `+` pasa a concatenar. Usa paréntesis para sumar primero.
+
+      ## Secuencias de escape
+
+      | Secuencia | Significado |
+      |-----------|-------------|
+      | `\n` | Salto de línea |
+      | `\t` | Tabulador |
+      | `\"` | Comillas dobles |
+      | `\\` | Barra invertida |
+
+      ```java
+      System.out.println("Dijo: \"Hola\"\nY se fue.");
+      ```
+
+      ## printf: salida con formato
+
+      `printf` permite dar formato a números y textos:
+
+      ```java
+      double precio = 3.14159;
+      System.out.printf("Precio: %.2f euros%n", precio);  // Precio: 3,14 euros
+      ```
+
+      | Especificador | Tipo |
+      |---------------|------|
+      | `%d` | Entero |
+      | `%f`, `%.2f` | Decimal (con 2 decimales) |
+      | `%s` | Texto |
+      | `%n` | Salto de línea |
+
+      > Con configuración regional española, `printf` usa **coma decimal** (`3,14`). En los ejercicios de esta plataforma `3,14` y `3.14` se consideran equivalentes.
+    quiz:
+      - question: ¿Qué muestra este código?
+        code: 'System.out.println("Total: " + 4 + 6);'
+        options: ["Total: 10", "Total: 46", "Total: 4 6", "Error de compilación"]
+        answer: 1
+        explanation: Al empezar por un String, cada `+` concatena. Para sumar hay que escribir `(4 + 6)`.
+      - question: ¿Qué secuencia de escape inserta un salto de línea?
+        options: ["\\t", "\\n", "\\s", "/n"]
+        answer: 1
+        explanation: "`\\n` es el salto de línea; `\\t` es un tabulador."
+    exercises:
+      - id: salida-1
+        title: Suma en pantalla
+        difficulty: facil
+        statement: |
+          Muestra estas dos líneas. El resultado de la suma **debe calcularlo Java** (usa paréntesis):
+
+          ```text
+          15 + 27 = 42
+          Fin del programa
+          ```
+        starterCode: |
+          package PrimerosPasos;
+
+          public class Ejercicio3 {
+
+              public static void main(String[] args) {
+
+              }
+          }
+        solution: |
+          package PrimerosPasos;
+
+          public class Ejercicio3 {
+
+              public static void main(String[] args) {
+                  System.out.println("15 + 27 = " + (15 + 27));
+                  System.out.println("Fin del programa");
+              }
+          }
+        hints:
+          - 'Sin paréntesis obtendrías "15 + 27 = 1527".'
+        tests:
+          - name: Suma correcta
+            expected: |
+              15 + 27 = 42
+              Fin del programa
+            match: exact
+      - id: salida-2
+        title: Tabla con tabuladores
+        difficulty: facil
+        statement: |
+          Usa `\t` para mostrar esta pequeña tabla (las columnas están separadas por **un tabulador**):
+
+          ```text
+          Producto	Precio
+          Teclado	25
+          Ratón	12
+          ```
+        starterCode: |
+          package PrimerosPasos;
+
+          public class Ejercicio4 {
+
+              public static void main(String[] args) {
+
+              }
+          }
+        solution: |
+          package PrimerosPasos;
+
+          public class Ejercicio4 {
+
+              public static void main(String[] args) {
+                  System.out.println("Producto\tPrecio");
+                  System.out.println("Teclado\t25");
+                  System.out.println("Ratón\t12");
+              }
+          }
+        hints:
+          - 'Ejemplo: `System.out.println("Teclado\t25");`'
+        tests:
+          - name: Tabla
+            expected: "Producto\tPrecio\nTeclado\t25\nRatón\t12\n"
+            match: exact
