@@ -48,7 +48,7 @@ El entorno del proceso hijo se vacía y su directorio de trabajo es temporal. `d
 
 Solo necesitas **Java 21 (JDK)**; Maven y Node se descargan solos.
 
-- **Windows:** doble clic en `instalar.bat` (si no tienes Java, lo instala con `winget`). Después, para abrirla, `iniciar.bat`.
+- **Windows:** doble clic en `instalar.bat` (si no tienes Java, lo instala con `winget`). Después, para abrirla, `iniciar.bat`. Si Windows tiene activado *Smart App Control* (que bloquea binarios sin firmar de las herramientas de la web), el instalador lo detecta y compila la web con una versión sin binarios nativos (`frontend/scripts/build-sin-nativos.mjs`).
 - **Mac / Linux:** `./instalar.sh` y después `./iniciar.sh`.
 
 La app se abre en http://localhost:8080. Equivale a `cd backend && ./mvnw -Papp package && java -jar target/aprendeaprogramar.jar`.
