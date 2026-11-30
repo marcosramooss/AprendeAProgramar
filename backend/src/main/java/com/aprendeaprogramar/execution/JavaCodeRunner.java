@@ -339,9 +339,10 @@ public class JavaCodeRunner {
             }
         }
 
+        /** Salida como texto, con saltos de línea "\n" en cualquier sistema operativo. */
         String text() {
             synchronized (buffer) {
-                return buffer.toString(StandardCharsets.UTF_8);
+                return buffer.toString(StandardCharsets.UTF_8).replace("\r\n", "\n");
             }
         }
 
