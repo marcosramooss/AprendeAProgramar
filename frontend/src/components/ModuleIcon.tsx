@@ -10,6 +10,7 @@ import {
   Rocket,
   ShieldAlert,
   SquareFunction,
+  Target,
   Variable,
   type LucideIcon,
 } from 'lucide-react';
@@ -26,6 +27,7 @@ const ICONS: Record<string, LucideIcon> = {
   box: Box,
   network: Network,
   layers: Layers,
+  target: Target,
 };
 
 export function ModuleIcon({ name, size = 20 }: { name: string; size?: number }) {

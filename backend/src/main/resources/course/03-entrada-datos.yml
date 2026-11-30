@@ -23,10 +23,10 @@ lessons:
           public static void main(String[] args) throws IOException {
               BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
 
-              System.out.println("Introduce tu nombre");
+              System.out.print("Introduce tu nombre: ");
               String nombre = leer.readLine();
 
-              System.out.println("Introduce tu edad");
+              System.out.print("Introduce tu edad: ");
               int edad = Integer.parseInt(leer.readLine());
 
               System.out.println("Hola " + nombre + ", tienes " + edad + " años");
@@ -102,9 +102,9 @@ lessons:
               public static void main(String[] args) throws IOException {
                   BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
 
-                  System.out.println("Introduce el primer número");
+                  System.out.print("Introduce el primer número: ");
                   int num1 = Integer.parseInt(leer.readLine());
-                  System.out.println("Introduce el segundo número");
+                  System.out.print("Introduce el segundo número: ");
                   int num2 = Integer.parseInt(leer.readLine());
 
                   System.out.println("La suma de " + num1 + " y " + num2 + " es " + (num1 + num2));
@@ -164,7 +164,7 @@ lessons:
                   BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
                   final double IVA = 0.21;
 
-                  System.out.println("Introduce el precio del producto");
+                  System.out.print("Introduce el precio del producto: ");
                   double precio = Double.parseDouble(leer.readLine());
                   double total = precio + precio * IVA;
 
@@ -218,11 +218,11 @@ lessons:
               public static void main(String[] args) throws IOException {
                   BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
 
-                  System.out.println("Introduce la primera nota");
+                  System.out.print("Introduce la primera nota: ");
                   int nota1 = Integer.parseInt(leer.readLine());
-                  System.out.println("Introduce la segunda nota");
+                  System.out.print("Introduce la segunda nota: ");
                   int nota2 = Integer.parseInt(leer.readLine());
-                  System.out.println("Introduce la tercera nota");
+                  System.out.print("Introduce la tercera nota: ");
                   int nota3 = Integer.parseInt(leer.readLine());
 
                   double media = (nota1 + nota2 + nota3) / 3.0;
@@ -241,4 +241,298 @@ lessons:
           - name: Oculta
             input: "10\n9\n4\n"
             expected: La media es 7.666666666666667
+            hidden: true
+      - id: entrada-4
+        title: Centígrados a Fahrenheit
+        difficulty: facil
+        statement: |
+          Pide una temperatura en grados centígrados y conviértela a Fahrenheit con la fórmula `F = 9/5 · C + 32`:
+
+          ```text
+          100.0 ºC equivalen a 212.0 ºF
+          ```
+
+          ¡Cuidado! En Java `9 / 5` vale `1`.
+        starterCode: |
+          package Operadores;
+
+          import java.io.*;
+
+          public class Ejercicio3 {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+
+              }
+          }
+        solution: |
+          package Operadores;
+
+          import java.io.*;
+
+          public class Ejercicio3 {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+
+                  System.out.print("Introduce los grados Centígrados: ");
+                  double celsius = Double.parseDouble(leer.readLine());
+
+                  double fahrenheit = (9.0 / 5 * celsius) + 32;
+
+                  System.out.println(celsius + " ºC equivalen a " + fahrenheit + " ºF");
+              }
+          }
+        hints:
+          - Escribe `9.0 / 5` para que la división tenga decimales.
+        tests:
+          - name: Agua hirviendo
+            input: "100\n"
+            expected: 100.0 ºC equivalen a 212.0 ºF
+          - name: Bajo cero
+            input: "-10\n"
+            expected: -10.0 ºC equivalen a 14.0 ºF
+          - name: Temperatura corporal
+            input: "36.5\n"
+            expected: 36.5 ºC equivalen a 97.7 ºF
+            hidden: true
+      - id: entrada-5
+        title: Área de un triángulo (Herón)
+        difficulty: media
+        statement: |
+          Pide los tres lados de un triángulo (A, B y C) y calcula su área con la fórmula de Herón:
+
+          - `p = (a + b + c) / 2`
+          - `área = √(p · (p − a) · (p − b) · (p − c))`
+
+          ```text
+          El área del triángulo es: 6.0
+          ```
+        starterCode: |
+          package Operadores;
+
+          import java.io.*;
+
+          public class Ejercicio11 {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+
+              }
+          }
+        solution: |
+          package Operadores;
+
+          import java.io.*;
+
+          public class Ejercicio11 {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+
+                  System.out.print("Introduce el lado A: ");
+                  double a = Double.parseDouble(leer.readLine());
+                  System.out.print("Introduce el lado B: ");
+                  double b = Double.parseDouble(leer.readLine());
+                  System.out.print("Introduce el lado C: ");
+                  double c = Double.parseDouble(leer.readLine());
+
+                  double p = (a + b + c) / 2;
+                  double area = Math.sqrt(p * (p - a) * (p - b) * (p - c));
+
+                  System.out.println("El área del triángulo es: " + area);
+              }
+          }
+        hints:
+          - Usa `Math.sqrt(...)` para la raíz cuadrada.
+        tests:
+          - name: 3, 4, 5
+            input: "3\n4\n5\n"
+            expected: "El área del triángulo es: 6.0"
+          - name: 5, 5, 6
+            input: "5\n5\n6\n"
+            expected: "El área del triángulo es: 12.0"
+            hidden: true
+      - id: entrada-6
+        title: Evaluar la edad
+        difficulty: facil
+        statement: |
+          Pide la edad de una persona y muestra, como `true`/`false`, el resultado de cada evaluación guardada en una variable `boolean`:
+
+          ```text
+          ¿Es mayor de edad? true
+          ¿Es menor de 65 años? true
+          ¿Está en edad laboral? true
+          ¿Tiene exactamente 18 años? false
+          ```
+
+          La edad laboral es de 18 (incluido) a 65 (sin incluir).
+        starterCode: |
+          package Operadores;
+
+          import java.io.*;
+
+          public class Ejercicio12 {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+
+              }
+          }
+        solution: |
+          package Operadores;
+
+          import java.io.*;
+
+          public class Ejercicio12 {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+
+                  System.out.print("Introduce tu edad: ");
+                  int edad = Integer.parseInt(leer.readLine());
+
+                  boolean mayorDeEdad = edad >= 18;
+                  boolean menorDe65 = edad < 65;
+                  boolean edadLaboral = edad >= 18 && edad < 65;
+                  boolean tiene18 = edad == 18;
+
+                  System.out.println("¿Es mayor de edad? " + mayorDeEdad);
+                  System.out.println("¿Es menor de 65 años? " + menorDe65);
+                  System.out.println("¿Está en edad laboral? " + edadLaboral);
+                  System.out.println("¿Tiene exactamente 18 años? " + tiene18);
+              }
+          }
+        hints:
+          - "Una comparación ya es un `boolean`: `boolean mayorDeEdad = edad >= 18;`"
+        tests:
+          - name: 30 años
+            input: "30\n"
+            expected: |
+              ¿Es mayor de edad? true
+              ¿Es menor de 65 años? true
+              ¿Está en edad laboral? true
+              ¿Tiene exactamente 18 años? false
+          - name: 70 años
+            input: "70\n"
+            expected: |
+              ¿Es mayor de edad? true
+              ¿Es menor de 65 años? false
+              ¿Está en edad laboral? false
+              ¿Tiene exactamente 18 años? false
+          - name: 18 años
+            input: "18\n"
+            expected: |
+              ¿Está en edad laboral? true
+              ¿Tiene exactamente 18 años? true
+            hidden: true
+          - name: 10 años
+            input: "10\n"
+            expected: |
+              ¿Es mayor de edad? false
+              ¿Está en edad laboral? false
+            hidden: true
+      - id: entrada-7
+        title: Recibo de compra
+        difficulty: dificil
+        statement: |
+          Pide el nombre y el precio de **3 productos** y el descuento a aplicar (en %). Calcula:
+
+          - Subtotal (suma de precios)
+          - Descuento en euros
+          - IVA (21 % sobre el precio con descuento)
+          - Total final
+
+          Muestra el recibo. Los importes calculados van con `printf` y **2 decimales**:
+
+          ```text
+          ============ RECIBO ============
+          Camiseta: 20.0 €
+          Gorra: 15.0 €
+          Bolso: 25.0 €
+          ---------------------------------
+          Subtotal: 60.00 €
+          Descuento (10.0%): -6.00 €
+          IVA (21%): 11.34 €
+          TOTAL: 65.34 €
+          =================================
+          ```
+        starterCode: |
+          package Operadores;
+
+          import java.io.*;
+
+          public class Ejercicio17 {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+
+              }
+          }
+        solution: |
+          package Operadores;
+
+          import java.io.*;
+
+          public class Ejercicio17 {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+
+                  System.out.print("Nombre del producto 1: ");
+                  String producto1 = leer.readLine();
+                  System.out.print("Precio del producto 1: ");
+                  double precio1 = Double.parseDouble(leer.readLine());
+
+                  System.out.print("Nombre del producto 2: ");
+                  String producto2 = leer.readLine();
+                  System.out.print("Precio del producto 2: ");
+                  double precio2 = Double.parseDouble(leer.readLine());
+
+                  System.out.print("Nombre del producto 3: ");
+                  String producto3 = leer.readLine();
+                  System.out.print("Precio del producto 3: ");
+                  double precio3 = Double.parseDouble(leer.readLine());
+
+                  System.out.print("Descuento a aplicar (%): ");
+                  double descuentoPct = Double.parseDouble(leer.readLine());
+
+                  double subtotal = precio1 + precio2 + precio3;
+                  double descuentoEuros = subtotal * (descuentoPct / 100);
+                  double conDescuento = subtotal - descuentoEuros;
+                  double iva = conDescuento * 0.21;
+                  double total = conDescuento + iva;
+
+                  System.out.println("============ RECIBO ============");
+                  System.out.println(producto1 + ": " + precio1 + " €");
+                  System.out.println(producto2 + ": " + precio2 + " €");
+                  System.out.println(producto3 + ": " + precio3 + " €");
+                  System.out.println("---------------------------------");
+                  System.out.printf("Subtotal: %.2f €%n", subtotal);
+                  System.out.printf("Descuento (" + descuentoPct + "%%): -%.2f €%n", descuentoEuros);
+                  System.out.printf("IVA (21%%): %.2f €%n", iva);
+                  System.out.printf("TOTAL: %.2f €%n", total);
+                  System.out.println("=================================");
+              }
+          }
+        hints:
+          - "El descuento en euros es `subtotal * (descuentoPct / 100)`."
+          - "Dentro de `printf`, para escribir el símbolo % hay que poner `%%`."
+        tests:
+          - name: Recibo con 10 %
+            input: "Camiseta\n20\nGorra\n15\nBolso\n25\n10\n"
+            expected: |
+              Camiseta: 20.0 €
+              Gorra: 15.0 €
+              Bolso: 25.0 €
+              Subtotal: 60.00 €
+              -6.00 €
+              IVA (21%): 11.34 €
+              TOTAL: 65.34 €
+          - name: Sin descuento
+            input: "Libro\n12.5\nLápiz\n1.5\nCuaderno\n6\n0\n"
+            expected: |
+              Subtotal: 20.00 €
+              IVA (21%): 4.20 €
+              TOTAL: 24.20 €
             hidden: true

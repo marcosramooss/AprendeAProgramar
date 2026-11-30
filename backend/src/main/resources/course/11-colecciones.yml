@@ -128,7 +128,7 @@ lessons:
                   BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
                   ArrayList<String> lista = new ArrayList<>();
 
-                  System.out.println("Introduce un producto (fin para terminar)");
+                  System.out.print("Introduce un producto (fin para terminar): ");
                   String producto = leer.readLine();
                   while (!producto.equalsIgnoreCase("fin")) {
                       if (lista.contains(producto)) {
@@ -136,7 +136,7 @@ lessons:
                       } else {
                           lista.add(producto);
                       }
-                      System.out.println("Introduce un producto (fin para terminar)");
+                      System.out.print("Introduce un producto (fin para terminar): ");
                       producto = leer.readLine();
                   }
 
@@ -265,7 +265,7 @@ lessons:
                   BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
                   TreeMap<String, Integer> frecuencias = new TreeMap<>();
 
-                  System.out.println("Introduce una frase");
+                  System.out.print("Introduce una frase: ");
                   String frase = leer.readLine().toLowerCase().trim();
 
                   for (String palabra : frase.split(" +")) {

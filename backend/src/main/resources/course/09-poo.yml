@@ -139,9 +139,9 @@ lessons:
               public static void main(String[] args) throws IOException {
                   BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
 
-                  System.out.println("Introduce la base");
+                  System.out.print("Introduce la base: ");
                   double base = Double.parseDouble(leer.readLine());
-                  System.out.println("Introduce la altura");
+                  System.out.print("Introduce la altura: ");
                   double altura = Double.parseDouble(leer.readLine());
 
                   Rectangulo r = new Rectangulo(base, altura);
@@ -516,12 +516,12 @@ lessons:
               public static void main(String[] args) throws IOException {
                   BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
 
-                  System.out.println("¿Cuántos productos?");
+                  System.out.print("¿Cuántos productos?: ");
                   int n = Integer.parseInt(leer.readLine());
                   Producto[] productos = new Producto[n];
 
                   for (int i = 0; i < productos.length; i++) {
-                      System.out.println("Nombre del producto " + (i + 1));
+                      System.out.print("Nombre del producto " + (i + 1) + ": ");
                       productos[i] = new Producto(leer.readLine());
                   }
 

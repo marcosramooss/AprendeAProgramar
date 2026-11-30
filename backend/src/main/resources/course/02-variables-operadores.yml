@@ -131,6 +131,118 @@ lessons:
               Nota media: 8.25
               Repetidor: false
             match: exact
+      - id: variables-2
+        title: Inicial y símbolo
+        difficulty: facil
+        statement: |
+          Declara una variable `char` con la inicial `A`. Súmale 5 (necesitarás un cast a `char`) y declara otra variable `char` con el símbolo `@`. Muestra:
+
+          ```text
+          Mi inicial: A
+          Mi inicial + 5: F
+          Símbolo: @
+          ```
+        starterCode: |
+          package Variables;
+
+          public class Ejercicio5 {
+
+              public static void main(String[] args) {
+
+              }
+          }
+        solution: |
+          package Variables;
+
+          public class Ejercicio5 {
+
+              public static void main(String[] args) {
+                  char inicial = 'A';
+                  char inicialMas5 = (char) (inicial + 5);
+                  char simbolo = '@';
+
+                  System.out.println("Mi inicial: " + inicial);
+                  System.out.println("Mi inicial + 5: " + inicialMas5);
+                  System.out.println("Símbolo: " + simbolo);
+              }
+          }
+        hints:
+          - "`inicial + 5` da un `int` (el código del carácter). Conviértelo con `(char) (inicial + 5)`."
+        tests:
+          - name: Salida
+            expected: |
+              Mi inicial: A
+              Mi inicial + 5: F
+              Símbolo: @
+            match: exact
+      - id: variables-3
+        title: Jugando con una frase
+        difficulty: media
+        statement: |
+          Con la frase `"Programar en Java es divertido"`:
+
+          - Obtén su longitud.
+          - Extrae solo la palabra `Java` con `substring`.
+          - Reemplaza `Java` por `Python`.
+          - Conviértela a mayúsculas.
+          - Comprueba si empieza por `Programar`.
+
+          Salida exacta:
+
+          ```text
+          Frase original: Programar en Java es divertido
+          Longitud: 30
+          Palabra extraída: Java
+          Frase modificada: Programar en Python es divertido
+          En mayúsculas: PROGRAMAR EN JAVA ES DIVERTIDO
+          ¿Empieza por 'Programar'? true
+          ```
+        starterCode: |
+          package Variables;
+
+          public class Ejercicio6 {
+
+              public static void main(String[] args) {
+                  String frase = "Programar en Java es divertido";
+
+              }
+          }
+        solution: |
+          package Variables;
+
+          public class Ejercicio6 {
+
+              public static void main(String[] args) {
+                  String frase = "Programar en Java es divertido";
+
+                  int longitud = frase.length();
+                  String palabraJava = frase.substring(13, 17);
+                  String fraseModificada = frase.replace("Java", "Python");
+                  String fraseMayusculas = frase.toUpperCase();
+                  boolean empiezaPorProgramar = frase.startsWith("Programar");
+
+                  System.out.println("Frase original: " + frase);
+                  System.out.println("Longitud: " + longitud);
+                  System.out.println("Palabra extraída: " + palabraJava);
+                  System.out.println("Frase modificada: " + fraseModificada);
+                  System.out.println("En mayúsculas: " + fraseMayusculas);
+                  System.out.println("¿Empieza por 'Programar'? " + empiezaPorProgramar);
+              }
+          }
+        hints:
+          - "Las posiciones empiezan en 0: la J de Java está en la posición 13."
+          - "`substring(inicio, fin)` no incluye la posición `fin`."
+          - "`startsWith` devuelve un `boolean`."
+        tests:
+          - name: Salida
+            expected: |
+              Frase original: Programar en Java es divertido
+              Longitud: 30
+              Palabra extraída: Java
+              Frase modificada: Programar en Python es divertido
+              En mayúsculas: PROGRAMAR EN JAVA ES DIVERTIDO
+              ¿Empieza por 'Programar'? true
+            match: exact
 
   - id: operadores
     title: Operadores
@@ -300,6 +412,52 @@ lessons:
         tests:
           - name: Conversión
             expected: 7385 segundos son 2 h 3 min 5 s
+            match: exact
+      - id: operadores-3
+        title: Minutos a años y días
+        difficulty: media
+        statement: |
+          Con `int minutos = 900000;` calcula cuántos años y días son:
+
+          - `int minutosEnAno = 60 * 24 * 365;`
+          - años = `minutos / minutosEnAno`
+          - días = `(minutos / 60 / 24) % 365`
+
+          ```text
+          900000 minutos equivalen a 1 años y 260 días
+          ```
+        starterCode: |
+          package Operadores;
+
+          public class Ejercicio8 {
+
+              public static void main(String[] args) {
+                  int minutos = 900000;
+
+              }
+          }
+        solution: |
+          package Operadores;
+
+          public class Ejercicio8 {
+
+              public static void main(String[] args) {
+                  int minutos = 900000;
+                  int anos;
+                  int dias;
+                  int minutosEnAno = 60 * 24 * 365;
+
+                  anos = minutos / minutosEnAno;
+                  dias = (minutos / 60 / 24) % 365;
+
+                  System.out.println(minutos + " minutos equivalen a " + anos + " años y " + dias + " días");
+              }
+          }
+        hints:
+          - Al ser todo `int`, las divisiones son enteras, que es justo lo que necesitas.
+        tests:
+          - name: 900000 minutos
+            expected: 900000 minutos equivalen a 1 años y 260 días
             match: exact
 
   - id: conversiones-math

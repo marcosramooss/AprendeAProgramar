@@ -30,7 +30,7 @@ lessons:
       ```java
       int nota;
       do {
-          System.out.println("Introduce una nota (0-10)");
+          System.out.print("Introduce una nota (0-10): ");
           nota = Integer.parseInt(leer.readLine());
           if (nota < 0 || nota > 10) {
               System.out.println("Nota no válida, vuelve a introducirla");
@@ -105,12 +105,12 @@ lessons:
                   int suma = 0;
                   int cantidad = 0;
 
-                  System.out.println("Introduce un número (0 para terminar)");
+                  System.out.print("Introduce un número (0 para terminar): ");
                   int num = Integer.parseInt(leer.readLine());
                   while (num != 0) {
                       suma += num;
                       cantidad++;
-                      System.out.println("Introduce un número (0 para terminar)");
+                      System.out.print("Introduce un número (0 para terminar): ");
                       num = Integer.parseInt(leer.readLine());
                   }
                   System.out.println("Has introducido " + cantidad + " números que suman " + suma);
@@ -162,7 +162,7 @@ lessons:
                   int edad;
 
                   do {
-                      System.out.println("Introduce tu edad");
+                      System.out.print("Introduce tu edad: ");
                       edad = Integer.parseInt(leer.readLine());
                       if (edad < 0 || edad > 120) {
                           System.out.println("Edad no válida");
@@ -298,7 +298,7 @@ lessons:
               public static void main(String[] args) throws IOException {
                   BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
 
-                  System.out.println("Introduce un número");
+                  System.out.print("Introduce un número: ");
                   int num = Integer.parseInt(leer.readLine());
 
                   for (int i = 1; i <= 10; i++) {
@@ -361,7 +361,7 @@ lessons:
               public static void main(String[] args) throws IOException {
                   BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
 
-                  System.out.println("Introduce un número");
+                  System.out.print("Introduce un número: ");
                   int num = Integer.parseInt(leer.readLine());
                   boolean primo = num > 1;
 
@@ -434,7 +434,7 @@ lessons:
               public static void main(String[] args) throws IOException {
                   BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
 
-                  System.out.println("Introduce la altura");
+                  System.out.print("Introduce la altura: ");
                   int altura = Integer.parseInt(leer.readLine());
 
                   for (int fila = 1; fila <= altura; fila++) {
@@ -471,54 +471,65 @@ lessons:
       Muchos ejercicios de clase son aplicaciones con un **menú de opciones** que se repite hasta que el usuario elige **Salir**. Siempre siguen esta estructura:
 
       ```java
-      int opcion;
+      boolean salir = false;
+
       do {
-          System.out.println("=== TIENDA ===");
+          System.out.println("\n--- MENÚ PRINCIPAL ---");
           System.out.println("1. Calcular IVA");
           System.out.println("2. Calcular descuento");
           System.out.println("3. Salir");
-          System.out.println("Elige una opción");
-          opcion = Integer.parseInt(leer.readLine());
+          System.out.print("Elige una opción: ");
+          int opcion = Integer.parseInt(leer.readLine());
 
           switch (opcion) {
-              case 1:
-                  // ...
-                  break;
-              case 2:
-                  // ...
-                  break;
-              case 3:
-                  System.out.println("¡Hasta pronto!");
-                  break;
-              default:
-                  System.out.println("Opción no válida");
+          case 1:
+              System.out.println("== CALCULAR IVA ==");
+              // ...
+              break;
+          case 2:
+              System.out.println("== CALCULAR DESCUENTO ==");
+              // ...
+              break;
+          case 3:
+              salir = true;
+              System.out.println("¡Hasta luego!");
+              break;
+          default:
+              System.out.println("Opción no válida");
           }
-      } while (opcion != 3);
+      } while (!salir);
       ```
 
       Claves:
 
-      - El `do-while` garantiza que el menú se muestra al menos una vez.
-      - La condición del bucle es "**mientras no elija salir**".
+      - El `do-while` garantiza que el menú se muestra **al menos una vez**.
+      - La variable `boolean salir` controla el bucle: solo la opción de salir la pone a `true`.
+      - `"\n--- MENÚ PRINCIPAL ---"` empieza con `\n` para dejar una línea en blanco entre una opción y el siguiente menú.
+      - Con `print` (sin `ln`) el usuario escribe la opción en la misma línea que `Elige una opción: `.
+      - Cada `case` muestra un título (`== CALCULAR IVA ==`) para que se vea qué opción se está ejecutando.
       - `default` trata las opciones que no existen.
-      - Las variables que deben **conservar su valor entre opciones** (un saldo, un stock...) se declaran **antes** del bucle.
 
       ## Variables que persisten
 
+      Las variables que deben **conservar su valor entre opciones** (un saldo, un stock, la posición de un coche...) se declaran **antes** del `do`:
+
       ```java
+      boolean salir = false;
       double saldo = 0;          // fuera del bucle: se conserva
-      int opcion;
+
       do {
           // ...
           switch (opcion) {
-              case 1:
-                  System.out.println("Cantidad a ingresar");
-                  double cantidad = Double.parseDouble(leer.readLine());
-                  saldo += cantidad;
-                  break;
-              // ...
+          case 1:
+              System.out.println("== INGRESAR DINERO ==");
+              System.out.print("¿Cuánto quieres ingresar?: ");
+              double ingreso = Double.parseDouble(leer.readLine());
+              saldo = saldo + ingreso;
+              System.out.println("Su nuevo saldo es: " + saldo + "€");
+              break;
+          // ...
           }
-      } while (opcion != 4);
+      } while (!salir);
       ```
 
       Cuando aprendas **métodos**, cada opción del menú pasará a ser un método y el `main` quedará mucho más limpio.
@@ -535,20 +546,19 @@ lessons:
           Una tienda de figuras quiere un programa con este menú, que se repite hasta elegir **5**:
 
           ```text
-          1. Calcular el IVA de un producto
-          2. Calcular descuento
-          3. Envío gratis
-          4. Tabla de precios
+          --- MENÚ PRINCIPAL ---
+          1. Calcular IVA (21%) de un producto
+          2. Calcular descuento por comprar más de 3 figuras (10%)
+          3. Calcular cuánto falta para envío gratis (50€)
+          4. Mostrar tabla de precios (1-10 unidades)
           5. Salir
           ```
 
-          Usa `printf` con **2 decimales** en los importes:
-
-          1. Pide un precio y muestra `IVA: X €` (21 %).
-          2. Pide el número de figuras y el precio por unidad. Si compra **más de 3**, se aplica un 10 % de descuento. Muestra `Total: X €`.
-          3. Pide el importe del pedido. Si es menor que 50 € muestra `Te faltan X € para el envío gratis`; si no, `Tienes envío gratis`.
-          4. Pide un precio y muestra, de 1 a 10 unidades, una línea `N uds: X € (IVA: Y €)`.
-          5. Muestra `¡Hasta pronto!`.
+          1. Pide el precio y muestra `IVA (21%): X€` y `Precio final: Y€`.
+          2. Pide el número de figuras y el precio total. Si compra **más de 3**, muestra `Descuento (10%): X€` y `Precio final: Y€`. Si no, `No se aplica descuento (necesitas más de 3 figuras)` y `Precio final: Y€`.
+          3. Pide el importe. Si llega a 50 € muestra `¡Felicidades! Tu pedido tiene envío gratis`; si no, `Te faltan X€ para conseguir envío gratis`.
+          4. Pide el precio unitario y muestra de 1 a 10 unidades, con `printf` y 2 decimales: `N unidades: X€ (con IVA: Y€)`.
+          5. Muestra `¡Hasta luego!` y termina.
 
           Cualquier otra opción muestra `Opción no válida`.
         starterCode: |
@@ -560,8 +570,7 @@ lessons:
 
               public static void main(String[] args) throws IOException {
                   BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
-                  final double IVA = 0.21;
-                  int opcion;
+                  boolean salir = false;
 
               }
           }
@@ -574,90 +583,106 @@ lessons:
 
               public static void main(String[] args) throws IOException {
                   BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
-                  final double IVA = 0.21;
-                  int opcion;
+                  boolean salir = false;
 
                   do {
-                      System.out.println("1. Calcular el IVA de un producto");
-                      System.out.println("2. Calcular descuento");
-                      System.out.println("3. Envío gratis");
-                      System.out.println("4. Tabla de precios");
+                      System.out.println("\n--- MENÚ PRINCIPAL ---");
+                      System.out.println("1. Calcular IVA (21%) de un producto");
+                      System.out.println("2. Calcular descuento por comprar más de 3 figuras (10%)");
+                      System.out.println("3. Calcular cuánto falta para envío gratis (50€)");
+                      System.out.println("4. Mostrar tabla de precios (1-10 unidades)");
                       System.out.println("5. Salir");
-                      System.out.println("Elige una opción");
-                      opcion = Integer.parseInt(leer.readLine());
+                      System.out.print("Elige una opción: ");
+                      int opcion = Integer.parseInt(leer.readLine());
 
                       switch (opcion) {
-                          case 1:
-                              System.out.println("Introduce el precio");
-                              double precio = Double.parseDouble(leer.readLine());
-                              System.out.printf("IVA: %.2f €%n", precio * IVA);
-                              break;
-                          case 2:
-                              System.out.println("¿Cuántas figuras compra?");
-                              int figuras = Integer.parseInt(leer.readLine());
-                              System.out.println("Precio por unidad");
-                              double unidad = Double.parseDouble(leer.readLine());
-                              double total = figuras * unidad;
-                              if (figuras > 3) {
-                                  total = total * 0.9;
-                              }
-                              System.out.printf("Total: %.2f €%n", total);
-                              break;
-                          case 3:
-                              System.out.println("Importe del pedido");
-                              double pedido = Double.parseDouble(leer.readLine());
-                              if (pedido < 50) {
-                                  System.out.printf("Te faltan %.2f € para el envío gratis%n", 50 - pedido);
-                              } else {
-                                  System.out.println("Tienes envío gratis");
-                              }
-                              break;
-                          case 4:
-                              System.out.println("Introduce el precio");
-                              double base = Double.parseDouble(leer.readLine());
-                              for (int i = 1; i <= 10; i++) {
-                                  System.out.printf("%d uds: %.2f € (IVA: %.2f €)%n", i, base * i, base * i * IVA);
-                              }
-                              break;
-                          case 5:
-                              System.out.println("¡Hasta pronto!");
-                              break;
-                          default:
-                              System.out.println("Opción no válida");
+                      case 1:
+                          System.out.println("== CALCULAR IVA ==");
+                          System.out.print("Introduce el precio del producto: ");
+                          double precioProducto = Double.parseDouble(leer.readLine());
+                          double iva = precioProducto * 0.21;
+                          double precioFinal = precioProducto + iva;
+                          System.out.println("IVA (21%): " + iva + "€");
+                          System.out.println("Precio final: " + precioFinal + "€");
+                          break;
+                      case 2:
+                          System.out.println("== CALCULAR DESCUENTO POR FIGURAS ==");
+                          System.out.print("Introduce el número de figuras: ");
+                          int numeroFiguras = Integer.parseInt(leer.readLine());
+                          System.out.print("Introduce el precio total: ");
+                          double precioFiguras = Double.parseDouble(leer.readLine());
+
+                          if (numeroFiguras > 3) {
+                              double descuento = precioFiguras * 0.10;
+                              System.out.println("Descuento (10%): " + descuento + "€");
+                              System.out.println("Precio final: " + (precioFiguras - descuento) + "€");
+                          } else {
+                              System.out.println("No se aplica descuento (necesitas más de 3 figuras)");
+                              System.out.println("Precio final: " + precioFiguras + "€");
+                          }
+                          break;
+                      case 3:
+                          System.out.println("== CALCULAR ENVÍO GRATIS ==");
+                          System.out.print("Introduce el importe: ");
+                          double importe = Double.parseDouble(leer.readLine());
+                          if (importe >= 50) {
+                              System.out.println("¡Felicidades! Tu pedido tiene envío gratis");
+                          } else {
+                              System.out.println("Te faltan " + (50 - importe) + "€ para conseguir envío gratis");
+                          }
+                          break;
+                      case 4:
+                          System.out.println("== TABLA DE PRECIOS ==");
+                          System.out.print("Introduce el precio unitario: ");
+                          double precioUnitario = Double.parseDouble(leer.readLine());
+                          for (int unidades = 1; unidades <= 10; unidades++) {
+                              double precioUnidades = precioUnitario * unidades;
+                              System.out.printf("%d unidades: %.2f€ (con IVA: %.2f€)%n", unidades, precioUnidades, precioUnidades * 1.21);
+                          }
+                          break;
+                      case 5:
+                          salir = true;
+                          System.out.println("¡Hasta luego!");
+                          break;
+                      default:
+                          System.out.println("Opción no válida");
                       }
-                  } while (opcion != 5);
+                  } while (!salir);
               }
           }
         hints:
-          - Estructura `do { menú; leer opción; switch } while (opcion != 5);`
-          - "Un 10 % de descuento equivale a multiplicar por 0.9."
+          - "Estructura: `do { menú; leer opción; switch } while (!salir);`"
+          - Solo el `case 5` pone `salir = true`.
+          - "Un 10 % de descuento es `precio * 0.10`."
         tests:
           - name: IVA y salir
             input: "1\n100\n5\n"
             expected: |
-              IVA: 21.00 €
-              ¡Hasta pronto!
+              IVA (21%): 21.0€
+              Precio final: 121.0€
+              ¡Hasta luego!
           - name: Descuento por más de 3 figuras
-            input: "2\n4\n10\n5\n"
+            input: "2\n4\n40\n5\n"
             expected: |
-              Total: 36.00 €
-              ¡Hasta pronto!
+              Descuento (10%): 4.0€
+              Precio final: 36.0€
           - name: Envío gratis
             input: "3\n35.5\n3\n60\n5\n"
             expected: |
-              Te faltan 14.50 € para el envío gratis
-              Tienes envío gratis
+              Te faltan 14.5€ para conseguir envío gratis
+              ¡Felicidades! Tu pedido tiene envío gratis
           - name: Tabla de precios
             input: "4\n10\n5\n"
             expected: |
-              1 uds: 10.00 € (IVA: 2.10 €)
-              2 uds: 20.00 € (IVA: 4.20 €)
-              10 uds: 100.00 € (IVA: 21.00 €)
+              1 unidades: 10.00€ (con IVA: 12.10€)
+              2 unidades: 20.00€ (con IVA: 24.20€)
+              10 unidades: 100.00€ (con IVA: 121.00€)
             hidden: true
           - name: Sin descuento y opción inválida
-            input: "2\n3\n10\n9\n5\n"
+            input: "2\n3\n30\n9\n5\n"
             expected: |
-              Total: 30.00 €
+              No se aplica descuento (necesitas más de 3 figuras)
+              Precio final: 30.0€
               Opción no válida
-              ¡Hasta pronto!
+              ¡Hasta luego!
             hidden: true

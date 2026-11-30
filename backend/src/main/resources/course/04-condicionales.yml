@@ -108,7 +108,7 @@ lessons:
               public static void main(String[] args) throws IOException {
                   BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
 
-                  System.out.println("Introduce un número");
+                  System.out.print("Introduce un número: ");
                   int num = Integer.parseInt(leer.readLine());
 
                   if (num % 2 == 0) {
@@ -167,7 +167,7 @@ lessons:
               public static void main(String[] args) throws IOException {
                   BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
 
-                  System.out.println("Introduce un año");
+                  System.out.print("Introduce un año: ");
                   int año = Integer.parseInt(leer.readLine());
 
                   if (año % 4 == 0 && año % 100 != 0 || año % 400 == 0) {
@@ -296,7 +296,7 @@ lessons:
               public static void main(String[] args) throws IOException {
                   BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
 
-                  System.out.println("Introduce la nota");
+                  System.out.print("Introduce la nota: ");
                   double nota = Double.parseDouble(leer.readLine());
 
                   if (nota < 0 || nota > 10) {
@@ -370,11 +370,11 @@ lessons:
               public static void main(String[] args) throws IOException {
                   BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
 
-                  System.out.println("Introduce el primer número");
+                  System.out.print("Introduce el primer número: ");
                   int a = Integer.parseInt(leer.readLine());
-                  System.out.println("Introduce el segundo número");
+                  System.out.print("Introduce el segundo número: ");
                   int b = Integer.parseInt(leer.readLine());
-                  System.out.println("Introduce el tercer número");
+                  System.out.print("Introduce el tercer número: ");
                   int c = Integer.parseInt(leer.readLine());
 
                   int mayor;
@@ -505,11 +505,11 @@ lessons:
               public static void main(String[] args) throws IOException {
                   BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
 
-                  System.out.println("Introduce el primer número");
+                  System.out.print("Introduce el primer número: ");
                   int num1 = Integer.parseInt(leer.readLine());
-                  System.out.println("Introduce el segundo número");
+                  System.out.print("Introduce el segundo número: ");
                   int num2 = Integer.parseInt(leer.readLine());
-                  System.out.println("Introduce el operador (+, -, *, /)");
+                  System.out.print("Introduce el operador (+, -, *, /): ");
                   String operador = leer.readLine();
 
                   switch (operador) {

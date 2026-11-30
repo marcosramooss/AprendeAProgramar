@@ -1,0 +1,1339 @@
+id: repaso-examen
+title: Repaso para el examen
+description: Chuleta de los temas 1 a 3, test tipo examen y los ejercicios finales de métodos, recursividad y excepciones.
+icon: target
+level: Repaso
+lessons:
+  - id: chuleta-examen
+    title: Chuleta de todo el temario
+    summary: Lo imprescindible de variables, operadores, control, métodos, recursividad y excepciones en una página.
+    minutes: 25
+    content: |
+      > Repaso de todo lo que entra **antes de arrays**. Léelo entero, haz el test del final y después los ejercicios finales de la siguiente lección.
+
+      ## 1. Plantilla de cualquier ejercicio
+
+      ```java
+      package Examen;
+
+      import java.io.*;
+
+      public class Ejercicio1 {
+
+          public static void main(String[] args) throws IOException {
+              BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+
+              System.out.print("Introduce un número: ");
+              int num = Integer.parseInt(leer.readLine());
+              System.out.print("Introduce un precio: ");
+              double precio = Double.parseDouble(leer.readLine());
+              System.out.print("Introduce tu nombre: ");
+              String nombre = leer.readLine();
+              System.out.print("Introduce una letra: ");
+              char letra = leer.readLine().charAt(0);
+          }
+      }
+      ```
+
+      ## 2. Tipos y operadores: las trampas
+
+      | Expresión | Resultado | Por qué |
+      |-----------|-----------|---------|
+      | `7 / 2` | `3` | División **entera** (los dos son `int`) |
+      | `7 / 2.0` | `3.5` | Si uno es `double`, el resultado es `double` |
+      | `7 % 2` | `1` | Resto. `n % 2 == 0` → par |
+      | `(int) 7.9` | `7` | El cast **trunca**, no redondea |
+      | `"2 + 3 = " + 2 + 3` | `2 + 3 = 23` | Tras un `String`, `+` concatena |
+      | `"2 + 3 = " + (2 + 3)` | `2 + 3 = 5` | Los paréntesis suman primero |
+      | `(char) ('A' + 5)` | `'F'` | Un `char` es un número |
+      | `x++` / `++x` | | Post-incremento usa el valor y **después** suma; pre-incremento suma **antes** |
+
+      Lógicos: `&&` (y), `||` (o), `!` (no). `&&` tiene más prioridad que `||`. Si la primera parte de `&&` es `false`, la segunda **no se evalúa** (cortocircuito).
+
+      ## 3. Estructuras de control
+
+      ```java
+      if (año % 4 == 0 && año % 100 != 0 || año % 400 == 0) {
+          System.out.println("El año " + año + " es bisiesto");
+      } else {
+          System.out.println("El año " + año + " no es bisiesto");
+      }
+      ```
+
+      - "`while`: puede no ejecutarse nunca. `do-while`: **al menos una vez** (ideal para menús y validar)."
+      - "`for (int i = 1; i <= 10; i++)`: cuando sabes cuántas vueltas."
+      - "`switch` clásico: no olvides el `break`. `default` para lo demás."
+      - Strings: **`equals`**, nunca `==`.
+
+      ## 4. El menú de los ejercicios finales
+
+      ```java
+      boolean salir = false;
+      do {
+          System.out.println("\n--- MENÚ PRINCIPAL ---");
+          System.out.println("1. Opción uno");
+          System.out.println("2. Salir");
+          System.out.print("Elige una opción: ");
+          int opcion = Integer.parseInt(leer.readLine());
+
+          switch (opcion) {
+          case 1:
+              System.out.println("== OPCIÓN UNO ==");
+              opcionUno();
+              break;
+          case 2:
+              salir = true;
+              System.out.println("¡Hasta luego!");
+              break;
+          default:
+              System.out.println("Opción no válida");
+          }
+      } while (!salir);
+      ```
+
+      ## 5. Métodos
+
+      ```java
+      public static double calcularIva(double precio) {   // devuelve un valor
+          return precio * 0.21;
+      }
+
+      public static void saludar(String nombre) {         // no devuelve nada
+          System.out.println("Hola, " + nombre);
+      }
+      ```
+
+      - `static` porque los llamamos desde `main`.
+      - "Los parámetros son **copias**: si el método cambia un saldo, **devuélvelo** y recógelo: `saldo = ingresar(saldo, cantidad);`"
+      - Un método con tipo de retorno debe hacer `return` **en todos los caminos**.
+
+      ## 6. Recursividad
+
+      Siempre **caso base** + **llamada con un problema más pequeño**:
+
+      ```java
+      public static int factorial(int n) {
+          if (n <= 1) {            // caso base
+              return 1;
+          }
+          return n * factorial(n - 1);
+      }
+
+      public static int contarVocales(String texto, int pos) {
+          if (pos == texto.length()) {
+              return 0;
+          }
+          int vocal = "aeiouAEIOU".indexOf(texto.charAt(pos)) >= 0 ? 1 : 0;
+          return vocal + contarVocales(texto, pos + 1);
+      }
+      ```
+
+      Sin caso base → `StackOverflowError`.
+
+      ## 7. Excepciones
+
+      | | Checked | Unchecked |
+      |---|---|---|
+      | Hereda de | `Exception` | `RuntimeException` |
+      | ¿Obligatorio tratarla? | Sí (`try/catch` o `throws`) | No |
+      | Ejemplos | `IOException` | `ArithmeticException`, `NumberFormatException`, `NullPointerException`, `StringIndexOutOfBoundsException` |
+
+      ```java
+      try {
+          int n = Integer.parseInt(leer.readLine());
+          System.out.println(100 / n);
+      } catch (NumberFormatException e) {
+          System.out.println("Debes introducir un número");
+      } catch (ArithmeticException e) {
+          System.out.println("Error: " + e.getMessage());
+      } finally {
+          System.out.println("Programa finalizado");   // SIEMPRE se ejecuta
+      }
+      ```
+
+      **Validar y volver a pedir** (sale en todos los ejercicios finales):
+
+      ```java
+      public static int pedirEntero(BufferedReader leer, String mensaje) throws IOException {
+          int numero = 0;
+          boolean valido = false;
+          do {
+              try {
+                  System.out.print(mensaje);
+                  numero = Integer.parseInt(leer.readLine());
+                  if (numero < 0) {
+                      System.out.println("El número no puede ser negativo");
+                  } else {
+                      valido = true;
+                  }
+              } catch (NumberFormatException e) {
+                  System.out.println("Debes introducir un número válido");
+              }
+          } while (!valido);
+          return numero;
+      }
+      ```
+
+      **Excepción propia** (en clase, en su propio fichero):
+
+      ```java
+      public class SaldoInsuficienteException extends RuntimeException {
+          public SaldoInsuficienteException(String mensaje) {
+              super(mensaje);
+          }
+      }
+
+      // Lanzarla
+      if (cantidad > saldo) {
+          throw new SaldoInsuficienteException("No hay saldo suficiente");
+      }
+
+      // Capturarla
+      try {
+          retirar(saldo, cantidad);
+      } catch (SaldoInsuficienteException e) {
+          System.out.println("Error: " + e.getMessage());
+      }
+      ```
+
+      Si extiende de `Exception` (checked), el método que la lanza necesita `throws MiExcepcion` en la cabecera y quien lo llama **tiene que** capturarla o propagarla.
+
+      ## 8. Errores que más se repiten en el examen
+
+      - "`;` después del `if` o del `for`: `if (x > 0);` ejecuta el bloque siempre."
+      - `=` en lugar de `==` en una condición.
+      - Comparar `String` con `==`.
+      - Olvidar `break` en el `switch`.
+      - Declarar el saldo/stock **dentro** del `do` del menú (se reinicia en cada vuelta).
+      - Llamar a un método que devuelve un valor y no guardar el resultado.
+      - División entera cuando esperabas decimales.
+      - `catch (Exception e)` **antes** que otro catch más concreto (no compila).
+    quiz:
+      - question: ¿Qué muestra este código?
+        code: |
+          int a = 7;
+          int b = 2;
+          double r = a / b;
+          System.out.println(r);
+        options: ["3.5", "3.0", "3", "4.0"]
+        answer: 1
+        explanation: "`a / b` es una división entera (3) y después se guarda en un double: 3.0. Para 3.5 haría falta `(double) a / b`."
+      - question: ¿Qué muestra este código?
+        code: |
+          int x = 5;
+          int y = x++ + ++x;
+          System.out.println(x + " " + y);
+        options: ["7 12", "7 11", "6 11", "7 13"]
+        answer: 0
+        explanation: "`x++` vale 5 y deja x en 6; `++x` sube x a 7 y vale 7. y = 5 + 7 = 12 y x = 7."
+      - question: ¿Cuántas veces se muestra "Hola"?
+        code: |
+          int i = 10;
+          do {
+              System.out.println("Hola");
+              i++;
+          } while (i < 10);
+        options: ["0", "1", "10", "Infinitas"]
+        answer: 1
+        explanation: El do-while se ejecuta al menos una vez aunque la condición sea falsa desde el principio.
+      - question: ¿Qué muestra este switch con `opcion = 2`?
+        code: |
+          switch (opcion) {
+          case 1:
+              System.out.print("A");
+          case 2:
+              System.out.print("B");
+          case 3:
+              System.out.print("C");
+              break;
+          default:
+              System.out.print("D");
+          }
+        options: ["B", "BC", "BCD", "ABC"]
+        answer: 1
+        explanation: Sin break en el case 2 la ejecución sigue en el case 3, donde el break detiene el switch.
+      - question: ¿Qué devuelve `misterio(5)`?
+        code: |
+          public static int misterio(int n) {
+              if (n == 0) {
+                  return 0;
+              }
+              return n % 10 + misterio(n / 10) + 1;
+          }
+        options: ["5", "6", "1", "StackOverflowError"]
+        answer: 1
+        explanation: "misterio(5) = 5 % 10 + misterio(0) + 1 = 5 + 0 + 1 = 6."
+      - question: ¿Qué se muestra?
+        code: |
+          try {
+              int n = Integer.parseInt("12a");
+              System.out.println("A");
+          } catch (ArithmeticException e) {
+              System.out.println("B");
+          } finally {
+              System.out.println("C");
+          }
+          System.out.println("D");
+        options: ["A C D", "B C D", "C (y el programa termina con error)", "C D"]
+        answer: 2
+        explanation: "parseInt lanza NumberFormatException, que ningún catch captura. Se ejecuta el finally (C) y la excepción se propaga: D nunca se muestra."
+      - question: Tu excepción propia extiende de `Exception`. ¿Qué te exige el compilador?
+        options: ["Nada especial", "Que el método que la lanza la declare con throws y quien lo llama la capture o la propague", "Que se llame igual que el fichero", "Que tenga un método main"]
+        answer: 1
+        explanation: Al extender de Exception es checked, y Java obliga a tratarla. Con RuntimeException no.
+      - question: ¿Cuál es el error de este método?
+        code: |
+          public static String nota(double n) {
+              if (n >= 5) {
+                  return "Aprobado";
+              } else if (n < 5) {
+                  return "Suspenso";
+              }
+          }
+        options: ["Ninguno", "Falta static", "missing return statement: el compilador no sabe que siempre entra en un if", "No se puede comparar un double"]
+        answer: 2
+        explanation: "Aunque lógicamente siempre devuelve algo, el compilador ve un camino sin return. Usa un else final o un return al final."
+
+  - id: repaso-metodos-recursividad
+    title: Más práctica de métodos y recursividad
+    summary: Ejercicios de la hoja de métodos para afianzar antes del examen.
+    minutes: 30
+    content: |
+      ## Cómo plantear un ejercicio de métodos
+
+      1. Lee el enunciado y **subraya los verbos**: cada acción ("calcular", "comprobar", "mostrar") suele ser un método.
+      2. Decide para cada método **qué recibe** (parámetros) y **qué devuelve** (`void`, `int`, `double`, `boolean`, `String`).
+      3. En el `main` solo pides los datos, llamas a los métodos y muestras el resultado.
+
+      ## Cómo plantear un ejercicio recursivo
+
+      1. ¿Cuál es el caso **más fácil**, el que se responde sin pensar? → **caso base**.
+      2. Si supiera la respuesta para un problema **un poco más pequeño** (`n - 1`, `n / 10`, `pos + 1`), ¿cómo obtendría la del problema actual? → **caso recursivo**.
+
+      | Problema | Caso base | Caso recursivo |
+      |----------|-----------|----------------|
+      | Suma 1..n | `n == 0` → `0` | `n + suma(n - 1)` |
+      | Factorial | `n <= 1` → `1` | `n * factorial(n - 1)` |
+      | Contar un carácter | `pos == texto.length()` → `0` | `(coincide ? 1 : 0) + contar(texto, c, pos + 1)` |
+      | Cuenta atrás | `n == 0` → mostrar "¡Despegue!" | mostrar `n` y `cuentaAtras(n - 1)` |
+      | Fibonacci | `n <= 1` → `n` | `fib(n - 1) + fib(n - 2)` |
+    quiz:
+      - question: Para contar recursivamente cuántas veces aparece una letra en un texto, ¿cuál es un buen caso base?
+        options: ["Cuando la letra es una vocal", "Cuando la posición llega a texto.length()", "Cuando el texto empieza por la letra", "No necesita caso base"]
+        answer: 1
+        explanation: Al llegar al final del texto no quedan letras que contar, así que se devuelve 0.
+    exercises:
+      - id: repaso-contar-caracter
+        title: Contar un carácter (recursivo)
+        difficulty: media
+        statement: |
+          Crea un método **recursivo** `int contarCaracter(String texto, char letra, int pos)` que cuente cuántas veces aparece `letra` en `texto` (distinguiendo mayúsculas). Pide el texto y la letra y muestra:
+
+          ```text
+          La letra a aparece 4 veces
+          ```
+        starterCode: |
+          package Metodos;
+
+          import java.io.*;
+
+          public class Ejercicio9 {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+
+              }
+
+          }
+        solution: |
+          package Metodos;
+
+          import java.io.*;
+
+          public class Ejercicio9 {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+
+                  System.out.print("Introduce un texto: ");
+                  String texto = leer.readLine();
+                  System.out.print("Introduce la letra a buscar: ");
+                  char letra = leer.readLine().charAt(0);
+
+                  System.out.println("La letra " + letra + " aparece " + contarCaracter(texto, letra, 0) + " veces");
+              }
+
+              public static int contarCaracter(String texto, char letra, int pos) {
+                  if (pos == texto.length()) {
+                      return 0;
+                  }
+                  if (texto.charAt(pos) == letra) {
+                      return 1 + contarCaracter(texto, letra, pos + 1);
+                  }
+                  return contarCaracter(texto, letra, pos + 1);
+              }
+          }
+        hints:
+          - "Llama al método desde el `main` con `pos = 0`."
+          - "Caso base: `pos == texto.length()` devuelve 0."
+        tests:
+          - name: programar en java
+            input: "programar en java\na\n"
+            expected: La letra a aparece 4 veces
+          - name: Mississippi
+            input: "Mississippi\ns\n"
+            expected: La letra s aparece 4 veces
+          - name: Ninguna
+            input: "hola\nz\n"
+            expected: La letra z aparece 0 veces
+            hidden: true
+      - id: repaso-primos-rango
+        title: Primos en un rango
+        difficulty: media
+        statement: |
+          Crea un método `boolean esPrimo(int n)` y úsalo para mostrar todos los primos entre dos números (ambos incluidos) en una sola línea:
+
+          ```text
+          Primos entre 10 y 30: 11 13 17 19 23 29
+          ```
+        starterCode: |
+          package Metodos;
+
+          import java.io.*;
+
+          public class Ejercicio10 {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+
+              }
+
+          }
+        solution: |
+          package Metodos;
+
+          import java.io.*;
+
+          public class Ejercicio10 {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+
+                  System.out.print("Introduce el inicio del rango: ");
+                  int inicio = Integer.parseInt(leer.readLine());
+                  System.out.print("Introduce el final del rango: ");
+                  int fin = Integer.parseInt(leer.readLine());
+
+                  System.out.print("Primos entre " + inicio + " y " + fin + ": ");
+                  for (int i = inicio; i <= fin; i++) {
+                      if (esPrimo(i)) {
+                          System.out.print(i + " ");
+                      }
+                  }
+                  System.out.println();
+              }
+
+              public static boolean esPrimo(int n) {
+                  if (n < 2) {
+                      return false;
+                  }
+                  for (int i = 2; i * i <= n; i++) {
+                      if (n % i == 0) {
+                          return false;
+                      }
+                  }
+                  return true;
+              }
+          }
+        hints:
+          - El 0 y el 1 no son primos.
+          - Muestra cada primo con `print` y al final haz un `println()`.
+        tests:
+          - name: 10 a 30
+            input: "10\n30\n"
+            expected: "Primos entre 10 y 30: 11 13 17 19 23 29"
+          - name: 1 a 10
+            input: "1\n10\n"
+            expected: "Primos entre 1 y 10: 2 3 5 7"
+            hidden: true
+      - id: repaso-factorial
+        title: Factorial, cuadrado y raíz
+        difficulty: facil
+        statement: |
+          Crea un método **recursivo** `long factorial(int n)`. Pide un número y muestra su factorial, el cuadrado del factorial (`Math.pow`) y la raíz cuadrada del factorial (`Math.sqrt`):
+
+          ```text
+          El factorial de 5 es 120
+          Su cuadrado es 14400.0
+          Su raíz cuadrada es 10.954451150103322
+          ```
+        starterCode: |
+          package Metodos;
+
+          import java.io.*;
+
+          public class Ejercicio11 {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+
+              }
+
+          }
+        solution: |
+          package Metodos;
+
+          import java.io.*;
+
+          public class Ejercicio11 {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+
+                  System.out.print("Introduce un número: ");
+                  int num = Integer.parseInt(leer.readLine());
+
+                  long fact = factorial(num);
+                  System.out.println("El factorial de " + num + " es " + fact);
+                  System.out.println("Su cuadrado es " + Math.pow(fact, 2));
+                  System.out.println("Su raíz cuadrada es " + Math.sqrt(fact));
+              }
+
+              public static long factorial(int n) {
+                  if (n <= 1) {
+                      return 1;
+                  }
+                  return n * factorial(n - 1);
+              }
+          }
+        hints:
+          - "Caso base: si n es 0 o 1, el factorial es 1."
+        tests:
+          - name: "5"
+            input: "5\n"
+            expected: |
+              El factorial de 5 es 120
+              Su cuadrado es 14400.0
+              Su raíz cuadrada es 10.954451150103322
+          - name: "0"
+            input: "0\n"
+            expected: |
+              El factorial de 0 es 1
+              Su cuadrado es 1.0
+              Su raíz cuadrada es 1.0
+            hidden: true
+          - name: "10"
+            input: "10\n"
+            expected: El factorial de 10 es 3628800
+            hidden: true
+
+  - id: ejercicios-finales
+    title: Ejercicios finales tipo examen
+    summary: Menú + un método por opción + recursividad + validación + excepción propia.
+    minutes: 60
+    content: |
+      ## Lo que se pide en todos
+
+      Los ejercicios finales del tema combinan **todo**. Cada uno debe tener:
+
+      1. **Un menú** con `do-while` + `switch` y la variable `boolean salir`.
+      2. **Un método por cada opción** del menú.
+      3. **Recursividad** donde tenga sentido (penalizaciones, descuentos encadenados, plazos...).
+      4. **Validación** de los datos: que sean números y que no sean negativos; si no, se vuelven a pedir.
+      5. **Al menos una excepción propia** que se lanza en un método y se captura en el `main` **sin que el programa termine**.
+
+      ## Esqueleto recomendado
+
+      ```java
+      public class Ejercicio1 {
+
+          public static void main(String[] args) throws IOException {
+              BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+              boolean salir = false;
+              int disponibles = 0;                     // estado que se conserva
+
+              do {
+                  // mostrar menú y leer la opción con pedirEntero(...)
+                  switch (opcion) {
+                  case 1:
+                      disponibles = anadir(disponibles, pedirEntero(leer, "Cantidad: "));
+                      break;
+                  case 2:
+                      try {
+                          disponibles = prestar(disponibles);
+                      } catch (LibroNoDisponibleException e) {
+                          System.out.println(e.getMessage());
+                      }
+                      break;
+                  // ...
+                  }
+              } while (!salir);
+          }
+
+          public static int pedirEntero(BufferedReader leer, String mensaje) throws IOException { ... }
+      }
+
+      class LibroNoDisponibleException extends RuntimeException {
+          public LibroNoDisponibleException(String mensaje) {
+              super(mensaje);
+          }
+      }
+      ```
+
+      > Truco de examen: escribe primero `pedirEntero` / `pedirDecimal` y la excepción propia. Son casi iguales en todos los ejercicios y ya tienes la mitad hecha.
+
+      En los ejercicios de abajo la plataforma comprueba los mensajes de resultado; los textos con los que pides datos pueden ser los que quieras.
+    quiz:
+      - question: En un menú, ¿dónde va el try/catch de tu excepción propia para que el programa no termine?
+        options: ["Rodeando todo el do-while", "Alrededor de la llamada al método, dentro del case", "Dentro de la clase de la excepción", "No hace falta capturarla"]
+        answer: 1
+        explanation: Si rodeas todo el bucle, al capturarla se sale del menú. Dentro del case, se muestra el error y el menú continúa.
+    exercises:
+      - id: final-biblioteca
+        title: Biblioteca
+        difficulty: dificil
+        statement: |
+          Una biblioteca necesita gestionar los préstamos de un libro. Crea la excepción propia `LibroNoDisponibleException` (unchecked). Menú (hasta elegir 5):
+
+          ```text
+          1. Añadir ejemplares disponibles
+          2. Prestar un libro
+          3. Devolver un libro
+          4. Calcular penalización por retraso
+          5. Salir
+          ```
+
+          1. Pide la cantidad y súmala. Muestra `Ejemplares disponibles: X`.
+          2. Método `prestar(int disponibles)`: si no quedan, lanza `LibroNoDisponibleException("No quedan ejemplares disponibles")`. Si quedan, muestra `Préstamo realizado. Quedan X ejemplares`.
+          3. Suma un ejemplar y muestra `Libro devuelto. Quedan X ejemplares`.
+          4. Pide los días de retraso. Se cobran 0,10 € por día, pero **a partir del día 15** el día cuesta el doble (0,20 €). Calcúlalo con un método **recursivo** día a día y muestra `Penalización: X€` con 2 decimales.
+          5. Muestra `¡Hasta luego!`.
+
+          **Validación:** todos los números se piden con un método `pedirEntero` que muestra `Debes introducir un número válido` si no es un número y `El número no puede ser negativo` si es negativo, y lo vuelve a pedir.
+        starterCode: |
+          package EjerciciosFinales;
+
+          import java.io.*;
+
+          public class Ejercicio1 {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+                  boolean salir = false;
+                  int disponibles = 0;
+
+              }
+
+          }
+
+          class LibroNoDisponibleException extends RuntimeException {
+
+          }
+        solution: |
+          package EjerciciosFinales;
+
+          import java.io.*;
+
+          public class Ejercicio1 {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+                  boolean salir = false;
+                  int disponibles = 0;
+
+                  System.out.println("=== BIBLIOTECA ===");
+                  do {
+                      System.out.println("\n--- MENÚ PRINCIPAL ---");
+                      System.out.println("1. Añadir ejemplares disponibles");
+                      System.out.println("2. Prestar un libro");
+                      System.out.println("3. Devolver un libro");
+                      System.out.println("4. Calcular penalización por retraso");
+                      System.out.println("5. Salir");
+                      int opcion = pedirEntero(leer, "Elige una opción: ");
+
+                      switch (opcion) {
+                      case 1:
+                          System.out.println("== AÑADIR EJEMPLARES ==");
+                          disponibles = anadirEjemplares(disponibles, pedirEntero(leer, "¿Cuántos ejemplares?: "));
+                          break;
+                      case 2:
+                          System.out.println("== PRESTAR LIBRO ==");
+                          try {
+                              disponibles = prestar(disponibles);
+                          } catch (LibroNoDisponibleException e) {
+                              System.out.println(e.getMessage());
+                          }
+                          break;
+                      case 3:
+                          System.out.println("== DEVOLVER LIBRO ==");
+                          disponibles = devolver(disponibles);
+                          break;
+                      case 4:
+                          System.out.println("== PENALIZACIÓN ==");
+                          int dias = pedirEntero(leer, "Días de retraso: ");
+                          System.out.printf("Penalización: %.2f€%n", penalizacion(dias));
+                          break;
+                      case 5:
+                          salir = true;
+                          System.out.println("¡Hasta luego!");
+                          break;
+                      default:
+                          System.out.println("Opción no válida");
+                      }
+                  } while (!salir);
+              }
+
+              public static int anadirEjemplares(int disponibles, int cantidad) {
+                  disponibles = disponibles + cantidad;
+                  System.out.println("Ejemplares disponibles: " + disponibles);
+                  return disponibles;
+              }
+
+              public static int prestar(int disponibles) {
+                  if (disponibles == 0) {
+                      throw new LibroNoDisponibleException("No quedan ejemplares disponibles");
+                  }
+                  disponibles--;
+                  System.out.println("Préstamo realizado. Quedan " + disponibles + " ejemplares");
+                  return disponibles;
+              }
+
+              public static int devolver(int disponibles) {
+                  disponibles++;
+                  System.out.println("Libro devuelto. Quedan " + disponibles + " ejemplares");
+                  return disponibles;
+              }
+
+              public static double penalizacion(int dias) {
+                  if (dias == 0) {
+                      return 0;
+                  }
+                  if (dias >= 15) {
+                      return 0.20 + penalizacion(dias - 1);
+                  }
+                  return 0.10 + penalizacion(dias - 1);
+              }
+
+              public static int pedirEntero(BufferedReader leer, String mensaje) throws IOException {
+                  int numero = 0;
+                  boolean valido = false;
+                  do {
+                      try {
+                          System.out.print(mensaje);
+                          numero = Integer.parseInt(leer.readLine());
+                          if (numero < 0) {
+                              System.out.println("El número no puede ser negativo");
+                          } else {
+                              valido = true;
+                          }
+                      } catch (NumberFormatException e) {
+                          System.out.println("Debes introducir un número válido");
+                      }
+                  } while (!valido);
+                  return numero;
+              }
+          }
+
+          class LibroNoDisponibleException extends RuntimeException {
+              public LibroNoDisponibleException(String mensaje) {
+                  super(mensaje);
+              }
+          }
+        hints:
+          - "Penalización recursiva: el día número `dias` cuesta 0,20 si `dias >= 15` y 0,10 si no; súmalo a `penalizacion(dias - 1)`."
+          - "Caso base: con 0 días la penalización es 0."
+          - Captura la excepción dentro del `case 2`, no fuera del bucle.
+        tests:
+          - name: Añadir, prestar y devolver
+            input: "1\n3\n2\n2\n3\n5\n"
+            expected: |
+              Ejemplares disponibles: 3
+              Préstamo realizado. Quedan 2 ejemplares
+              Préstamo realizado. Quedan 1 ejemplares
+              Libro devuelto. Quedan 2 ejemplares
+              ¡Hasta luego!
+          - name: Sin ejemplares
+            input: "2\n5\n"
+            expected: |
+              No quedan ejemplares disponibles
+              ¡Hasta luego!
+          - name: Penalizaciones
+            input: "4\n10\n4\n20\n5\n"
+            expected: |
+              Penalización: 1.00€
+              Penalización: 2.60€
+          - name: Validación de datos
+            input: "1\ntres\n-2\n4\n2\n5\n"
+            expected: |
+              Debes introducir un número válido
+              El número no puede ser negativo
+              Ejemplares disponibles: 4
+              Préstamo realizado. Quedan 3 ejemplares
+            hidden: true
+          - name: Día 15
+            input: "4\n15\n5\n"
+            expected: "Penalización: 1.60€"
+            hidden: true
+      - id: final-parking
+        title: Parking
+        difficulty: dificil
+        statement: |
+          Un parking necesita calcular tarifas y gestionar sus plazas. Crea la excepción propia `ParkingLlenoException` (unchecked). Al empezar el parking tiene 0 plazas. Menú (hasta elegir 5):
+
+          ```text
+          1. Configurar el número total de plazas
+          2. Registrar la entrada de un coche
+          3. Registrar la salida de un coche
+          4. Consultar plazas libres
+          5. Salir
+          ```
+
+          1. Pide el total de plazas (todas quedan libres). Muestra `Parking configurado con X plazas`.
+          2. Método que lanza `ParkingLlenoException("Parking lleno. No quedan plazas libres")` si no hay plazas libres. Si las hay, muestra `Coche registrado. Plazas libres: X`.
+          3. Si no hay coches dentro, muestra `No hay coches en el parking` (sin pedir nada). Si los hay, pide las horas (pueden tener decimales). Tarifa: 1,50 €/hora con un **máximo de 15 €**. Muestra `Importe a pagar: X€` con 2 decimales y `Plazas libres: X`.
+          4. Muestra `Plazas libres: X de Y`.
+          5. Muestra `¡Hasta luego!`.
+
+          Valida los números con `pedirEntero` y `pedirDecimal` (`Debes introducir un número válido` / `El número no puede ser negativo`).
+        starterCode: |
+          package EjerciciosFinales;
+
+          import java.io.*;
+
+          public class Ejercicio3 {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+                  boolean salir = false;
+                  int totalPlazas = 0;
+                  int libres = 0;
+
+              }
+
+          }
+
+          class ParkingLlenoException extends RuntimeException {
+
+          }
+        solution: |
+          package EjerciciosFinales;
+
+          import java.io.*;
+
+          public class Ejercicio3 {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+                  boolean salir = false;
+                  int totalPlazas = 0;
+                  int libres = 0;
+
+                  System.out.println("=== PARKING ===");
+                  do {
+                      System.out.println("\n--- MENÚ PRINCIPAL ---");
+                      System.out.println("1. Configurar el número total de plazas");
+                      System.out.println("2. Registrar la entrada de un coche");
+                      System.out.println("3. Registrar la salida de un coche");
+                      System.out.println("4. Consultar plazas libres");
+                      System.out.println("5. Salir");
+                      int opcion = pedirEntero(leer, "Elige una opción: ");
+
+                      switch (opcion) {
+                      case 1:
+                          System.out.println("== CONFIGURAR PLAZAS ==");
+                          totalPlazas = pedirEntero(leer, "Número total de plazas: ");
+                          libres = totalPlazas;
+                          System.out.println("Parking configurado con " + totalPlazas + " plazas");
+                          break;
+                      case 2:
+                          System.out.println("== ENTRADA DE UN COCHE ==");
+                          try {
+                              libres = registrarEntrada(libres);
+                          } catch (ParkingLlenoException e) {
+                              System.out.println(e.getMessage());
+                          }
+                          break;
+                      case 3:
+                          System.out.println("== SALIDA DE UN COCHE ==");
+                          if (libres == totalPlazas) {
+                              System.out.println("No hay coches en el parking");
+                          } else {
+                              double horas = pedirDecimal(leer, "Horas de estancia: ");
+                              System.out.printf("Importe a pagar: %.2f€%n", calcularImporte(horas));
+                              libres++;
+                              System.out.println("Plazas libres: " + libres);
+                          }
+                          break;
+                      case 4:
+                          System.out.println("== PLAZAS LIBRES ==");
+                          System.out.println("Plazas libres: " + libres + " de " + totalPlazas);
+                          break;
+                      case 5:
+                          salir = true;
+                          System.out.println("¡Hasta luego!");
+                          break;
+                      default:
+                          System.out.println("Opción no válida");
+                      }
+                  } while (!salir);
+              }
+
+              public static int registrarEntrada(int libres) {
+                  if (libres == 0) {
+                      throw new ParkingLlenoException("Parking lleno. No quedan plazas libres");
+                  }
+                  libres--;
+                  System.out.println("Coche registrado. Plazas libres: " + libres);
+                  return libres;
+              }
+
+              public static double calcularImporte(double horas) {
+                  double importe = horas * 1.50;
+                  if (importe > 15) {
+                      importe = 15;
+                  }
+                  return importe;
+              }
+
+              public static int pedirEntero(BufferedReader leer, String mensaje) throws IOException {
+                  int numero = 0;
+                  boolean valido = false;
+                  do {
+                      try {
+                          System.out.print(mensaje);
+                          numero = Integer.parseInt(leer.readLine());
+                          if (numero < 0) {
+                              System.out.println("El número no puede ser negativo");
+                          } else {
+                              valido = true;
+                          }
+                      } catch (NumberFormatException e) {
+                          System.out.println("Debes introducir un número válido");
+                      }
+                  } while (!valido);
+                  return numero;
+              }
+
+              public static double pedirDecimal(BufferedReader leer, String mensaje) throws IOException {
+                  double numero = 0;
+                  boolean valido = false;
+                  do {
+                      try {
+                          System.out.print(mensaje);
+                          numero = Double.parseDouble(leer.readLine());
+                          if (numero < 0) {
+                              System.out.println("El número no puede ser negativo");
+                          } else {
+                              valido = true;
+                          }
+                      } catch (NumberFormatException e) {
+                          System.out.println("Debes introducir un número válido");
+                      }
+                  } while (!valido);
+                  return numero;
+              }
+          }
+
+          class ParkingLlenoException extends RuntimeException {
+              public ParkingLlenoException(String mensaje) {
+                  super(mensaje);
+              }
+          }
+        hints:
+          - "Guarda dos variables antes del bucle: `totalPlazas` y `libres`."
+          - "Hay coches dentro si `libres < totalPlazas`."
+          - "El máximo diario: si `horas * 1.50` supera 15, el importe es 15."
+        tests:
+          - name: Llenar el parking
+            input: "1\n2\n2\n2\n2\n4\n5\n"
+            expected: |
+              Parking configurado con 2 plazas
+              Coche registrado. Plazas libres: 1
+              Coche registrado. Plazas libres: 0
+              Parking lleno. No quedan plazas libres
+              Plazas libres: 0 de 2
+          - name: Salida de un coche
+            input: "1\n3\n2\n3\n2.5\n3\n5\n"
+            expected: |
+              Importe a pagar: 3.75€
+              Plazas libres: 3
+              No hay coches en el parking
+          - name: Máximo diario
+            input: "1\n1\n2\n3\n12\n5\n"
+            expected: "Importe a pagar: 15.00€"
+            hidden: true
+          - name: Validación
+            input: "1\ncinco\n-1\n1\n2\n3\nx\n2\n5\n"
+            expected: |
+              Debes introducir un número válido
+              El número no puede ser negativo
+              Parking configurado con 1 plazas
+              Debes introducir un número válido
+              Importe a pagar: 3.00€
+            hidden: true
+      - id: final-veterinaria
+        title: Clínica veterinaria
+        difficulty: dificil
+        statement: |
+          Una clínica quiere gestionar las citas de una mascota. Crea la excepción propia `MascotaNoRegistradaException` (unchecked). Menú (hasta elegir 5):
+
+          ```text
+          1. Registrar una mascota
+          2. Pedir cita
+          3. Calcular la edad humana
+          4. Calcular el coste de una visita
+          5. Salir
+          ```
+
+          1. Pide el nombre y la edad en años. Muestra `Mascota registrada: Toby (4 años)`.
+          2. Pide el nombre. Si no coincide con la mascota registrada (sin importar mayúsculas), lanza `MascotaNoRegistradaException("La mascota X no está registrada")`. Si coincide, muestra `Cita confirmada para X`.
+          3. Si no hay mascota registrada, lanza `MascotaNoRegistradaException("No hay ninguna mascota registrada")`. Si la hay, calcula su edad humana de forma **recursiva**: el primer año cuenta 15 años humanos, el segundo suma 9 y cada año a partir del tercero suma 4. Muestra `Edad humana de X: Y años`.
+          4. Consulta base de 20 €. Pide cuántas pruebas adicionales hay y el precio de cada una. Muestra `Coste total de la visita: X€` con 2 decimales.
+          5. Muestra `¡Hasta luego!`.
+        starterCode: |
+          package EjerciciosFinales;
+
+          import java.io.*;
+
+          public class Ejercicio4 {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+                  boolean salir = false;
+                  String nombreMascota = null;
+                  int edadMascota = 0;
+
+              }
+
+          }
+
+          class MascotaNoRegistradaException extends RuntimeException {
+
+          }
+        solution: |
+          package EjerciciosFinales;
+
+          import java.io.*;
+
+          public class Ejercicio4 {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+                  boolean salir = false;
+                  String nombreMascota = null;
+                  int edadMascota = 0;
+
+                  System.out.println("=== CLÍNICA VETERINARIA ===");
+                  do {
+                      System.out.println("\n--- MENÚ PRINCIPAL ---");
+                      System.out.println("1. Registrar una mascota");
+                      System.out.println("2. Pedir cita");
+                      System.out.println("3. Calcular la edad humana");
+                      System.out.println("4. Calcular el coste de una visita");
+                      System.out.println("5. Salir");
+                      int opcion = pedirEntero(leer, "Elige una opción: ");
+
+                      switch (opcion) {
+                      case 1:
+                          System.out.println("== REGISTRAR MASCOTA ==");
+                          System.out.print("Nombre de la mascota: ");
+                          nombreMascota = leer.readLine();
+                          edadMascota = pedirEntero(leer, "Edad en años: ");
+                          System.out.println("Mascota registrada: " + nombreMascota + " (" + edadMascota + " años)");
+                          break;
+                      case 2:
+                          System.out.println("== PEDIR CITA ==");
+                          System.out.print("Nombre de la mascota: ");
+                          String nombre = leer.readLine();
+                          try {
+                              pedirCita(nombreMascota, nombre);
+                          } catch (MascotaNoRegistradaException e) {
+                              System.out.println(e.getMessage());
+                          }
+                          break;
+                      case 3:
+                          System.out.println("== EDAD HUMANA ==");
+                          try {
+                              comprobarRegistro(nombreMascota);
+                              System.out.println("Edad humana de " + nombreMascota + ": " + edadHumana(edadMascota) + " años");
+                          } catch (MascotaNoRegistradaException e) {
+                              System.out.println(e.getMessage());
+                          }
+                          break;
+                      case 4:
+                          System.out.println("== COSTE DE LA VISITA ==");
+                          System.out.printf("Coste total de la visita: %.2f€%n", costeVisita(leer));
+                          break;
+                      case 5:
+                          salir = true;
+                          System.out.println("¡Hasta luego!");
+                          break;
+                      default:
+                          System.out.println("Opción no válida");
+                      }
+                  } while (!salir);
+              }
+
+              public static void comprobarRegistro(String nombreMascota) {
+                  if (nombreMascota == null) {
+                      throw new MascotaNoRegistradaException("No hay ninguna mascota registrada");
+                  }
+              }
+
+              public static void pedirCita(String nombreMascota, String nombre) {
+                  if (nombreMascota == null || !nombreMascota.equalsIgnoreCase(nombre)) {
+                      throw new MascotaNoRegistradaException("La mascota " + nombre + " no está registrada");
+                  }
+                  System.out.println("Cita confirmada para " + nombre);
+              }
+
+              public static int edadHumana(int años) {
+                  if (años == 0) {
+                      return 0;
+                  }
+                  if (años == 1) {
+                      return 15;
+                  }
+                  if (años == 2) {
+                      return 24;
+                  }
+                  return 4 + edadHumana(años - 1);
+              }
+
+              public static double costeVisita(BufferedReader leer) throws IOException {
+                  double total = 20;
+                  int pruebas = pedirEntero(leer, "¿Cuántas pruebas adicionales?: ");
+                  for (int i = 1; i <= pruebas; i++) {
+                      total = total + pedirDecimal(leer, "Precio de la prueba " + i + ": ");
+                  }
+                  return total;
+              }
+
+              public static int pedirEntero(BufferedReader leer, String mensaje) throws IOException {
+                  int numero = 0;
+                  boolean valido = false;
+                  do {
+                      try {
+                          System.out.print(mensaje);
+                          numero = Integer.parseInt(leer.readLine());
+                          if (numero < 0) {
+                              System.out.println("El número no puede ser negativo");
+                          } else {
+                              valido = true;
+                          }
+                      } catch (NumberFormatException e) {
+                          System.out.println("Debes introducir un número válido");
+                      }
+                  } while (!valido);
+                  return numero;
+              }
+
+              public static double pedirDecimal(BufferedReader leer, String mensaje) throws IOException {
+                  double numero = 0;
+                  boolean valido = false;
+                  do {
+                      try {
+                          System.out.print(mensaje);
+                          numero = Double.parseDouble(leer.readLine());
+                          if (numero < 0) {
+                              System.out.println("El número no puede ser negativo");
+                          } else {
+                              valido = true;
+                          }
+                      } catch (NumberFormatException e) {
+                          System.out.println("Debes introducir un número válido");
+                      }
+                  } while (!valido);
+                  return numero;
+              }
+          }
+
+          class MascotaNoRegistradaException extends RuntimeException {
+              public MascotaNoRegistradaException(String mensaje) {
+                  super(mensaje);
+              }
+          }
+        hints:
+          - "Edad humana: 1 año → 15, 2 años → 24, n años → 4 + edadHumana(n - 1)."
+          - "Mientras no haya mascota, `nombreMascota` vale `null`: compruébalo antes de usarla."
+          - Compara nombres con `equalsIgnoreCase`.
+        tests:
+          - name: Registrar, cita y edad humana
+            input: "1\nToby\n4\n2\ntoby\n3\n5\n"
+            expected: |
+              Mascota registrada: Toby (4 años)
+              Cita confirmada para toby
+              Edad humana de Toby: 32 años
+          - name: Sin registrar
+            input: "2\nLuna\n3\n5\n"
+            expected: |
+              La mascota Luna no está registrada
+              No hay ninguna mascota registrada
+          - name: Coste de la visita
+            input: "4\n2\n15.5\n30\n5\n"
+            expected: "Coste total de la visita: 65.50€"
+          - name: Dos años
+            input: "1\nMisi\n2\n3\n5\n"
+            expected: "Edad humana de Misi: 24 años"
+            hidden: true
+          - name: Otra mascota
+            input: "1\nRex\n1\n2\nLuna\n3\n5\n"
+            expected: |
+              La mascota Luna no está registrada
+              Edad humana de Rex: 15 años
+            hidden: true
+      - id: final-carrito
+        title: Carrito de la compra
+        difficulty: dificil
+        statement: |
+          Una tienda online quiere gestionar su carrito. Crea la excepción propia `CodigoPromocionalInvalidoException` (unchecked). Menú (hasta elegir 5):
+
+          ```text
+          1. Añadir un producto
+          2. Mostrar el total del carrito
+          3. Aplicar un código promocional
+          4. Calcular plazos de pago
+          5. Salir
+          ```
+
+          1. Pide nombre y precio. Muestra `Añadido Camiseta (20.0€)`.
+          2. Muestra `Total del carrito: X€ (N productos)` con 2 decimales.
+          3. Pide el código. Solo valen `VERANO10` (10 %) y `BIENVENIDA5` (5 %), sin importar mayúsculas; cualquier otro lanza `CodigoPromocionalInvalidoException("El código X no es válido")`. Si es válido, muestra `Código aplicado. Nuevo total: X€` con 2 decimales.
+          4. Calcula con un método **recursivo** en cuántos plazos de 50 € como máximo se puede pagar el total (resta 50 hasta llegar a 0 o menos). Muestra `Puedes pagarlo en N plazos`.
+          5. Muestra `¡Hasta luego!`.
+        starterCode: |
+          package EjerciciosFinales;
+
+          import java.io.*;
+
+          public class Ejercicio5 {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+                  boolean salir = false;
+                  double total = 0;
+                  int productos = 0;
+
+              }
+
+          }
+
+          class CodigoPromocionalInvalidoException extends RuntimeException {
+
+          }
+        solution: |
+          package EjerciciosFinales;
+
+          import java.io.*;
+
+          public class Ejercicio5 {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+                  boolean salir = false;
+                  double total = 0;
+                  int productos = 0;
+
+                  System.out.println("=== CARRITO DE LA COMPRA ===");
+                  do {
+                      System.out.println("\n--- MENÚ PRINCIPAL ---");
+                      System.out.println("1. Añadir un producto");
+                      System.out.println("2. Mostrar el total del carrito");
+                      System.out.println("3. Aplicar un código promocional");
+                      System.out.println("4. Calcular plazos de pago");
+                      System.out.println("5. Salir");
+                      System.out.print("Elige una opción: ");
+                      int opcion = Integer.parseInt(leer.readLine());
+
+                      switch (opcion) {
+                      case 1:
+                          System.out.println("== AÑADIR PRODUCTO ==");
+                          System.out.print("Nombre del producto: ");
+                          String nombre = leer.readLine();
+                          System.out.print("Precio: ");
+                          double precio = Double.parseDouble(leer.readLine());
+                          total = total + precio;
+                          productos++;
+                          System.out.println("Añadido " + nombre + " (" + precio + "€)");
+                          break;
+                      case 2:
+                          System.out.println("== TOTAL ==");
+                          System.out.printf("Total del carrito: %.2f€ (%d productos)%n", total, productos);
+                          break;
+                      case 3:
+                          System.out.println("== CÓDIGO PROMOCIONAL ==");
+                          System.out.print("Introduce el código: ");
+                          String codigo = leer.readLine();
+                          try {
+                              total = aplicarCodigo(total, codigo);
+                              System.out.printf("Código aplicado. Nuevo total: %.2f€%n", total);
+                          } catch (CodigoPromocionalInvalidoException e) {
+                              System.out.println(e.getMessage());
+                          }
+                          break;
+                      case 4:
+                          System.out.println("== PLAZOS ==");
+                          System.out.println("Puedes pagarlo en " + calcularPlazos(total) + " plazos");
+                          break;
+                      case 5:
+                          salir = true;
+                          System.out.println("¡Hasta luego!");
+                          break;
+                      default:
+                          System.out.println("Opción no válida");
+                      }
+                  } while (!salir);
+              }
+
+              public static double aplicarCodigo(double total, String codigo) {
+                  if (codigo.equalsIgnoreCase("VERANO10")) {
+                      return total * 0.90;
+                  } else if (codigo.equalsIgnoreCase("BIENVENIDA5")) {
+                      return total * 0.95;
+                  }
+                  throw new CodigoPromocionalInvalidoException("El código " + codigo + " no es válido");
+              }
+
+              public static int calcularPlazos(double total) {
+                  if (total <= 0) {
+                      return 0;
+                  }
+                  return 1 + calcularPlazos(total - 50);
+              }
+          }
+
+          class CodigoPromocionalInvalidoException extends RuntimeException {
+              public CodigoPromocionalInvalidoException(String mensaje) {
+                  super(mensaje);
+              }
+          }
+        hints:
+          - "Plazos recursivos: si el total es 0 o menos, 0 plazos; si no, `1 + calcularPlazos(total - 50)`."
+          - "Un 10 % de descuento es multiplicar por 0.90."
+        tests:
+          - name: Añadir y total
+            input: "1\nCamiseta\n20\n1\nPantalón\n35\n2\n5\n"
+            expected: |
+              Añadido Camiseta (20.0€)
+              Añadido Pantalón (35.0€)
+              Total del carrito: 55.00€ (2 productos)
+          - name: Códigos promocionales
+            input: "1\nZapatillas\n100\n3\nGRATIS\n3\nverano10\n2\n5\n"
+            expected: |
+              El código GRATIS no es válido
+              Código aplicado. Nuevo total: 90.00€
+              Total del carrito: 90.00€ (1 productos)
+          - name: Plazos
+            input: "1\nMonitor\n120\n4\n5\n"
+            expected: Puedes pagarlo en 3 plazos
+          - name: Plazos exactos
+            input: "1\nSilla\n100\n4\n3\nBIENVENIDA5\n4\n5\n"
+            expected: |
+              Puedes pagarlo en 2 plazos
+              Código aplicado. Nuevo total: 95.00€
+              Puedes pagarlo en 2 plazos
+            hidden: true
+          - name: Carrito vacío
+            input: "4\n5\n"
+            expected: Puedes pagarlo en 0 plazos
+            hidden: true

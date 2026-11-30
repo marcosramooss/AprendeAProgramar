@@ -113,7 +113,7 @@ lessons:
               public static void main(String[] args) throws IOException {
                   BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
 
-                  System.out.println("Introduce tu nombre");
+                  System.out.print("Introduce tu nombre: ");
                   String nombre = leer.readLine();
                   saludar(nombre);
               }
@@ -255,7 +255,7 @@ lessons:
               public static void main(String[] args) throws IOException {
                   BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
 
-                  System.out.println("Introduce un número");
+                  System.out.print("Introduce un número: ");
                   int num = Integer.parseInt(leer.readLine());
 
                   System.out.println("El cubo de " + num + " es " + cubo(num));
@@ -292,19 +292,24 @@ lessons:
         title: Cuenta bancaria con métodos
         difficulty: dificil
         statement: |
-          Reescribe la cuenta bancaria usando **un método por operación**. El saldo empieza en 0 y el menú se repite hasta elegir 4:
+          Reescribe el ejercicio final de la cuenta bancaria usando **un método por cada opción**. El saldo empieza en 0 y el menú se repite hasta elegir 6:
 
           ```text
+          --- MENÚ PRINCIPAL ---
           1. Ingresar dinero
           2. Retirar dinero
           3. Consultar saldo
-          4. Salir
+          4. Calcular si tienes saldo para un videojuego (60€)
+          5. Simulación de ahorro
+          6. Salir
           ```
 
-          - `double ingresar(double saldo, double cantidad)` devuelve el nuevo saldo.
-          - `double retirar(double saldo, double cantidad)`: si no hay saldo suficiente muestra `Saldo insuficiente` y devuelve el saldo sin cambios.
-          - `void consultar(double saldo)` muestra `Saldo actual: X €` con 2 decimales.
-          - Al salir, muestra `¡Hasta pronto!`.
+          - `double ingresar(double saldo, double cantidad)`: muestra `Su nuevo saldo es: X€` y devuelve el nuevo saldo.
+          - `double retirar(double saldo, double cantidad)`: si hay saldo, igual que ingresar; si no, muestra `No se puede retirar. No hay saldo suficiente` y devuelve el saldo sin cambios.
+          - `void consultarSaldo(double saldo)`: muestra `El saldo actual es: X€`.
+          - `void comprobarVideojuego(double saldo)`: muestra `Puedes comprar el videojuego` o `No tienes saldo suficiente. Te faltan X€`.
+          - `void simularAhorro(double saldo, double cantidad, int meses)`: muestra `Mes N: X€` para cada mes y al final `Saldo final: X€`. Es una simulación: **no cambia el saldo real**.
+          - Al salir, muestra `¡Hasta luego!`.
         starterCode: |
           package Metodos;
 
@@ -314,8 +319,8 @@ lessons:
 
               public static void main(String[] args) throws IOException {
                   BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+                  boolean salir = false;
                   double saldo = 0;
-                  int opcion;
 
               }
 
@@ -329,72 +334,124 @@ lessons:
 
               public static void main(String[] args) throws IOException {
                   BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+                  boolean salir = false;
                   double saldo = 0;
-                  int opcion;
 
+                  System.out.println("=== BIENVENIDO A CUENTA BANCARIA ===");
                   do {
+                      System.out.println("\n--- MENÚ PRINCIPAL ---");
                       System.out.println("1. Ingresar dinero");
                       System.out.println("2. Retirar dinero");
                       System.out.println("3. Consultar saldo");
-                      System.out.println("4. Salir");
-                      opcion = Integer.parseInt(leer.readLine());
+                      System.out.println("4. Calcular si tienes saldo para un videojuego (60€)");
+                      System.out.println("5. Simulación de ahorro");
+                      System.out.println("6. Salir");
+                      System.out.print("Elige una opción: ");
+                      int opcion = Integer.parseInt(leer.readLine());
 
                       switch (opcion) {
-                          case 1:
-                              System.out.println("Cantidad a ingresar");
-                              saldo = ingresar(saldo, Double.parseDouble(leer.readLine()));
-                              break;
-                          case 2:
-                              System.out.println("Cantidad a retirar");
-                              saldo = retirar(saldo, Double.parseDouble(leer.readLine()));
-                              break;
-                          case 3:
-                              consultar(saldo);
-                              break;
-                          case 4:
-                              System.out.println("¡Hasta pronto!");
-                              break;
-                          default:
-                              System.out.println("Opción no válida");
+                      case 1:
+                          System.out.println("== INGRESAR DINERO ==");
+                          System.out.print("¿Cuánto quieres ingresar?: ");
+                          saldo = ingresar(saldo, Double.parseDouble(leer.readLine()));
+                          break;
+                      case 2:
+                          System.out.println("== RETIRAR DINERO ==");
+                          System.out.print("¿Cuánto quieres retirar?: ");
+                          saldo = retirar(saldo, Double.parseDouble(leer.readLine()));
+                          break;
+                      case 3:
+                          System.out.println("== CONSULTAR SALDO ==");
+                          consultarSaldo(saldo);
+                          break;
+                      case 4:
+                          System.out.println("== COMPRAR VIDEOJUEGO ==");
+                          comprobarVideojuego(saldo);
+                          break;
+                      case 5:
+                          System.out.println("== SIMULAR AHORRO MENSUAL ==");
+                          System.out.print("¿Cuánto quieres ahorrar cada mes?: ");
+                          double cantidad = Double.parseDouble(leer.readLine());
+                          System.out.print("¿Para cuántos meses?: ");
+                          int meses = Integer.parseInt(leer.readLine());
+                          simularAhorro(saldo, cantidad, meses);
+                          break;
+                      case 6:
+                          salir = true;
+                          System.out.println("¡Hasta luego!");
+                          break;
+                      default:
+                          System.out.println("Opción no válida");
                       }
-                  } while (opcion != 4);
+                  } while (!salir);
               }
 
               public static double ingresar(double saldo, double cantidad) {
-                  return saldo + cantidad;
+                  saldo = saldo + cantidad;
+                  System.out.println("Su nuevo saldo es: " + saldo + "€");
+                  return saldo;
               }
 
               public static double retirar(double saldo, double cantidad) {
-                  if (cantidad > saldo) {
-                      System.out.println("Saldo insuficiente");
-                      return saldo;
+                  if (cantidad <= saldo) {
+                      saldo = saldo - cantidad;
+                      System.out.println("Su nuevo saldo es: " + saldo + "€");
+                  } else {
+                      System.out.println("No se puede retirar. No hay saldo suficiente");
                   }
-                  return saldo - cantidad;
+                  return saldo;
               }
 
-              public static void consultar(double saldo) {
-                  System.out.printf("Saldo actual: %.2f €%n", saldo);
+              public static void consultarSaldo(double saldo) {
+                  System.out.println("El saldo actual es: " + saldo + "€");
+              }
+
+              public static void comprobarVideojuego(double saldo) {
+                  if (saldo >= 60) {
+                      System.out.println("Puedes comprar el videojuego");
+                  } else {
+                      System.out.println("No tienes saldo suficiente. Te faltan " + (60 - saldo) + "€");
+                  }
+              }
+
+              public static void simularAhorro(double saldo, double cantidad, int meses) {
+                  double saldoSimulado = saldo;
+                  for (int mes = 1; mes <= meses; mes++) {
+                      saldoSimulado = saldoSimulado + cantidad;
+                      System.out.println("Mes " + mes + ": " + saldoSimulado + "€");
+                  }
+                  System.out.println("Saldo final: " + saldoSimulado + "€");
               }
           }
         hints:
-          - "Recoge el valor devuelto: `saldo = ingresar(saldo, cantidad);`"
-          - Los parámetros son copias; si no asignas el resultado, el saldo del main no cambia.
+          - "Los métodos que cambian el saldo lo devuelven: `saldo = ingresar(saldo, cantidad);`"
+          - Los parámetros son copias; si no recoges el valor devuelto, el saldo del `main` no cambia.
+          - En la simulación usa una variable nueva (`saldoSimulado`) para no tocar el saldo real.
         tests:
-          - name: Ingresar y consultar
-            input: "1\n100\n3\n4\n"
+          - name: Ingresar, retirar y consultar
+            input: "1\n100\n2\n30\n3\n6\n"
             expected: |
-              Saldo actual: 100.00 €
-              ¡Hasta pronto!
-          - name: Retirar sin saldo
-            input: "1\n50\n2\n80\n3\n4\n"
+              Su nuevo saldo es: 100.0€
+              Su nuevo saldo es: 70.0€
+              El saldo actual es: 70.0€
+              ¡Hasta luego!
+          - name: Sin saldo suficiente
+            input: "2\n10\n4\n6\n"
             expected: |
-              Saldo insuficiente
-              Saldo actual: 50.00 €
-          - name: Varias operaciones
-            input: "1\n200\n2\n75.5\n1\n10\n3\n4\n"
-            expected: "Saldo actual: 134.50 €"
+              No se puede retirar. No hay saldo suficiente
+              No tienes saldo suficiente. Te faltan 60.0€
+          - name: Simulación de ahorro
+            input: "1\n50\n5\n25\n3\n3\n6\n"
+            expected: |
+              Mes 1: 75.0€
+              Mes 2: 100.0€
+              Mes 3: 125.0€
+              Saldo final: 125.0€
+              El saldo actual es: 50.0€
+          - name: Videojuego
+            input: "1\n80\n4\n6\n"
+            expected: Puedes comprar el videojuego
             hidden: true
-
   - id: recursividad
     title: Recursividad
     summary: Métodos que se llaman a sí mismos. Caso base y caso recursivo.
@@ -517,7 +574,7 @@ lessons:
               public static void main(String[] args) throws IOException {
                   BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
 
-                  System.out.println("Introduce un número");
+                  System.out.print("Introduce un número: ");
                   int n = Integer.parseInt(leer.readLine());
                   System.out.println("La suma de 1 a " + n + " es " + sumar(n));
               }
@@ -577,7 +634,7 @@ lessons:
               public static void main(String[] args) throws IOException {
                   BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
 
-                  System.out.println("Introduce un número");
+                  System.out.print("Introduce un número: ");
                   int num = Integer.parseInt(leer.readLine());
 
                   if (esBinario(num)) {
@@ -644,7 +701,7 @@ lessons:
               public static void main(String[] args) throws IOException {
                   BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
 
-                  System.out.println("¿Cuántos términos quieres?");
+                  System.out.print("¿Cuántos términos quieres?: ");
                   int n = Integer.parseInt(leer.readLine());
 
                   for (int i = 0; i < n; i++) {
@@ -797,7 +854,7 @@ lessons:
               public static void main(String[] args) throws IOException {
                   BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
 
-                  System.out.println("Introduce un texto");
+                  System.out.print("Introduce un texto: ");
                   String texto = leer.readLine();
 
                   System.out.println("Invertido: " + invertir(texto));
@@ -876,7 +933,7 @@ lessons:
               public static void main(String[] args) throws IOException {
                   BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
 
-                  System.out.println("Introduce una frase");
+                  System.out.print("Introduce una frase: ");
                   String frase = leer.readLine();
                   System.out.println("Acrónimo: " + acronimo(frase));
               }

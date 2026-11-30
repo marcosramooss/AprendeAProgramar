@@ -58,11 +58,11 @@ lessons:
       ## Leer un array desde teclado
 
       ```java
-      System.out.println("¿Cuántas notas?");
+      System.out.print("¿Cuántas notas?: ");
       int n = Integer.parseInt(leer.readLine());
       double[] notas = new double[n];
       for (int i = 0; i < notas.length; i++) {
-          System.out.println("Nota " + (i + 1));
+          System.out.print("Nota " + (i + 1) + ": ");
           notas[i] = Double.parseDouble(leer.readLine());
       }
       ```
@@ -148,12 +148,12 @@ lessons:
               public static void main(String[] args) throws IOException {
                   BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
 
-                  System.out.println("¿Cuántas notas vas a introducir?");
+                  System.out.print("¿Cuántas notas vas a introducir?: ");
                   int n = Integer.parseInt(leer.readLine());
                   double[] notas = new double[n];
 
                   for (int i = 0; i < notas.length; i++) {
-                      System.out.println("Nota " + (i + 1));
+                      System.out.print("Nota " + (i + 1) + ": ");
                       notas[i] = Double.parseDouble(leer.readLine());
                   }
 
@@ -243,7 +243,7 @@ lessons:
                   int[] numeros = new int[5];
 
                   for (int i = 0; i < numeros.length; i++) {
-                      System.out.println("Introduce el número " + (i + 1));
+                      System.out.print("Introduce el número " + (i + 1) + ": ");
                       numeros[i] = Integer.parseInt(leer.readLine());
                   }
 
@@ -402,7 +402,7 @@ lessons:
                   int[] puntos = new int[2];
                   int cantidad = 0;
 
-                  System.out.println("Introduce una puntuación (-1 para terminar)");
+                  System.out.print("Introduce una puntuación (-1 para terminar): ");
                   int valor = Integer.parseInt(leer.readLine());
                   while (valor != -1) {
                       if (cantidad == puntos.length) {
@@ -410,7 +410,7 @@ lessons:
                       }
                       puntos[cantidad] = valor;
                       cantidad++;
-                      System.out.println("Introduce una puntuación (-1 para terminar)");
+                      System.out.print("Introduce una puntuación (-1 para terminar): ");
                       valor = Integer.parseInt(leer.readLine());
                   }
 
@@ -579,15 +579,15 @@ lessons:
               public static void main(String[] args) throws IOException {
                   BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
 
-                  System.out.println("Número de filas");
+                  System.out.print("Número de filas: ");
                   int filas = Integer.parseInt(leer.readLine());
-                  System.out.println("Número de columnas");
+                  System.out.print("Número de columnas: ");
                   int columnas = Integer.parseInt(leer.readLine());
                   int[][] matriz = new int[filas][columnas];
 
                   for (int f = 0; f < filas; f++) {
                       for (int c = 0; c < columnas; c++) {
-                          System.out.println("Valor [" + f + "][" + c + "]");
+                          System.out.print("Valor [" + f + "][" + c + "]: ");
                           matriz[f][c] = Integer.parseInt(leer.readLine());
                       }
                   }

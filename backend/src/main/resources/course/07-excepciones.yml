@@ -69,7 +69,7 @@ lessons:
 
       ```java
       try {
-          System.out.println("Introduce un número entero");
+          System.out.print("Introduce un número entero: ");
           int num1 = Integer.parseInt(leer.readLine());   // NumberFormatException
           System.out.println(100 / num1);                 // ArithmeticException
       } catch (ArithmeticException e) {
@@ -94,7 +94,7 @@ lessons:
       boolean valido = false;
       do {
           try {
-              System.out.println("Introduce un número entero");
+              System.out.print("Introduce un número entero: ");
               num = Integer.parseInt(leer.readLine());
               valido = true;
           } catch (NumberFormatException e) {
@@ -229,14 +229,14 @@ lessons:
               public static void main(String[] args) throws IOException {
                   BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
 
-                  System.out.println("Introduce una palabra");
+                  System.out.print("Introduce una palabra: ");
                   String palabra = leer.readLine();
 
                   int posicion = 0;
                   boolean valido = false;
                   do {
                       try {
-                          System.out.println("Introduce una posición");
+                          System.out.print("Introduce una posición: ");
                           posicion = Integer.parseInt(leer.readLine());
                           valido = true;
                       } catch (NumberFormatException e) {
@@ -407,7 +407,7 @@ lessons:
               public static void main(String[] args) throws IOException {
                   BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
 
-                  System.out.println("Introduce tu edad");
+                  System.out.print("Introduce tu edad: ");
                   int edad = Integer.parseInt(leer.readLine());
 
                   try {
@@ -547,6 +547,7 @@ lessons:
           Crea la excepción propia `StockInsuficienteException` (unchecked). El stock empieza en 0. Haz un menú que se repita hasta elegir 4:
 
           ```text
+          --- MENÚ PRINCIPAL ---
           1. Añadir stock
           2. Vender unidades
           3. Consultar stock
@@ -556,7 +557,7 @@ lessons:
           - **1:** pide una cantidad y la suma. Muestra `Stock actualizado: X`.
           - **2:** pide las unidades. Usa un método `int vender(int stock, int unidades)` que lance `StockInsuficienteException` con el mensaje `Stock insuficiente. Quedan X unidades` si no hay suficientes; si las hay, devuelve el nuevo stock y se muestra `Venta realizada. Stock: X`.
           - **3:** muestra `Stock actual: X`.
-          - **4:** muestra `¡Hasta pronto!`.
+          - **4:** muestra `¡Hasta luego!`.
 
           El `main` captura la excepción, muestra su mensaje y **el programa continúa**.
         starterCode: |
@@ -568,8 +569,8 @@ lessons:
 
               public static void main(String[] args) throws IOException {
                   BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+                  boolean salir = false;
                   int stock = 0;
-                  int opcion;
 
               }
 
@@ -583,42 +584,48 @@ lessons:
 
               public static void main(String[] args) throws IOException {
                   BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+                  boolean salir = false;
                   int stock = 0;
-                  int opcion;
 
                   do {
+                      System.out.println("\n--- MENÚ PRINCIPAL ---");
                       System.out.println("1. Añadir stock");
                       System.out.println("2. Vender unidades");
                       System.out.println("3. Consultar stock");
                       System.out.println("4. Salir");
-                      opcion = Integer.parseInt(leer.readLine());
+                      System.out.print("Elige una opción: ");
+                      int opcion = Integer.parseInt(leer.readLine());
 
                       switch (opcion) {
-                          case 1:
-                              System.out.println("Cantidad a añadir");
-                              stock += Integer.parseInt(leer.readLine());
-                              System.out.println("Stock actualizado: " + stock);
-                              break;
-                          case 2:
-                              System.out.println("Unidades a vender");
-                              int unidades = Integer.parseInt(leer.readLine());
-                              try {
-                                  stock = vender(stock, unidades);
-                                  System.out.println("Venta realizada. Stock: " + stock);
-                              } catch (StockInsuficienteException e) {
-                                  System.out.println(e.getMessage());
-                              }
-                              break;
-                          case 3:
-                              System.out.println("Stock actual: " + stock);
-                              break;
-                          case 4:
-                              System.out.println("¡Hasta pronto!");
-                              break;
-                          default:
-                              System.out.println("Opción no válida");
+                      case 1:
+                          System.out.println("== AÑADIR STOCK ==");
+                          System.out.print("Cantidad a añadir: ");
+                          stock = stock + Integer.parseInt(leer.readLine());
+                          System.out.println("Stock actualizado: " + stock);
+                          break;
+                      case 2:
+                          System.out.println("== VENDER UNIDADES ==");
+                          System.out.print("Unidades a vender: ");
+                          int unidades = Integer.parseInt(leer.readLine());
+                          try {
+                              stock = vender(stock, unidades);
+                              System.out.println("Venta realizada. Stock: " + stock);
+                          } catch (StockInsuficienteException e) {
+                              System.out.println(e.getMessage());
+                          }
+                          break;
+                      case 3:
+                          System.out.println("== CONSULTAR STOCK ==");
+                          System.out.println("Stock actual: " + stock);
+                          break;
+                      case 4:
+                          salir = true;
+                          System.out.println("¡Hasta luego!");
+                          break;
+                      default:
+                          System.out.println("Opción no válida");
                       }
-                  } while (opcion != 4);
+                  } while (!salir);
               }
 
               public static int vender(int stock, int unidades) {
@@ -644,7 +651,7 @@ lessons:
               Stock actualizado: 10
               Venta realizada. Stock: 6
               Stock actual: 6
-              ¡Hasta pronto!
+              ¡Hasta luego!
           - name: Sin stock suficiente
             input: "1\n3\n2\n5\n3\n4\n"
             expected: |
@@ -693,7 +700,7 @@ lessons:
                   boolean valida = false;
 
                   do {
-                      System.out.println("Introduce una contraseña");
+                      System.out.print("Introduce una contraseña: ");
                       String clave = leer.readLine();
                       try {
                           validarClave(clave);
