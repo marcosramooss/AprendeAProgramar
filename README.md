@@ -7,7 +7,7 @@
 ### Aprende Java escribiendo Java.
 
 Plataforma web para aprender a programar en **Java desde cero**: teoría clara, apuntes, tests
-y **62 ejercicios corregidos automáticamente** sobre una **JVM real**.
+y **114 ejercicios corregidos automáticamente** sobre una **JVM real**.
 
 [![CI](https://github.com/marcosramooss/AprendeAProgramar/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/marcosramooss/AprendeAProgramar/actions/workflows/ci.yml)
 ![Java 21](https://img.shields.io/badge/Java-21-ED8B00?logo=openjdk&logoColor=white)
@@ -41,7 +41,10 @@ y **62 ejercicios corregidos automáticamente** sobre una **JVM real**.
 programación orientada a objetos. El temario sigue el orden y el estilo de la asignatura de
 Programación de 1.º de **DAW/DAM**: `BufferedReader leer`, peticiones con
 `System.out.print("Introduce ...: ")`, menús con `boolean salir` + `do-while` + `switch`, métodos,
-recursividad, excepciones propias, arrays y matrices, POO, herencia y colecciones.
+recursividad, excepciones propias, arrays y matrices, POO, herencia, colecciones y ficheros.
+
+Incluye los **ejercicios y exámenes reales del curso 2025/26** (Operación Triunfo, CALASANZ+, La isla de
+Java, la Pokédex, el acta electoral...) adaptados para corregirse automáticamente.
 
 Cada ejercicio se compila con `javac` y se ejecuta en una JVM independiente en el servidor, y se
 corrige contra pruebas visibles y ocultas. No es una simulación: es Java de verdad.
@@ -50,8 +53,11 @@ corrige contra pruebas visibles y ocultas. No es una simulación: es Java de ver
 
 | | |
 |---|---|
-| 📚 **Temario completo** | 12 módulos · 34 lecciones · 62 ejercicios, con un módulo de **repaso para el examen** (chuleta, test tipo examen y ejercicios finales). |
-| ⚙️ **Ejecución real** | El servidor compila con `javax.tools` y ejecuta en una JVM hija aislada, con entrada estándar (`stdin`). |
+| 📚 **Temario completo** | 14 módulos · 52 lecciones · 114 ejercicios: de los primeros pasos a POO, colecciones y **ficheros**, con un módulo de **repaso para el examen**. |
+| 🎓 **Ejercicios y exámenes de clase** | La relación de estructuras de control de la UT1, prácticas de arrays, colecciones, POO y herencia, y un módulo de **exámenes de práctica** del curso 2025/26. |
+| ⚙️ **Ejecución real** | El servidor compila con `javax.tools` y ejecuta en una JVM hija aislada. La entrada estándar llega **línea a línea**, como en la consola de Eclipse, así que varios `BufferedReader` o `Scanner` conviven sin problemas. |
+| 🧰 **Clase `Lecturas` incluida** | `Lecturas.leerEntero(...)`, `leerSiNo(...)`, `leerOpcion(...)`... funcionan sin copiarla: si tu programa la usa, se añade al compilar. |
+| 📂 **Ficheros de datos** | Los ejercicios de ficheros traen sus `.txt` (`alumnos.txt`, `candidatos.txt`...) y el programa los abre con rutas relativas, igual que en el proyecto de Eclipse. |
 | ⌨️ **Autocompletado como en Eclipse** | Al escribir `.` aparecen los métodos con su firma (`String`, `ArrayList`, `HashMap`, `Math`, `System.out`… y las clases del propio alumno); **Ctrl+Espacio** muestra variables, clases y plantillas (`sysout`, `main`, `fori`, `foreach`, `try`, `leer`, `menu`…), y al elegir una clase de `java.util` o `java.io` se añade su `import`. |
 | 🧭 **Errores que se entienden** | Pistas en español para los errores de compilación y excepciones más comunes (`';' expected`, `cannot find symbol`, `NumberFormatException`…), marcados en la línea exacta. |
 | ✅ **Corrección flexible** | Ignora los mensajes con los que se piden datos, las mayúsculas, las tildes y la coma/punto decimal. |
@@ -253,6 +259,13 @@ lessons:
 | `GET` | `/api/exercises/{id}/solution` | Solución propuesta |
 | `GET` | `/api/notes` | Apuntes resumidos de todo el temario |
 | `GET` | `/actuator/health` | Estado del servicio |
+
+## 🙏 Créditos
+
+Los enunciados de la UT1, los exámenes de práctica, la clase `Lecturas` y varias soluciones proceden
+del repositorio de la asignatura de Programación (1.º DAW, curso 2025/26) de **Adrian A. G. Pazos**,
+publicado con licencia MIT ([avisos de terceros](THIRD-PARTY-NOTICES.md)). Algunos ejercicios se han
+adaptado para la corrección automática o se han reescrito corrigiendo pequeños fallos.
 
 ## 📄 Licencia
 
