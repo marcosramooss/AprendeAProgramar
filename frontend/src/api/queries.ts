@@ -13,3 +13,7 @@ export function useLesson(id: string | undefined) {
     staleTime: 5 * 60_000,
   });
 }
+
+export function useNotes() {
+  return useQuery({ queryKey: ['notes'], queryFn: api.notes, staleTime: 10 * 60_000 });
+}

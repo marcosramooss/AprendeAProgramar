@@ -1,10 +1,11 @@
 # AprendeAProgramar · Java desde cero
 
-Plataforma web para aprender a programar en Java con **teoría, tests y ejercicios corregidos automáticamente** sobre una **JVM real**. El temario sigue el orden y el estilo de Programación de 1.º de DAW/DAM: `BufferedReader leer`, `throws IOException`, menús con `do-while` + `switch`, métodos, recursividad, excepciones propias, arrays y matrices, POO, herencia y colecciones.
+Plataforma web para aprender a programar en Java con **teoría, apuntes, tests y ejercicios corregidos automáticamente** sobre una **JVM real**. El temario sigue el orden y el estilo de Programación de 1.º de DAW/DAM: `BufferedReader leer`, peticiones con `System.out.print("Introduce ...: ")`, menús con `boolean salir` + `do-while` + `switch`, métodos, recursividad, excepciones propias, arrays y matrices, POO, herencia y colecciones.
 
 ## Qué incluye
 
-- **11 módulos · 31 lecciones · 48 ejercicios** con pruebas visibles y ocultas.
+- **12 módulos · 34 lecciones · 62 ejercicios** con pruebas visibles y ocultas, incluido un módulo de **repaso para el examen** (chuleta, test tipo examen y ejercicios finales con menú, métodos, recursividad, validación y excepciones propias).
+- **Apuntes**: resumen automático de cada lección (idea clave, sintaxis, tablas y avisos) con vista de IDE: explorador de archivos, índice con seguimiento, búsqueda global (`/`) e impresión a PDF.
 - **Editor de código** (CodeMirror) con resaltado, autocompletado y errores marcados en la línea exacta.
 - **Ejecución real**: el servidor compila con `javac` y ejecuta en una JVM aparte, con entrada estándar (`stdin`).
 - **Pistas en español** para los errores de compilación y las excepciones más comunes (`';' expected`, `cannot find symbol`, `NumberFormatException`, `ArrayIndexOutOfBoundsException`...).
@@ -20,6 +21,7 @@ Plataforma web para aprender a programar en Java con **teoría, tests y ejercici
 backend/   Spring Boot 3.5 · Java 21
   execution/  Compilación (javax.tools) y ejecución aislada en JVM hija
   grading/    Corrección por casos de prueba
+  notes/      Resumen automático de las lecciones para el apartado de Apuntes
   course/     Temario en YAML (src/main/resources/course/*.yml)
 frontend/  React 19 · TypeScript · Vite · CodeMirror 6 · TanStack Query · Zustand
 ```
@@ -135,4 +137,5 @@ lessons:
 | POST | `/api/run` | `{ code, stdin }` → compila y ejecuta |
 | POST | `/api/exercises/{id}/submit` | `{ code }` → corrige con todas las pruebas |
 | GET | `/api/exercises/{id}/solution` | Solución propuesta |
+| GET | `/api/notes` | Apuntes resumidos de todo el temario |
 | GET | `/actuator/health` | Estado del servicio |

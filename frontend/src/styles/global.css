@@ -310,6 +310,24 @@ kbd,
   }
 }
 
+@media (max-width: 480px) {
+  .topbar-inner {
+    gap: 8px;
+  }
+  .nav {
+    gap: 0;
+  }
+  .nav a {
+    padding: 8px;
+  }
+  .stat-pill.streak {
+    display: none;
+  }
+  .stat-pill {
+    padding: 0 10px;
+  }
+}
+
 /* ---------- Botones ---------- */
 
 .btn {
@@ -464,11 +482,16 @@ kbd {
 }
 
 .eyebrow {
+  font-family: var(--font-mono);
   font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-weight: 500;
+  letter-spacing: 0.02em;
   color: var(--accent-text);
+}
+
+.eyebrow::before {
+  content: '// ';
+  color: var(--text-faint);
 }
 
 .muted {

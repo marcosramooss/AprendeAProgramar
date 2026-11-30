@@ -4,6 +4,7 @@ import '@fontsource/jetbrains-mono/600.css';
 import './styles/global.css';
 import './styles/pages.css';
 import './styles/lesson.css';
+import './styles/notes.css';
 
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { StrictMode } from 'react';
@@ -14,6 +15,7 @@ import { CoursePage } from './pages/CoursePage';
 import { HomePage } from './pages/HomePage';
 import { LessonPage } from './pages/LessonPage';
 import { NotFoundPage } from './pages/NotFoundPage';
+import { NotesPage } from './pages/NotesPage';
 import { PlaygroundPage } from './pages/PlaygroundPage';
 
 const queryClient = new QueryClient({
@@ -29,6 +31,8 @@ const router = createBrowserRouter([
       { path: '/', element: <HomePage /> },
       { path: '/temario', element: <CoursePage /> },
       { path: '/leccion/:lessonId', element: <LessonPage /> },
+      { path: '/apuntes', element: <NotesPage /> },
+      { path: '/apuntes/:lessonId', element: <NotesPage /> },
       { path: '/playground', element: <PlaygroundPage /> },
       { path: '*', element: <NotFoundPage /> },
     ],

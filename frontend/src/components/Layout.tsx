@@ -1,4 +1,4 @@
-import { BookOpen, Code2, Flame, LayoutDashboard, Moon, Sparkles, Sun, TerminalSquare } from 'lucide-react';
+import { BookOpen, Code2, Flame, LayoutDashboard, Moon, NotebookText, Sparkles, Sun, TerminalSquare } from 'lucide-react';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { useEffect } from 'react';
 import { computeStreak } from '../lib/gamification';
@@ -14,7 +14,7 @@ export function Layout() {
   const { pathname } = useLocation();
 
   useEffect(() => {
-    if (!pathname.startsWith('/leccion/')) window.scrollTo(0, 0);
+    if (!pathname.startsWith('/leccion/') && !pathname.startsWith('/apuntes')) window.scrollTo(0, 0);
   }, [pathname]);
 
   return (
@@ -40,6 +40,10 @@ export function Layout() {
             <NavLink to="/temario">
               <BookOpen size={16} />
               <span>Temario</span>
+            </NavLink>
+            <NavLink to="/apuntes">
+              <NotebookText size={16} />
+              <span>Apuntes</span>
             </NavLink>
             <NavLink to="/playground">
               <TerminalSquare size={16} />

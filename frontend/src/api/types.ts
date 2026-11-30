@@ -132,3 +132,35 @@ export interface Solution {
   exerciseId: string;
   code: string;
 }
+
+export interface NoteSection {
+  id: string;
+  title: string;
+  markdown: string;
+}
+
+export interface LessonNotes {
+  id: string;
+  title: string;
+  summary: string;
+  keywords: string[];
+  sections: NoteSection[];
+  readMinutes: number;
+  hasExercises: boolean;
+}
+
+export interface ModuleNotes {
+  id: string;
+  slug: string;
+  title: string;
+  description: string;
+  icon: string;
+  lessons: LessonNotes[];
+}
+
+export interface NotesOverview {
+  modules: number;
+  lessons: number;
+  sections: number;
+  items: ModuleNotes[];
+}
