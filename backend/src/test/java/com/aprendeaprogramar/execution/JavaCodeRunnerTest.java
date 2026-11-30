@@ -120,6 +120,91 @@ class JavaCodeRunnerTest {
     }
 
     @Test
+    void usaLecturasSinTenerQueCopiarla() {
+        ExecutionResult r = runner.compileAndRun("""
+                public class Edad {
+                    public static void main(String[] args) {
+                        String nombre = Lecturas.leerString("Nombre: ");
+                        int edad = Lecturas.leerEnteroEnRango("Edad: ", 0, 120);
+                        System.out.println(nombre + " tiene " + edad + " años");
+                    }
+                }
+                """, "Ana\nabc\n200\n30\n");
+        assertThat(r.status()).isEqualTo(ExecutionStatus.OK);
+        assertThat(r.stdout()).contains("ERROR: Introduce un número entero válido.")
+                .contains("ERROR: El valor debe estar entre 0 y 120.")
+                .contains("Ana tiene 30 años");
+    }
+
+    @Test
+    void usaLecturasDentroDeUnPaquete() {
+        ExecutionResult r = runner.compileAndRun("""
+                package PrimerosPasos;
+                public class Ejercicio1 {
+                    public static void main(String[] args) {
+                        boolean si = Lecturas.leerSiNo("¿Seguir?");
+                        System.out.println("Respuesta: " + si);
+                    }
+                }
+                """, "s\n");
+        assertThat(r.status()).isEqualTo(ExecutionStatus.OK);
+        assertThat(r.stdout()).contains("Respuesta: true");
+    }
+
+    @Test
+    void losErroresSoloSeÑalanElCodigoDelAlumno() {
+        ExecutionResult r = runner.compileAndRun("""
+                public class Roto {
+                    public static void main(String[] args) {
+                        int n = Lecturas.leerEntero("N: ")
+                    }
+                }
+                """, "");
+        assertThat(r.status()).isEqualTo(ExecutionStatus.COMPILE_ERROR);
+        assertThat(r.diagnostics()).allMatch(d -> d.line() <= 5);
+    }
+
+    @Test
+    void leeFicherosDeDatosConRutaRelativa() {
+        ExecutionResult r = runner.compileAndRun("""
+                import java.io.*;
+                public class Lector {
+                    public static void main(String[] args) throws IOException {
+                        try (BufferedReader br = new BufferedReader(new FileReader("alumnos.txt"))) {
+                            String linea;
+                            while ((linea = br.readLine()) != null) {
+                                String[] partes = linea.split(";");
+                                System.out.println(partes[0] + " -> " + partes[1]);
+                            }
+                        }
+                    }
+                }
+                """, "", java.util.Map.of("alumnos.txt", "Ana;8\nLuis;6\n"));
+        assertThat(r.status()).isEqualTo(ExecutionStatus.OK);
+        assertThat(r.stdout()).isEqualTo("Ana -> 8\nLuis -> 6\n");
+    }
+
+    @Test
+    void cadaEjecucionEmpiezaConUnaCarpetaLimpia() {
+        String code = """
+                import java.io.*;
+                public class Escritor {
+                    public static void main(String[] args) throws IOException {
+                        File f = new File("salida.txt");
+                        System.out.println(f.exists() ? "ya existia" : "nuevo");
+                        try (PrintWriter pw = new PrintWriter(new FileWriter(f))) {
+                            pw.println("hola");
+                        }
+                    }
+                }
+                """;
+        try (JavaCodeRunner.CompiledProgram p = runner.compile(code)) {
+            assertThat(p.run("").stdout().trim()).isEqualTo("nuevo");
+            assertThat(p.run("").stdout().trim()).isEqualTo("nuevo");
+        }
+    }
+
+    @Test
     void usaComaDecimalEspanolaEnPrintf() {
         ExecutionResult r = runner.compileAndRun("""
                 public class Fmt {

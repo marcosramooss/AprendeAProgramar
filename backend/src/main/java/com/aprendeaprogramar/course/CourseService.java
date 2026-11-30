@@ -59,8 +59,11 @@ public class CourseService {
                 .map(t -> new Example(t.name(), t.input(), t.expected()))
                 .toList();
         int hidden = (int) e.tests().stream().filter(TestCase::hidden).count();
+        List<CourseDtos.DataFile> files = e.files().entrySet().stream()
+                .map(f -> new CourseDtos.DataFile(f.getKey(), f.getValue()))
+                .toList();
         return new ExerciseView(e.id(), e.title(), e.difficulty(), e.xp(), e.statement(), e.starterCode(),
-                e.hints(), examples, hidden);
+                e.hints(), examples, hidden, files);
     }
 
     private CourseOverview buildOverview() {

@@ -34,7 +34,12 @@ public final class CourseDtos {
     }
 
     public record ExerciseView(String id, String title, Difficulty difficulty, int xp, String statement,
-            String starterCode, List<String> hints, List<Example> examples, int hiddenTests) {
+            String starterCode, List<String> hints, List<Example> examples, int hiddenTests,
+            List<DataFile> files) {
+    }
+
+    /** Fichero de datos que el programa puede leer (por ejemplo, alumnos.txt). */
+    public record DataFile(String name, String content) {
     }
 
     public record Example(String name, String input, String expected) {

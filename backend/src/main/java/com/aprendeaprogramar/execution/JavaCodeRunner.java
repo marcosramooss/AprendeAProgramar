@@ -16,11 +16,14 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.Objects;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.Semaphore;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
+import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
 import javax.tools.Diagnostic;
@@ -43,10 +46,19 @@ public class JavaCodeRunner {
 
     private static final Logger log = LoggerFactory.getLogger(JavaCodeRunner.class);
 
+    /** Uso de la clase de utilidades Lecturas (Lecturas.leerEntero(...), etc.). */
+    private static final Pattern USES_LECTURAS = Pattern.compile("\\bLecturas\\s*\\.");
+    /** El propio programa ya declara su clase Lecturas: no se añade la nuestra. */
+    private static final Pattern DECLARES_LECTURAS = Pattern.compile(
+            "\\b(?:class|interface|enum|record)\\s+Lecturas\\b");
+    /** Nombres de fichero de datos permitidos: sin rutas, sin ocultos. */
+    private static final Pattern SAFE_FILE_NAME = Pattern.compile("[\\p{L}\\p{N}_ -][\\p{L}\\p{N}_. -]{0,79}");
+
     private final ExecutionProperties props;
     private final Semaphore slots;
     private final JavaCompiler compiler;
     private final Path javaBinary;
+    private final String lecturasSource;
 
     public JavaCodeRunner(ExecutionProperties props) {
         this.props = props;
@@ -56,6 +68,15 @@ public class JavaCodeRunner {
             throw new IllegalStateException("No se encuentra javac: el servidor debe ejecutarse con un JDK, no con un JRE.");
         }
         this.javaBinary = Path.of(System.getProperty("java.home"), "bin", "java");
+        this.lecturasSource = loadResource("/runtime/Lecturas.java");
+    }
+
+    private static String loadResource(String path) {
+        try (InputStream in = Objects.requireNonNull(JavaCodeRunner.class.getResourceAsStream(path), path)) {
+            return new String(in.readAllBytes(), StandardCharsets.UTF_8);
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
     }
 
     /**
@@ -91,10 +112,18 @@ public class JavaCodeRunner {
         }
 
         public ExecutionResult run(String stdin) {
+            return run(stdin, Map.of());
+        }
+
+        /**
+         * Ejecuta el programa en una carpeta de trabajo nueva que contiene los ficheros
+         * de datos indicados (nombre → contenido), accesibles con rutas relativas.
+         */
+        public ExecutionResult run(String stdin, Map<String, String> files) {
             if (!success()) {
                 return ExecutionResult.compileError(diagnostics, compileMs);
             }
-            return execute(this, stdin == null ? "" : stdin);
+            return execute(this, stdin == null ? "" : stdin, files == null ? Map.of() : files);
         }
 
         @Override
@@ -107,8 +136,12 @@ public class JavaCodeRunner {
      * Atajo: compila, ejecuta con la entrada dada y limpia.
      */
     public ExecutionResult compileAndRun(String source, String stdin) {
+        return compileAndRun(source, stdin, Map.of());
+    }
+
+    public ExecutionResult compileAndRun(String source, String stdin, Map<String, String> files) {
         try (CompiledProgram program = compile(source)) {
-            return program.run(stdin);
+            return program.run(stdin, files);
         }
     }
 
@@ -129,18 +162,32 @@ public class JavaCodeRunner {
             Files.createDirectories(classesDir);
             Files.writeString(sourceFile, source, StandardCharsets.UTF_8);
 
+            List<Path> sources = new ArrayList<>(List.of(sourceFile));
+            String code = SourceAnalyzer.stripCommentsAndLiterals(source);
+            if (USES_LECTURAS.matcher(code).find() && !DECLARES_LECTURAS.matcher(code).find()) {
+                // misma carpeta y paquete que el programa, para que sea accesible sin import
+                Path lecturasFile = sourceFile.resolveSibling("Lecturas.java");
+                String header = info.packageName() == null ? "" : "package " + info.packageName() + ";\n";
+                Files.writeString(lecturasFile, header + lecturasSource, StandardCharsets.UTF_8);
+                sources.add(lecturasFile);
+            }
+
             DiagnosticCollector<JavaFileObject> collector = new DiagnosticCollector<>();
             boolean ok;
             try (StandardJavaFileManager fm = compiler.getStandardFileManager(collector, Locale.ROOT, StandardCharsets.UTF_8)) {
                 List<String> options = List.of("-d", classesDir.toString(), "-encoding", "UTF-8",
                         "-proc:none", "-g", "-Xmaxerrs", "30");
-                Iterable<? extends JavaFileObject> units = fm.getJavaFileObjects(sourceFile);
+                Iterable<? extends JavaFileObject> units = fm.getJavaFileObjectsFromPaths(sources);
                 ok = compiler.getTask(null, fm, collector, options, null, units).call();
             }
             List<CompilerDiagnostic> diagnostics = new ArrayList<>();
             for (Diagnostic<? extends JavaFileObject> d : collector.getDiagnostics()) {
                 if (d.getKind() == Diagnostic.Kind.NOTE) {
                     continue;
+                }
+                if (d.getSource() != null && !Path.of(d.getSource().toUri()).toAbsolutePath().normalize()
+                        .equals(sourceFile.toAbsolutePath().normalize())) {
+                    continue; // solo interesan los mensajes del código del alumno
                 }
                 String severity = d.getKind() == Diagnostic.Kind.ERROR ? "ERROR" : "WARNING";
                 long col = Math.max(1, d.getColumnNumber());
@@ -209,7 +256,7 @@ public class JavaCodeRunner {
         return null;
     }
 
-    private ExecutionResult execute(CompiledProgram program, String stdin) {
+    private ExecutionResult execute(CompiledProgram program, String stdin, Map<String, String> files) {
         boolean acquired;
         try {
             acquired = slots.tryAcquire(props.queueTimeout().toMillis(), TimeUnit.MILLISECONDS);
@@ -221,13 +268,31 @@ public class JavaCodeRunner {
             throw new ExecutionBusyException();
         }
         try {
-            return doExecute(program, stdin);
+            return doExecute(program, stdin, prepareRunDir(program, files));
         } finally {
             slots.release();
         }
     }
 
-    private ExecutionResult doExecute(CompiledProgram program, String stdin) {
+    /** Carpeta de trabajo limpia para una ejecución, con los ficheros de datos. */
+    private static Path prepareRunDir(CompiledProgram program, Map<String, String> files) {
+        try {
+            Path runDir = Files.createTempDirectory(program.workDir, "run-");
+            for (Map.Entry<String, String> f : files.entrySet()) {
+                String name = f.getKey();
+                if (name == null || !SAFE_FILE_NAME.matcher(name).matches() || name.contains("..")) {
+                    throw new IllegalArgumentException("Nombre de fichero de datos no válido: " + name);
+                }
+                Files.writeString(runDir.resolve(name), f.getValue() == null ? "" : f.getValue(),
+                        StandardCharsets.UTF_8);
+            }
+            return runDir;
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+
+    private ExecutionResult doExecute(CompiledProgram program, String stdin, Path runDir) {
         List<String> cmd = List.of(
                 javaBinary.toString(),
                 "-Xmx" + props.maxMemoryMb() + "m",
@@ -244,7 +309,7 @@ public class JavaCodeRunner {
                 "-Duser.country=ES",
                 "-cp", program.classesDir.toString(),
                 program.mainClass);
-        ProcessBuilder pb = new ProcessBuilder(cmd).directory(program.workDir.toFile());
+        ProcessBuilder pb = new ProcessBuilder(cmd).directory(runDir.toFile());
         pb.environment().clear();
         pb.environment().put("LANG", "C.UTF-8");
         pb.environment().put("PATH", "/usr/bin:/bin");

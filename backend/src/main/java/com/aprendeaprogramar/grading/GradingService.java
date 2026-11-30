@@ -49,7 +49,7 @@ public class GradingService {
             int passed = 0;
             for (int i = 0; i < tests.size(); i++) {
                 TestCase t = tests.get(i);
-                ExecutionResult r = program.run(t.input());
+                ExecutionResult r = program.run(t.input(), exercise.filesFor(t));
                 boolean ok = r.status() == ExecutionStatus.OK
                         && OutputMatcher.matches(r.stdout(), t.expected(), t.match());
                 if (ok) {
