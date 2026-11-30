@@ -1,0 +1,1452 @@
+id: examenes
+title: Exámenes de práctica
+description: Exámenes reales del curso 2025/26 con corrección automática, de la UT1 a la UT5.
+icon: graduation-cap
+level: Repaso
+lessons:
+  - id: examen-simulacro-ot
+    title: "Simulacro UT1: Operación Triunfo"
+    summary: "Cuatro programas cortos con variables, condiciones y cadenas."
+    minutes: 60
+    content: |
+      ## Simulacro de examen (10 de octubre)
+
+      Amazon y GestMusic necesitan varios programas para gestionar *Operación Triunfo*. Cada programa es un ejercicio independiente.
+
+      ## Criterios del examen
+
+      - Cada programa en **su propia clase** con un nombre claro (`Programa1`, `Programa2`...).
+      - El programa **debe compilar**: si no compila, la nota es un 0.
+      - Nombres de variables **descriptivos y en camelCase**: `notaProgramacion`, no `n` ni `notaprog`.
+      - Elige el **tipo de dato adecuado** para cada valor (`String`, `int`, `double`, `boolean`, `char`).
+
+      > Consejo: haz primero lo que piden los ejemplos de ejecución y después revisa los casos raros (opciones incorrectas, empates...).
+    exercises:
+      - id: examen-ot-1
+        title: "Programa 1: guardar concursante"
+        difficulty: facil
+        statement: |
+          Pide el **nombre**, el **año de nacimiento**, si **ha sido expulsado** (`Sí`/`No`, guárdalo en un `boolean`) y la **puntuación media**. Muestra `Concursante guardado correctamente.` y pregunta `¿Quiere ver el concursante guardado? (S/N):` guardando la respuesta en un `char`.
+
+          - Con `S`: muestra nombre, edad (estamos en **2025**), si ha sido expulsado y la nota media.
+          - Con `N`: `Saliendo del programa`.
+          - Con cualquier otro carácter: `Opción errónea`.
+
+          ```text
+          Introduce nombre: Teyou
+          Introduce año de nacimiento: 1997
+          ¿Ha sido expulsado?: No
+          Puntuación media: 8.78
+          Concursante guardado correctamente.
+          ¿Quiere ver el concursante guardado? (S/N): S
+          Teyou, 28 años, Expulsada: false, Puntuación Media: 8.78
+          ```
+        starterCode: |
+          package Examen;
+
+          import java.io.*;
+
+          public class Programa1 {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+
+              }
+          }
+        solution: |
+          package Examen;
+
+          import java.io.*;
+
+          public class Programa1 {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+                  final int AÑO_ACTUAL = 2025;
+
+                  System.out.println("CONCURSANTES OPERACIÓN TRIUNFO");
+                  System.out.println("-------------------------------");
+                  System.out.print("Introduce nombre: ");
+                  String nombre = leer.readLine();
+                  System.out.print("Introduce año de nacimiento: ");
+                  int añoNacimiento = Integer.parseInt(leer.readLine());
+                  System.out.print("¿Ha sido expulsado?: ");
+                  String respuestaExpulsado = leer.readLine();
+                  boolean expulsado = respuestaExpulsado.equalsIgnoreCase("Sí") || respuestaExpulsado.equalsIgnoreCase("Si");
+                  System.out.print("Puntuación media: ");
+                  double puntuacionMedia = Double.parseDouble(leer.readLine());
+
+                  System.out.println("Concursante guardado correctamente.");
+                  System.out.print("¿Quiere ver el concursante guardado? (S/N): ");
+                  char opcion = leer.readLine().charAt(0);
+
+                  if (opcion == 'S' || opcion == 's') {
+                      int edad = AÑO_ACTUAL - añoNacimiento;
+                      System.out.println(nombre + ", " + edad + " años, Expulsada: " + expulsado
+                              + ", Puntuación Media: " + puntuacionMedia);
+                  } else if (opcion == 'N' || opcion == 'n') {
+                      System.out.println("Saliendo del programa");
+                  } else {
+                      System.out.println("Opción errónea");
+                  }
+              }
+          }
+        hints:
+          - "Para el `boolean`, compara la respuesta con \"Sí\" y con \"Si\" usando `equalsIgnoreCase`."
+          - "`leer.readLine().charAt(0)` guarda el primer carácter en un `char`."
+        tests:
+          - name: "Ver datos"
+            input: "Teyou\n1997\nNo\n8.78\nS\n"
+            expected: |
+              Concursante guardado correctamente.
+              Teyou, 28 años, Expulsada: false, Puntuación Media: 8.78
+          - name: "Salir"
+            input: "Teyou\n1997\nNo\n8.78\nN\n"
+            expected: "Saliendo del programa"
+          - name: "Opción errónea"
+            input: "Teyou\n1997\nNo\n8.78\nQ\n"
+            expected: "Opción errónea"
+          - name: "Expulsada"
+            input: "Ruslana\n2004\nSí\n7.5\nS\n"
+            expected: "Ruslana, 21 años, Expulsada: true, Puntuación Media: 7.5"
+            hidden: true
+      - id: examen-ot-2
+        title: "Programa 2: votaciones"
+        difficulty: media
+        statement: |
+          Pide usuario y contraseña. Si no son `usuario1` y `contraseña12345`, muestra `Los datos introducidos son incorrectos` y termina.
+
+          Si son correctos, muestra `Datos correctos.` y pide los votos de dos concursantes guardados en variables de texto (`Ivan Rojo` y `Claudia`). Calcula el porcentaje **entero** de cada uno (votos × 100 / total) y muestra el ganador (o `Empate`):
+
+          ```text
+          Porcentaje votos Ivan Rojo: 10%
+          Porcentaje votos Claudia: 90%
+          Ganador/a de la votación: Claudia
+          ```
+        starterCode: |
+          package Examen;
+
+          import java.io.*;
+
+          public class Programa2 {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+
+              }
+          }
+        solution: |
+          package Examen;
+
+          import java.io.*;
+
+          public class Programa2 {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+                  String concursante1 = "Ivan Rojo";
+                  String concursante2 = "Claudia";
+
+                  System.out.println("VOTACIONES OT25");
+                  System.out.println("--------------");
+                  System.out.print("Introduce usuario: ");
+                  String usuario = leer.readLine();
+                  System.out.print("Introduce contraseña: ");
+                  String contraseña = leer.readLine();
+
+                  if (!usuario.equals("usuario1") || !contraseña.equals("contraseña12345")) {
+                      System.out.println("Los datos introducidos son incorrectos");
+                  } else {
+                      System.out.println("Datos correctos.");
+                      System.out.print("Introduce los votos de " + concursante1 + ": ");
+                      int votos1 = Integer.parseInt(leer.readLine().trim());
+                      System.out.print("Introduce los votos de " + concursante2 + ": ");
+                      int votos2 = Integer.parseInt(leer.readLine().trim());
+
+                      int total = votos1 + votos2;
+                      int porcentaje1 = votos1 * 100 / total;
+                      int porcentaje2 = votos2 * 100 / total;
+                      System.out.println("Porcentaje votos " + concursante1 + ": " + porcentaje1 + "%");
+                      System.out.println("Porcentaje votos " + concursante2 + ": " + porcentaje2 + "%");
+
+                      if (votos1 > votos2) {
+                          System.out.println("Ganador/a de la votación: " + concursante1);
+                      } else if (votos2 > votos1) {
+                          System.out.println("Ganador/a de la votación: " + concursante2);
+                      } else {
+                          System.out.println("Empate");
+                      }
+                  }
+              }
+          }
+        hints:
+          - "Con `int` la división `votos * 100 / total` ya da un porcentaje entero."
+        tests:
+          - name: "Gana Claudia"
+            input: "usuario1\ncontraseña12345\n100\n900\n"
+            expected: |
+              Datos correctos.
+              Porcentaje votos Ivan Rojo: 10%
+              Porcentaje votos Claudia: 90%
+              Ganador/a de la votación: Claudia
+          - name: "Datos incorrectos"
+            input: "user\npassword\n"
+            expected: "Los datos introducidos son incorrectos"
+          - name: "Gana Ivan"
+            input: "usuario1\ncontraseña12345\n750\n250\n"
+            expected: |
+              Porcentaje votos Ivan Rojo: 75%
+              Porcentaje votos Claudia: 25%
+              Ganador/a de la votación: Ivan Rojo
+            hidden: true
+          - name: "Empate"
+            input: "usuario1\ncontraseña12345\n50\n50\n"
+            expected: "Empate"
+            hidden: true
+      - id: examen-ot-3
+        title: "Programa 3: reparto de temas"
+        difficulty: media
+        statement: |
+          Pide el nombre del concursante, si fue el **favorito** de la semana (`S`/`N`), su **porcentaje de voto** y si ha cantado un **dúo antes** (`Sí`/`No`). Decide el tipo de tema:
+
+          1. **Solitario** si fue el favorito **o** su porcentaje es mayor o igual a 80.
+          2. Si no, **Dúo** si su porcentaje es menor de 60 **o NO** ha cantado un dúo antes.
+          3. Si no, **Grupo**.
+
+          ```text
+          Tipo de tema: Solitario
+          ```
+        starterCode: |
+          package Examen;
+
+          import java.io.*;
+
+          public class Programa3 {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+
+              }
+          }
+        solution: |
+          package Examen;
+
+          import java.io.*;
+
+          public class Programa3 {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+
+                  System.out.println("REPARTO DE TEMAS OT");
+                  System.out.println("----------------------------");
+                  System.out.print("Nombre de concursante: ");
+                  String nombre = leer.readLine();
+                  System.out.print("¿Favorito/a de la semana? (S/N): ");
+                  char favorito = leer.readLine().toUpperCase().charAt(0);
+                  System.out.print("Porcentaje de voto: ");
+                  double porcentajeVoto = Double.parseDouble(leer.readLine());
+                  System.out.print("¿Duo antes?: ");
+                  String respuestaDuo = leer.readLine();
+                  boolean duoAntes = respuestaDuo.equalsIgnoreCase("Sí") || respuestaDuo.equalsIgnoreCase("Si");
+
+                  String tipoTema;
+                  if (favorito == 'S' || porcentajeVoto >= 80) {
+                      tipoTema = "Solitario";
+                  } else if (porcentajeVoto < 60 || !duoAntes) {
+                      tipoTema = "Dúo";
+                  } else {
+                      tipoTema = "Grupo";
+                  }
+                  System.out.println("Tipo de tema: " + tipoTema);
+              }
+          }
+        hints:
+          - "El orden importa: comprueba primero Solitario, después Dúo y, si no, Grupo."
+        tests:
+          - name: "Favorita"
+            input: "Lucía\nS\n75\nNo\n"
+            expected: "Tipo de tema: Solitario"
+          - name: "Poco voto"
+            input: "Crespo\nN\n55\nSí\n"
+            expected: "Tipo de tema: Dúo"
+          - name: "Grupo"
+            input: "Paul\nN\n70\nSí\n"
+            expected: "Tipo de tema: Grupo"
+          - name: "Mucho voto"
+            input: "Violeta\nN\n80\nSí\n"
+            expected: "Tipo de tema: Solitario"
+            hidden: true
+          - name: "Sin dúo previo"
+            input: "Chiara\nN\n65\nNo\n"
+            expected: "Tipo de tema: Dúo"
+            hidden: true
+      - id: examen-ot-4
+        title: "Programa 4: pase de micros"
+        difficulty: media
+        statement: |
+          Pide en **una sola variable** el nombre y apellido del concursante y las notas de tres profesores. Calcula la media y muestra el nombre con la **inicial del apellido**, con dos decimales:
+
+          ```text
+          Introduce el nombre del concursante: María Cruz
+          Introduce nota profesor 1: 5
+          Introduce nota profesor 2: 6
+          Introduce nota profesor 3: 8
+          La nota media de María C.: 6.33
+          ```
+
+          > En el examen la tercera nota era aleatoria (`Math.random() * 10 + 1`). Aquí se pide por teclado para que la corrección automática sea posible.
+        starterCode: |
+          package Examen;
+
+          import java.io.*;
+
+          public class Programa4 {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+
+              }
+          }
+        solution: |
+          package Examen;
+
+          import java.io.*;
+
+          public class Programa4 {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+
+                  System.out.print("Introduce el nombre del concursante: ");
+                  String nombreCompleto = leer.readLine().trim();
+                  System.out.print("Introduce nota profesor 1: ");
+                  double nota1 = Double.parseDouble(leer.readLine());
+                  System.out.print("Introduce nota profesor 2: ");
+                  double nota2 = Double.parseDouble(leer.readLine());
+                  System.out.print("Introduce nota profesor 3: ");
+                  double nota3 = Double.parseDouble(leer.readLine());
+
+                  double media = (nota1 + nota2 + nota3) / 3;
+                  int espacio = nombreCompleto.indexOf(' ');
+                  String nombreCorto = nombreCompleto.substring(0, espacio + 2) + ".";
+
+                  System.out.printf("La nota media de %s: %.2f%n", nombreCorto, media);
+              }
+          }
+        hints:
+          - "`indexOf(' ')` te da la posición del espacio entre nombre y apellido."
+          - "`substring(0, espacio + 2)` incluye el espacio y la inicial."
+        tests:
+          - name: "Ejemplo"
+            input: "María Cruz\n5\n6\n8\n"
+            expected: "La nota media de María C.: 6.33"
+          - name: "Notas altas"
+            input: "Ruslana Panchyshyna\n10\n9\n8\n"
+            expected: "La nota media de Ruslana P.: 9.00"
+          - name: "Decimales"
+            input: "Paul Thin\n7.5\n6\n9\n"
+            expected: "La nota media de Paul T.: 7.50"
+            hidden: true
+
+  - id: examen-calasanz-plus
+    title: "Examen UT1: CALASANZ+"
+    summary: "Examen del 29 de octubre: un programa con menú que lo reúne todo."
+    minutes: 90
+    content: |
+      ## Examen de la UT1 (29 de octubre)
+
+      La plataforma de streaming **CALASANZ+** necesita un programa con menú. Es el esquema clásico de examen: `boolean salir`, un `do-while` y un `switch` con una opción por apartado.
+
+      ```java
+      boolean salir = false;
+      do {
+          // mostrar menú y leer opción
+          switch (opcion) {
+              case 1: ... break;
+              case 5: salir = true; break;
+              default: System.out.println("Opción no válida");
+          }
+      } while (!salir);
+      ```
+
+      > La solución que verás al pulsar *Ver solución* es la del profesor. La opción 4 usa números aleatorios, así que las pruebas automáticas no la comprueban: pruébala tú con **Ejecutar**.
+    exercises:
+      - id: examen-calasanz-plus
+        title: "CALASANZ+"
+        difficulty: dificil
+        statement: |
+          Muestra `=== CALASANZ+ ===` y repite este menú hasta elegir salir:
+
+          ```text
+          --- MENÚ PRINCIPAL ---
+          1. Creador de perfil de usuario
+          2. Maratón de series
+          3. Calificar series y capítulos
+          4. Sistema de recomendaciones
+          5. Salir
+          Elige una opción:
+          ```
+
+          **1. Creador de perfil.** Pide nombre, género favorito, edad, precio base mensual, número de perfiles y si quiere 4K (`S`/`N`). Muestra `--- PERFIL CREADO ---` y:
+
+          - `ID de usuario: ` las 3 primeras letras del nombre en mayúsculas + 2 primeras del género en minúsculas + la edad (`ANAte20`).
+          - `Tipo de contenido: ` `Infantil` (0-7), `Familiar` (8-12), `Juvenil` (13-17) o `Todas las películas`.
+          - `Precio mensual: ` precio base + 3 € por perfil, + 5 € si es 4K y, con más de 5 perfiles, un 10 % de descuento (`25.0€`).
+          - `Tipo de plan: ` `Plan Básico` (menos de 10), `Plan Estándar` (de 10 a 15) o `Plan Premium`.
+
+          **2. Maratón.** Pide el total de capítulos y, para cada uno, su duración (`0` para parar). Muestra `Has visto toda la serie` o `Te quedan N capítulos`, y `Hoy has visto un total de X capítulos, con una duración total de Y minutos`. El capítulo en el que se introduce 0 cuenta como visto.
+
+          **3. Calificar.** Pide nombre de la serie, temporadas y capítulos por temporada. Pide la nota de cada capítulo (0-10, repitiendo si no es válida con `La nota debe estar entre 0 y 10. Inténtalo de nuevo.`). Muestra `Nota media de la temporada N: X` y al final `--- NOTA MEDIA FINAL DE LA SERIE "nombre": X ---`.
+
+          **4. Recomendaciones.** Genera títulos aleatorios combinando un adjetivo y un sustantivo, con una puntuación del 1 al 10, hasta que el usuario no quiera más.
+
+          **5. Salir** con `Gracias por usar CALASANZ+. ¡Nos vemos en tu próxima maratón!`. Cualquier otra opción: `Opción no válida`.
+        starterCode: |
+          import java.io.*;
+
+          public class Principal {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+
+              }
+          }
+        solution: |
+          import java.io.BufferedReader;
+          import java.io.IOException;
+          import java.io.InputStreamReader;
+
+          public class Principal {
+
+          	public static void main(String[] args) throws NumberFormatException, IOException {
+          		BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
+
+          		boolean salir = false;
+
+          		System.out.println("=== CALASANZ+ ===");
+
+          		do {
+          			// MOSTRAR MENU
+          			System.out.println("\n--- MENÚ PRINCIPAL ---");
+          			System.out.println("1. Creador de perfil de usuario");
+          			System.out.println("2. Maratón de series");
+          			System.out.println("3. Calificar series y capítulos");
+          			System.out.println("4. Sistema de recomendaciones");
+          			System.out.println("5. Salir");
+
+          			System.out.print("Elige una opción: ");
+          			int opcion = Integer.parseInt(br.readLine());
+
+          			switch (opcion) {
+          			case 1:
+          				System.out.println("\n=== CREADOR DE PERFIL DE USUARIO ===");
+          				// Pedir datos
+          				System.out.print("Introduce tu nombre: ");
+          				String nombre = br.readLine();
+
+          				System.out.print("Introduce tu género favorito: ");
+          				String genero = br.readLine();
+
+          				System.out.print("Introduce tu edad: ");
+          				int edad = Integer.parseInt(br.readLine());
+
+          				System.out.print("Introduce el precio base mensual: ");
+          				double precioBase = Double.parseDouble(br.readLine());
+
+          				System.out.print("Introduce el número de perfiles: ");
+          				int numPerfiles = Integer.parseInt(br.readLine());
+
+          				System.out.print("¿Quieres calidad 4K? (S/N): ");
+          				char tiene4K = br.readLine().charAt(0);
+
+          				// Crear ID de usuario
+          				String tresLetrasNombre = nombre.substring(0, 3).toUpperCase();
+          				String dosLetrasGenero = genero.substring(0, 2).toLowerCase();
+          				String idUsuario = tresLetrasNombre + dosLetrasGenero + edad;
+
+          				// Calcular precio
+          				double precioFinal = precioBase;
+          				precioFinal += numPerfiles * 3;
+
+          				if (tiene4K == 'S') {
+          					precioFinal += 5;
+          				}
+
+          				if (numPerfiles > 5) {
+          					precioFinal = precioFinal * 0.9;
+          				}
+
+          				// Determinar tipo de contenido
+          				String tipoContenido;
+          				if (edad >= 0 && edad <= 7) {
+          					tipoContenido = "Infantil";
+          				} else if (edad >= 8 && edad <= 12) {
+          					tipoContenido = "Familiar";
+          				} else if (edad >= 13 && edad <= 17) {
+          					tipoContenido = "Juvenil";
+          				} else {
+          					tipoContenido = "Todas las películas";
+          				}
+
+          				// Determinar tipo de plan
+          				String tipoPlan;
+          				if (precioFinal < 10) {
+          					tipoPlan = "Plan Básico";
+          				} else if (precioFinal >= 10 && precioFinal <= 15) {
+          					tipoPlan = "Plan Estándar";
+          				} else {
+          					tipoPlan = "Plan Premium";
+          				}
+
+          				// Mostrar resultados
+          				System.out.println("\n--- PERFIL CREADO ---");
+          				System.out.println("ID de usuario: " + idUsuario);
+          				System.out.println("Tipo de contenido: " + tipoContenido);
+          				System.out.println("Precio mensual: " + precioFinal + "€");
+          				System.out.println("Tipo de plan: " + tipoPlan);
+
+          				break;
+          			case 2:
+          				System.out.println("\n=== MARATÓN DE SERIES ===");
+
+          				System.out.print("Introduce el número total de capítulos de la serie: ");
+          				int totalCapitulos = Integer.parseInt(br.readLine());
+
+          				int capitulosVistos = 0;
+          				int minutosTotales = 0;
+          				int duracion;
+          				boolean seguir = true;
+
+          				for (int i = 1; i <= totalCapitulos && seguir; i++) {
+          					System.out.println("\nReproduciendo episodio " + i + " de un total de " + totalCapitulos);
+          					System.out.print("Introduce la duración en minutos del capítulo " + i + " (0 para parar): ");
+          					duracion = Integer.parseInt(br.readLine());
+
+          					if (duracion == 0) {
+          						seguir = false;
+          					}
+
+          					capitulosVistos++;
+          					minutosTotales += duracion;
+          				}
+
+          				System.out.println("\n--- RESUMEN ---");
+          				if (capitulosVistos == totalCapitulos) {
+          					System.out.println("Has visto toda la serie");
+          				} else {
+          					int capitulosRestantes = totalCapitulos - capitulosVistos;
+          					System.out.println("Te quedan " + capitulosRestantes + " capítulos");
+          				}
+
+          				System.out.println("Hoy has visto un total de " + capitulosVistos
+          						+ " capítulos, con una duración total de " + minutosTotales + " minutos");
+          				break;
+          			case 3:
+          				System.out.println("\n=== CALIFICAR SERIES Y CAPÍTULOS ===");
+
+          				System.out.print("Introduce el nombre de la serie: ");
+          				String nombreSerie = br.readLine();
+
+          				System.out.print("Introduce el número de temporadas: ");
+          				int numTemporadas = Integer.parseInt(br.readLine());
+
+          				System.out.print("Introduce el número de capítulos por temporada: ");
+          				int capitulosPorTemporada = Integer.parseInt(br.readLine());
+
+          				double sumaNotasTotal = 0;
+          				int totalCap = 0;
+
+          				// Bucle externo: temporadas
+          				for (int t = 1; t <= numTemporadas; t++) {
+          					System.out.println("\n--- TEMPORADA " + t + " ---");
+          					double sumaNotasTemporada = 0;
+
+          					// Bucle interno: capítulos de cada temporada
+          					for (int c = 1; c <= capitulosPorTemporada; c++) {
+          						double nota;
+
+          						// Bucle de validación
+          						do {
+          							System.out.print("Introduce la nota del capítulo " + c + " (0-10): ");
+          							nota = Double.parseDouble(br.readLine());
+
+          							if (nota < 0 || nota > 10) {
+          								System.out.println("La nota debe estar entre 0 y 10. Inténtalo de nuevo.");
+          							}
+          						} while (nota < 0 || nota > 10);
+
+          						sumaNotasTemporada += nota;
+          						sumaNotasTotal += nota;
+          						totalCap++;
+          					}
+
+          					double mediaTemporada = sumaNotasTemporada / capitulosPorTemporada;
+          					System.out.println("Nota media de la temporada " + t + ": " + mediaTemporada);
+          				}
+
+          				double mediaSerie = sumaNotasTotal / totalCap;
+          				System.out
+          						.println("\n--- NOTA MEDIA FINAL DE LA SERIE \"" + nombreSerie + "\": " + mediaSerie + " ---");
+          				break;
+          			case 4:
+          				System.out.println("\n=== SISTEMA DE RECOMENDACIONES ===");
+
+          				char quiereMas = 'S';
+
+          				do {
+          					// Generar números aleatorios
+          					int numAdjetivo = (int) (Math.floor(Math.random() * 5) + 1);
+          					int numSustantivo = (int) (Math.floor(Math.random() * 5) + 1);
+
+          					// Asignar adjetivo
+          					String adjetivo;
+          					switch (numAdjetivo) {
+          					case 1:
+          						adjetivo = "Increíble";
+          						break;
+          					case 2:
+          						adjetivo = "Épico";
+          						break;
+          					case 3:
+          						adjetivo = "Misterioso";
+          						break;
+          					case 4:
+          						adjetivo = "Oscuro";
+          						break;
+          					case 5:
+          						adjetivo = "Último";
+          						break;
+          					default:
+          						adjetivo = "Desconocido";
+          						break;
+          					}
+
+          					// Asignar sustantivo
+          					String sustantivo;
+          					switch (numSustantivo) {
+          					case 1:
+          						sustantivo = "Viaje";
+          						break;
+          					case 2:
+          						sustantivo = "Secreto";
+          						break;
+          					case 3:
+          						sustantivo = "Destino";
+          						break;
+          					case 4:
+          						sustantivo = "Horizonte";
+          						break;
+          					case 5:
+          						sustantivo = "Reino";
+          						break;
+          					default:
+          						sustantivo = "Desconocido";
+          						break;
+          					}
+
+          					// Crear título
+          					String titulo = adjetivo + " " + sustantivo;
+
+          					// Generar puntuación
+          					int puntuacion = (int) (Math.floor(Math.random() * 10) + 1);
+
+          					// Mostrar recomendación
+          					System.out.println("\nRecomendación: " + titulo);
+          					System.out.println("Puntuación: " + puntuacion + "/10");
+
+          					// Preguntar si quiere otra
+          					System.out.print("\n¿Quieres otra recomendación? (S/N): ");
+          					quiereMas = br.readLine().toUpperCase().charAt(0);
+
+          				} while (quiereMas != 'N');
+
+          				break;
+          			case 5:
+          				salir = true;
+          				System.out.println("Gracias por usar CALASANZ+. ¡Nos vemos en tu próxima maratón!” ");
+          				break;
+          			default:
+          				System.out.println("Opción no válida");
+          			}
+          		} while (!salir);
+          	}
+
+          }
+        hints:
+          - "Haz cada opción por separado y prueba cada una antes de pasar a la siguiente."
+          - "Para la maratón, un `for` con una variable `seguir` en la condición permite parar antes."
+        tests:
+          - name: "Perfil"
+            input: "1\nAna\nterror\n20\n10\n2\nS\n5\n"
+            expected: |
+              ID de usuario: ANAte20
+              Tipo de contenido: Todas las películas
+              Precio mensual: 21.0€
+              Tipo de plan: Plan Premium
+              Gracias por usar CALASANZ+
+          - name: "Maratón incompleta"
+            input: "2\n5\n40\n45\n0\n5\n"
+            expected: |
+              Te quedan 2 capítulos
+              Hoy has visto un total de 3 capítulos, con una duración total de 85 minutos
+          - name: "Calificar"
+            input: "3\nDark\n2\n2\n8\n11\n6\n9\n10\n5\n"
+            expected: |
+              La nota debe estar entre 0 y 10. Inténtalo de nuevo.
+              Nota media de la temporada 1: 7.0
+              Nota media de la temporada 2: 9.5
+              NOTA MEDIA FINAL DE LA SERIE "Dark": 8.25
+          - name: "Opción no válida"
+            input: "9\n5\n"
+            expected: |
+              Opción no válida
+              Gracias por usar CALASANZ+
+          - name: "Perfil infantil con descuento"
+            input: "1\nleo\nanimacion\n6\n2\n6\nN\n5\n"
+            expected: |
+              ID de usuario: LEOan6
+              Tipo de contenido: Infantil
+              Precio mensual: 18.0€
+              Tipo de plan: Plan Premium
+            hidden: true
+          - name: "Serie completa"
+            input: "2\n2\n30\n50\n5\n"
+            expected: |
+              Has visto toda la serie
+              Hoy has visto un total de 2 capítulos, con una duración total de 80 minutos
+            hidden: true
+
+  - id: examen-isla-java
+    title: "Examen UT3: La isla de Java"
+    summary: "Arrays de texto, una matriz y métodos con un menú."
+    minutes: 90
+    content: |
+      ## Examen de arrays y matrices
+
+      Seis participantes y seis tentadores llegan a **La isla de Java**. Guardaremos sus nombres en dos arrays de `String` y el **grado de tentación** entre cada participante (filas) y cada tentador (columnas) en una matriz `int[6][6]`.
+
+      ## Organización con métodos
+
+      Cada opción del menú es un método estático que recibe los arrays y la matriz:
+
+      ```java
+      public static void llegadaVilla(String[] participantes, String[] tentadores, int[][] matriz)
+      ```
+
+      Recuerda que los arrays se pasan **por referencia**: lo que el método cambie en ellos se mantiene al volver al `main`.
+
+      ## Recorrer una matriz
+
+      ```java
+      for (int i = 0; i < matriz.length; i++) {          // filas
+          for (int j = 0; j < matriz[i].length; j++) {   // columnas
+              suma += matriz[i][j];
+          }
+      }
+      ```
+    exercises:
+      - id: examen-isla-java
+        title: "La isla de Java"
+        difficulty: dificil
+        statement: |
+          Repite este menú hasta elegir la opción 5 (`Elige una opción:`):
+
+          ```text
+          === LA ISLA DE JAVA ===
+          1. Llegada a la villa (Carga de Datos)
+          2. ¡Hay más imágenes! (Actualizar Tentación)
+          3. Hoguera de Confrontación (Matriz y Estadísticas)
+          4. La luz de la tentación (Alarma)
+          5. Montoya, por favor (Salir)
+          ```
+
+          1. **Llegada a la villa.** Pide los nombres de los 6 participantes y los 6 tentadores (sin aceptar nombres vacíos) y pon la matriz a 0. Termina con `Matriz inicial, creada correctamente con 0`.
+          2. **¡Hay más imágenes!** Muestra las dos listas con su índice (`0. Nombre`), pide el índice del participante y del tentador (0-5, repitiendo si no es válido) y el grado a sumar. El valor **no puede pasar de 100**. Muestra `¡Tentación actualizada! P y T ahora tienen un nivel de N`.
+          3. **Hoguera de confrontación.** Muestra la matriz como tabla y después:
+             - `PARTICIPANTE MÁS INFIEL: nombre con una tentación total de N` (la fila con mayor suma).
+             - `MAYOR CONEXIÓN: participante y tentador con un nivel de tentación de N` (la celda mayor).
+          4. **La luz de la tentación.** Pide un umbral (1-100) y muestra `¡ALARMA! P y T tienen un nivel de tentación de N` por cada celda que lo alcance, o `Noche tranquila. La isla duerme. Por ahora`.
+          5. **Salir** con `Montoya, por favor` y `Nos vemos en la proxima edición`.
+
+          Si se introduce algo que no es un número, muestra `Error: Debes introducir un número válido.` y vuelve al menú.
+        starterCode: |
+          import java.io.*;
+
+          public class ExamenArrays {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+
+              }
+          }
+        solution: |
+          import java.io.BufferedReader;
+          import java.io.IOException;
+          import java.io.InputStreamReader;
+
+          public class ExamenArrays {
+
+          	static BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+
+          	public static void main(String[] args) {
+          		int opcion = 0;
+          		String[] participantes = new String[6];
+          		String[] tentadores = new String[6];
+          		int[][] matrizTentacion = new int[6][6];
+
+          		do {
+          			try {
+          				System.out.println("\n=== LA ISLA DE JAVA ===");
+          				System.out.println("1. Llegada a la villa (Carga de Datos) ");
+          				System.out.println("2. ¡Hay más imágenes! (Actualizar Tentación)");
+          				System.out.println("3. Hoguera de Confrontación (Matriz y Estadísticas)");
+          				System.out.println("4. La luz de la tentación (Alarma) ");
+          				System.out.println("5. Montoya, por favor (Salir)");
+
+          				opcion = leerInt("Elige una opción: ");
+
+          				switch (opcion) {
+          				case 1:
+          					llegadaVilla(participantes, tentadores,  matrizTentacion);
+          					break;
+          				case 2:
+          					actualizarTentacion(participantes, tentadores, matrizTentacion);
+          					break;
+          				case 3:
+          					hogueraConfrontacion(participantes, tentadores, matrizTentacion);
+          					break;
+          				case 4:
+          					luzTentacion(participantes, tentadores, matrizTentacion);
+          					break;
+          				case 5:
+          					System.out.println("Montoya, por favor");
+          					System.out.println("Nos vemos en la proxima edición");
+          					break;
+          				default:
+          					System.out.println("Opción no válida. Introduce un número entre 1 y 5.");
+          				}
+          			} catch (NumberFormatException e) {
+          				System.out.println("Error: Debes introducir un número válido.");
+          			} catch (IOException e) {
+          				System.out.println("Error de entrada/salida: " + e.getMessage());
+          			}
+          		} while (opcion != 5);
+          	}
+
+          	// OPCION 1
+          	public static void llegadaVilla(String[] participantes, String[] tentadores, int[][] matrizTentacion) throws IOException {
+          		System.out.println("\n--- LLEGADA A LA VILLA ---");
+
+          		// Leer participantes
+          		System.out.println("Introduce los nombres de los 6 PARTICIPANTES:");
+          		for (int i = 0; i < participantes.length; i++) {
+          			String nombre;
+          			do {
+          				nombre = leerString("Participante " + (i + 1) + ": ");
+          				if (nombre.isEmpty() || nombre.isBlank() || nombre.equalsIgnoreCase("")) {
+          					System.out.println("El nombre no puede estar vacío. Inténtalo de nuevo.");
+          				}
+          			} while (nombre.isEmpty() || nombre.isBlank() || nombre.equalsIgnoreCase(""));
+          			participantes[i] = nombre;
+          		}
+
+          		// Leer tentadores
+          		System.out.println("\nIntroduce los nombres de los 6 TENTADORES:");
+          		for (int i = 0; i < tentadores.length; i++) {
+          			String nombre;
+          			do {
+          				nombre = leerString("Tentador  " + (i + 1) + ": ");
+          				if (nombre.isEmpty() || nombre.isBlank() || nombre.equalsIgnoreCase("")) {
+          					System.out.println("El nombre no puede estar vacío. Inténtalo de nuevo.");
+          				}
+          			} while (nombre.isEmpty() || nombre.isBlank() || nombre.equalsIgnoreCase(""));
+          			tentadores[i] = nombre;
+          		}
+
+          		System.out.println("\n¡Todos los participantes y tentadores han llegado a la villa!");
+
+          		// Inicializar matriz con ceros
+          		for (int i = 0; i < matrizTentacion.length; i++) {
+          			for (int j = 0; j < matrizTentacion[i].length; j++) {
+          				matrizTentacion[i][j] = 0;
+          			}
+          		}
+          		System.out.println("Matriz inicial, creada correctamente con 0");
+
+          	}
+
+          	// OPCION 2
+          	public static void actualizarTentacion(String[] participantes, String[] tentadores, int[][] matrizTentacion)
+          			throws IOException {
+          		System.out.println("\n--- ¡HAY MÁS IMÁGENES! ---");
+
+          		// Mostrar lista de participantes
+          		System.out.println("\nPARTICIPANTES:");
+          		for (int i = 0; i < participantes.length; i++) {
+          			System.out.println(i + ". " + participantes[i]);
+          		}
+
+          		// Mostrar lista de tentadores
+          		System.out.println("\nTENTADORES:");
+          		for (int i = 0; i < participantes.length; i++) {
+          			System.out.println(i + ". " + tentadores[i]);
+          		}
+
+          		try {
+          			// Pedir índice del participante
+          			int indiceParticipante = leerInt("\nIntroduce el índice del participante (0-5): ");
+
+          			while (indiceParticipante < 0 || indiceParticipante > 5) {
+          				System.out.println("Índice de participante no válido.");
+          				indiceParticipante = leerInt("Introduce el índice del participante (0-5): ");
+          			}
+
+          			// Pedir índice del tentador
+          			int indiceTentador = leerInt("Introduce el índice del tentador (0-5): ");
+
+          			while (indiceTentador < 0 || indiceTentador > 5) {
+          				System.out.println("Índice de tentador no válido.");
+          				indiceTentador = leerInt("Introduce el índice del tentador (0-5): ");
+          			}
+
+          			// Pedir grado de tentación
+          			int gradoTentacion = leerInt("Introduce el grado de tentación a sumar: ");
+
+          			// Actualizar matriz
+          			matrizTentacion[indiceParticipante][indiceTentador] += gradoTentacion;
+
+          			// No puede superar 100
+          			if (matrizTentacion[indiceParticipante][indiceTentador] > 100) {
+          				matrizTentacion[indiceParticipante][indiceTentador] = 100;
+          			}
+
+          			System.out.println("\n¡Tentación actualizada! " + participantes[indiceParticipante] + " y "
+          					+ tentadores[indiceTentador] + " ahora tienen un nivel de "
+          					+ matrizTentacion[indiceParticipante][indiceTentador]);
+
+          		} catch (NumberFormatException e) {
+          			System.out.println("Error: Debes introducir números válidos.");
+          		}
+
+          	}
+
+          	// OPCION 3
+          	public static void hogueraConfrontacion(String[] participantes, String[] tentadores, int[][] matrizTentacion)
+          			throws IOException {
+          		System.out.println("\n--- HOGUERA DE CONFRONTACIÓN ---");
+
+          		System.out.println("\nMATRIZ DE TENTACIÓN:");
+
+          		 // Mostrar matriz con formato tabla
+                  System.out.println("\nMATRIZ DE TENTACIÓN:");
+                  System.out.print("            ");
+                  for (int j = 0; j < 6; j++) {
+                      System.out.printf("%-12s", tentadores[j]);
+                  }
+                  System.out.println();
+
+                  for (int i = 0; i < 6; i++) {
+                      System.out.printf("%-12s", participantes[i]);
+                      for (int j = 0; j < 6; j++) {
+                          System.out.printf("%-12d", matrizTentacion[i][j]);
+                      }
+                      System.out.println();
+                  }
+
+          		// Calcular participante más infiel (suma de fila más alta)
+          		int maxSuma = 0;
+          		int indiceMaxInfiel = 0;
+
+          		for (int i = 0; i < 6; i++) {
+          			int sumaFila = 0;
+          			for (int j = 0; j < 6; j++) {
+          				sumaFila += matrizTentacion[i][j];
+          			}
+          			if (sumaFila > maxSuma) {
+          				maxSuma = sumaFila;
+          				indiceMaxInfiel = i;
+          			}
+          		}
+
+          		System.out.println("\nPARTICIPANTE MÁS INFIEL: " + participantes[indiceMaxInfiel]
+          				+ " con una tentación total de " + maxSuma);
+
+          		// Encontrar el grado de tentación más alto
+          		int maxTentacion = 0;
+          		int participanteMaxTentacion = 0;
+          		int tentadorMaxTentacion = 0;
+
+          		for (int i = 0; i < 6; i++) {
+          			for (int j = 0; j < 6; j++) {
+          				if (matrizTentacion[i][j] > maxTentacion) {
+          					maxTentacion = matrizTentacion[i][j];
+          					participanteMaxTentacion = i;
+          					tentadorMaxTentacion = j;
+          				}
+          			}
+          		}
+
+          		System.out.println("MAYOR CONEXIÓN: " + participantes[participanteMaxTentacion] + " y "
+          				+ tentadores[tentadorMaxTentacion] + " con un nivel de tentación de " + maxTentacion);
+
+          	}
+
+          	//OPCION 4
+          	public static void luzTentacion(String[] participantes, String[] tentadores, int[][] matrizTentacion) throws IOException {
+          		System.out.println("\n--- LA LUZ DE LA TENTACIÓN ---");
+
+          		try {
+                      int umbral;
+                      do {
+                          umbral = leerInt("Introduce el umbral de alarma (1-100): ");
+
+                          if (umbral < 1 || umbral > 100) {
+                              System.out.println("El umbral debe estar entre 1 y 100. Inténtalo de nuevo.");
+                          }
+                      } while (umbral < 1 || umbral > 100);
+
+                      boolean hayAlarma = false;
+
+                      System.out.println("\nBUSCANDO CONEXIONES PELIGROSAS...\n");
+
+                      for (int i = 0; i < 6; i++) {
+                          for (int j = 0; j < 6; j++) {
+                              if (matrizTentacion[i][j] >= umbral) {
+                                  System.out.println("¡ALARMA! " + participantes[i] + " y " + 
+                                                   tentadores[j] + " tienen un nivel de tentación de " + 
+                                                   matrizTentacion[i][j]);
+                                  hayAlarma = true;
+                              }
+                          }
+                      }
+
+                      if (!hayAlarma) {
+                          System.out.println("Noche tranquila. La isla duerme. Por ahora");
+                      }
+
+                  } catch (NumberFormatException e) {
+                      System.out.println("Error: Debes introducir un número válido.");
+                  }
+          	}
+
+          	// UTILS
+          	public static int leerInt(String mensaje) throws NumberFormatException, IOException {
+          		System.out.print(mensaje);
+          		int num = Integer.parseInt(leer.readLine());
+          		return num;
+          	}
+
+          	public static String leerString(String mensaje) throws IOException {
+          		System.out.print(mensaje);
+          		return leer.readLine();
+          	}
+
+          }
+        hints:
+          - "Separa cada opción en un método que reciba los dos arrays y la matriz."
+          - "Para limitar a 100: después de sumar, `if (m[i][j] > 100) m[i][j] = 100;`."
+        tests:
+          - name: "Carga y actualización"
+            input: "1\nAna\nBea\nCarla\nDani\nEva\nFran\nT1\nT2\nT3\nT4\nT5\nT6\n2\n0\n3\n40\n2\n0\n3\n70\n5\n"
+            expected: |
+              Matriz inicial, creada correctamente con 0
+              ¡Tentación actualizada! Ana y T4 ahora tienen un nivel de 40
+              ¡Tentación actualizada! Ana y T4 ahora tienen un nivel de 100
+              Montoya, por favor
+          - name: "Estadísticas y alarma"
+            input: "1\nAna\nBea\nCarla\nDani\nEva\nFran\nT1\nT2\nT3\nT4\nT5\nT6\n2\n1\n0\n30\n2\n1\n5\n25\n2\n4\n2\n50\n3\n4\n45\n5\n"
+            expected: |
+              PARTICIPANTE MÁS INFIEL: Bea con una tentación total de 55
+              MAYOR CONEXIÓN: Eva y T3 con un nivel de tentación de 50
+              ¡ALARMA! Eva y T3 tienen un nivel de tentación de 50
+              Nos vemos en la proxima edición
+          - name: "Noche tranquila"
+            input: "1\nAna\nBea\nCarla\nDani\nEva\nFran\nT1\nT2\nT3\nT4\nT5\nT6\n4\n10\n5\n"
+            expected: "Noche tranquila. La isla duerme. Por ahora"
+          - name: "Índices y nombres no válidos"
+            input: "abc\n1\nAna\n\nBea\nCarla\nDani\nEva\nFran\nT1\nT2\nT3\nT4\nT5\nT6\n2\n9\n2\n7\n5\n10\n5\n"
+            expected: |
+              Error: Debes introducir un número válido.
+              El nombre no puede estar vacío. Inténtalo de nuevo.
+              Índice de participante no válido.
+              Índice de tentador no válido.
+              ¡Tentación actualizada! Carla y T6 ahora tienen un nivel de 10
+            hidden: true
+
+  - id: examen-pokedex
+    title: "Examen UT4: Pokédex"
+    summary: "Clases, objetos, un array interno y un ArrayList de objetos."
+    minutes: 90
+    content: |
+      ## Examen de programación orientada a objetos
+
+      El Profesor Oak necesita una **Pokédex**. Cada Pokémon es un objeto de la clase `Pokemon` y la Pokédex es un `ArrayList<Pokemon>` en el `main`.
+
+      ## La clase Pokemon
+
+      - Atributos **privados**: `id`, `nombre`, `tipo`, `nivel`, `puntosSalud`, un array `String[] ataques` de 4 posiciones y `numAtaques`.
+      - `pedirDatos(ArrayList<Pokemon> pokedex)`: pide y valida los datos (el id no se puede repetir).
+      - `mostrarDatos()`, `enseñarAtaque(String)` (devuelve `false` si ya conoce 4) y `esFuerte()` (nivel 50 o más).
+      - *Getters* para lo que necesite el `main`.
+
+      ## Un detalle importante: varios lectores de teclado
+
+      En la solución del profesor hay un `BufferedReader` en `Principal` y **otro** dentro de `Pokemon`. En la consola de Eclipse funciona porque cada lector recibe la línea que escribes. AprendeAProgramar también entrega la entrada **línea a línea**, así que funciona igual; aun así, lo más limpio es **un único lector compartido** (por ejemplo, un `static` en una clase).
+    exercises:
+      - id: examen-pokedex
+        title: "Pokédex del Profesor Oak"
+        difficulty: dificil
+        statement: |
+          Crea la clase `Pokemon` y un `Principal` con este menú, que se repite hasta salir (`Introduce una opción:`):
+
+          ```text
+          === POKÉDEX DEL PROFESOR OAK ===
+          1. ¿¡Hazte con todos!? (Registrar nuevo Pokémon)
+          2. ¿Dónde están los de mi tipo? (Buscar Pokémon por tipo)
+          3. ¡Pikachu, usa POO! (Enseñar ataque)
+          4. ¡El Equipo Rocket gana! (Salir)
+          ```
+
+          1. **Registrar.** Pide el número de Pokédex (1-1025, sin repetir) y muestra `Asignado el id N`. Después el nombre, el tipo (`fuego`, `agua`, `electrico` o `planta`), el nivel (1-100) y los puntos de salud (no negativos), repitiendo cada dato hasta que sea válido.
+          2. **Buscar por tipo.** Pide un tipo válido y muestra los datos de cada Pokémon de ese tipo:
+             ```text
+             ID: 25 | Pikachu
+             Nivel: 55 | PS: 35
+             Ataques: Sin ataques. Le hace falta entrenamiento
+             Estado: ¡Pokémon fuerte!
+             ```
+             (con nivel menor de 50: `Estado: Pokémon en entrenamiento (No fuerte :(`). Si no hay ninguno, `No se encontraron Pokémon de ese tipo...`.
+          3. **Enseñar ataque.** Pide el ID; si existe, pide el ataque y muestra `Pikachu ha aprendido Impactrueno`. Un Pokémon conoce como mucho **4 ataques** (`ERROR: ... ya conoce 4 ataques. No puede aprender más`). Si no existe: `ERROR: Pokémon no encontrado. Captúralo primero`.
+          4. **Salir** con `¡El Equipo Rocket ha robado tu código! ¡Wobbuffet!`. Otra opción: `Opción no válida`.
+        starterCode: |
+          import java.io.*;
+          import java.util.ArrayList;
+
+          public class Principal {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+                  ArrayList<Pokemon> pokedex = new ArrayList<>();
+
+              }
+          }
+
+          class Pokemon {
+              private int id;
+              private String nombre;
+              private String tipo;
+              private int nivel;
+              private int puntosSalud;
+              private String[] ataques = new String[4];
+              private int numAtaques;
+
+          }
+        solution: |
+          import java.io.BufferedReader;
+          import java.io.IOException;
+          import java.io.InputStreamReader;
+          import java.util.ArrayList;
+          import java.util.Random;
+
+          public class Principal {
+          	static BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+
+          	public static void main(String[] args) throws IOException {
+          		BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+
+          		ArrayList<Pokemon> pokedex = new ArrayList<Pokemon>();
+
+          		boolean salir = false;
+          		do {
+          			System.out.println("\n=== POKÉDEX DEL PROFESOR OAK ===");
+          			System.out.println("1. ¿¡Hazte con todos!? (Registrar nuevo Pokémon)");
+          			System.out.println("2. ¿Dónde están los de mi tipo? (Buscar Pokémon por tipo)");
+          			System.out.println("3. ¡Pikachu, usa POO! (Enseñar ataque)");
+          			System.out.println("4. ¡El Equipo Rocket gana! (Salir)");
+          			System.out.print("Introduce una opción: ");
+
+          			int opcion = -1;
+          			boolean datosOK = false;
+          			while (!datosOK) {
+          				try {
+          					opcion = Integer.parseInt(leer.readLine());
+          					datosOK = true;
+          				} catch (NumberFormatException | IOException e) {
+          					System.err.println("Solo puedes introducir números");
+          				}
+          			}
+
+          			switch (opcion) {
+          			case 1:
+          				System.out.println("=== REGISTRAR NUEVO POKÉMON ===");
+          				registrarPokemon(pokedex);
+          				break;
+          			case 2:
+          				System.out.println("=== BUSCAR POKÉMON POR TIPO ===");
+          				pokemonPorTipo(pokedex);
+          				break;
+          			case 3:
+          				System.out.println("=== ENSEÑAR ATAQUE ===");
+          				enseñarAtaque(pokedex);
+          				break;
+          			case 4:
+          				System.out.println("¡El Equipo Rocket ha robado tu código! ¡Wobbuffet!");
+          				salir = true;
+          				break;
+          			default:
+          				System.out.println("Opción no válida");
+          			}
+
+          		} while (!salir);
+          	}
+
+          	private static void enseñarAtaque(ArrayList<Pokemon> pokedex) throws IOException {
+          		boolean datosOK = false;
+          		int idABuscar = -1;
+          		while (!datosOK) {
+          			try {
+          				System.out.println("Introduce el ID del pokemon a añadir un ataque: ");
+          				idABuscar = Integer.parseInt(leer.readLine());
+          			} catch (NumberFormatException | IOException e) {
+          				e.printStackTrace();
+          			}
+          			datosOK = true;
+          		}
+
+          		boolean enc = false;
+          		for(Pokemon pokemon:pokedex) {
+          			if(pokemon.getId() == idABuscar) {
+          				enc = true;
+          				System.out.println("Introduce el nombre del nuevo ataque de: " + pokemon.getNombre());
+          				String nuevoAtaque = leer.readLine();
+          				if(pokemon.enseñarAtaque(nuevoAtaque))
+          					System.out.println(pokemon.getNombre() + " ha aprendido " + nuevoAtaque);
+          				else
+          					System.out.println("ERROR: " + pokemon.getNombre() + "ya conoce 4 ataques. No puede aprender más");
+          				}
+          		}
+
+
+          		if(!enc)
+          			System.out.println("ERROR: Pokémon no encontrado. Captúralo primero");
+
+          	}
+
+          	private static void pokemonPorTipo(ArrayList<Pokemon> pokedex) throws IOException {
+          		String tipo;
+
+          		do {
+          			System.out.println("Introduce el tipo: ");
+          			tipo = leer.readLine();
+          			if (!tipo.equalsIgnoreCase("fuego") && !tipo.equalsIgnoreCase("agua") && !tipo.equalsIgnoreCase("electrico")
+          					&& !tipo.equalsIgnoreCase("planta"))
+          				System.out.println("ERROR: El tipo hada todavía no ha sido añadido. \r\n"
+          						+ "Solo fuego, agua, planta o eléctrico");
+          		} while (!tipo.equalsIgnoreCase("fuego") && !tipo.equalsIgnoreCase("agua")
+          				&& !tipo.equalsIgnoreCase("electrico") && !tipo.equalsIgnoreCase("planta"));
+
+          		boolean enc = false;
+          		for(Pokemon pokemon: pokedex) {
+          			if(pokemon.getTipo().equalsIgnoreCase(tipo)) {
+          				pokemon.mostrarDatos();
+          				enc = true;
+          			}
+          		}
+
+          		if(!enc)
+          			System.out.println("No se encontraron Pokémon de ese tipo en la \r\n"
+          					+ "Pokédex. Quizás deberías salir a capturar \r\n"
+          					+ "algunos..");
+
+
+          	}
+
+          	private static void registrarPokemon(ArrayList<Pokemon> pokedex) {
+          		Pokemon p = new Pokemon();
+          		p.pedirDatos(pokedex);
+          		pokedex.add(p);
+
+          	}
+          }
+
+          class Pokemon {
+          	private int id;
+          	private String nombre;
+          	private String tipo;
+          	private int nivel;
+          	private int puntosSalud;
+          	private String[] ataques = new String[4];
+          	private int numAtaques;
+
+
+          	public void pedirDatos(ArrayList<Pokemon> pokedex) {
+          		BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+
+          		int idUsuario = -1;
+          		do {
+          			try {
+          				System.out.println("Introduce el número de Pokédex (1-1025): ");
+          				idUsuario = Integer.parseInt(leer.readLine());
+          				if(idUsuario < 1 || idUsuario > 1025)
+          					System.out.println("El numero tiene que ser entre 1 y 1025");
+          			} catch (NumberFormatException | IOException e) {
+          				System.out.println("Intoduce solo numeros");
+          				idUsuario = -1;
+          			}
+          		} while (estaRepetido(pokedex, idUsuario) ||idUsuario < 1 || idUsuario > 1025);
+          		System.out.println("Asignado el id " + idUsuario);
+          		id = idUsuario;
+
+          		boolean datosOK = false;
+          		while (!datosOK) {
+
+          			try {
+
+          				System.out.print("Introduce el nombre del Pokemon: ");
+          				nombre = leer.readLine();
+
+          				do {
+          					System.out.println("Introduce el tipo: ");
+          					tipo = leer.readLine();
+          					if (!tipo.equalsIgnoreCase("fuego") && !tipo.equalsIgnoreCase("agua") 
+          							&& !tipo.equalsIgnoreCase("electrico") && !tipo.equalsIgnoreCase("planta") )
+          						System.out.println("Tienes que introducir un tipo valido");
+          				} while (!tipo.equalsIgnoreCase("fuego") && !tipo.equalsIgnoreCase("agua") 
+          						&& !tipo.equalsIgnoreCase("electrico") && !tipo.equalsIgnoreCase("planta"));
+
+          				do {
+          					System.out.println("Introduce el nivel: ");
+          					nivel = Integer.parseInt(leer.readLine());
+          					if (nivel < 1 || nivel > 100)
+          						System.out.println("El nivel tiene que ser entre 1 y 100");
+          				} while (nivel < 1 || nivel > 100);
+
+          				do {
+          					System.out.println("Introduce los puntos de vida: ");
+          					puntosSalud = Integer.parseInt(leer.readLine());
+          					if (puntosSalud < 0)
+          						System.out.println("Los puntos de salud tienen que ser positivos");
+          				} while (puntosSalud < 0);
+
+          				datosOK = true;
+          			} catch (IOException e) {
+          				System.out.println("Has introducido mal algún dato, crack");
+          				e.printStackTrace();
+          			}
+
+          		}
+
+          	}
+
+          	private boolean estaRepetido(ArrayList<Pokemon> pokedex, int idUsuario) {
+          		for (int i = 0; i < (pokedex.size()); i++) {
+          			if (pokedex.get(i).getId() == idUsuario) {
+          				System.err.println("El ID esta repetido. Introduce otro");
+          				return true;
+          			}
+
+          		}
+          		return false;
+
+          	}
+
+
+          	public void mostrarDatos() {
+          		System.out.println("ID: " + id + " | " + nombre);
+          		System.out.println("Nivel: " + nivel + " | PS: " + puntosSalud);
+
+          		if(numAtaques == 0)
+          			System.out.println("Ataques: Sin ataques. Le hace falta entrenamiento");
+          		else {
+          			System.out.print("Ataques: ");
+          			for(int i = 0; i < numAtaques; i++)
+          				System.out.println(ataques[i] + ",");
+          		}
+
+          		if(esFuerte())
+          			System.out.println("Estado: ¡Pokémon fuerte!");
+          		else
+          			System.out.println("Estado: Pokémon en entrenamiento (No fuerte :(");
+
+          	}
+
+
+
+          	public boolean enseñarAtaque(String ataque) {
+          		if(numAtaques < 4) {
+          			ataques[numAtaques] = ataque;
+          			numAtaques++;
+          			return true;
+          		}else{;
+          			return false;
+          		}
+
+          	}
+
+
+          	private boolean esFuerte() {
+          		return nivel >= 50;
+          	}
+
+          	public int getId() {
+          		return id;
+          	}
+
+          	public String getTipo() {
+          		return tipo;
+          	}
+
+          	public String getNombre() {
+          		return nombre;
+          	}
+
+          	public String[] getAtaques() {
+          		return ataques;
+          	}
+
+
+
+
+
+
+
+          }
+        hints:
+          - "Para `estaRepetido`, recorre la Pokédex comparando los id."
+          - "`enseñarAtaque` guarda en `ataques[numAtaques]` e incrementa `numAtaques` solo si es menor que 4."
+        tests:
+          - name: "Registrar y buscar"
+            input: "1\n25\nPikachu\nelectrico\n55\n35\n2\nelectrico\n4\n"
+            expected: |
+              Asignado el id 25
+              ID: 25 | Pikachu
+              Nivel: 55 | PS: 35
+              Ataques: Sin ataques. Le hace falta entrenamiento
+              Estado: ¡Pokémon fuerte!
+              ¡El Equipo Rocket ha robado tu código!
+          - name: "Enseñar ataques"
+            input: "1\n4\nCharmander\nfuego\n10\n39\n3\n4\nAscuas\n3\n99\n2\nfuego\n4\n"
+            expected: |
+              Charmander ha aprendido Ascuas
+              ERROR: Pokémon no encontrado. Captúralo primero
+              ID: 4 | Charmander
+              Ascuas,
+              Estado: Pokémon en entrenamiento
+          - name: "Datos no válidos"
+            input: "1\n2000\n7\nSquirtle\nhada\nagua\n0\n5\n-1\n44\n2\nplanta\n2\nagua\n4\n"
+            expected: |
+              El numero tiene que ser entre 1 y 1025
+              Asignado el id 7
+              Tienes que introducir un tipo valido
+              El nivel tiene que ser entre 1 y 100
+              Los puntos de salud tienen que ser positivos
+              No se encontraron Pokémon de ese tipo
+              ID: 7 | Squirtle
+          - name: "Cinco ataques"
+            input: "1\n1\nBulbasaur\nplanta\n60\n45\n3\n1\nPlacaje\n3\n1\nLatigo\n3\n1\nDrenadoras\n3\n1\nRayo Solar\n3\n1\nSomnifero\n7\n4\n"
+            expected: |
+              Bulbasaur ha aprendido Rayo Solar
+              ya conoce 4 ataques. No puede aprender más
+              Opción no válida
+            hidden: true

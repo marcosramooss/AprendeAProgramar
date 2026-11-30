@@ -1,7 +1,9 @@
 import {
   Box,
   Braces,
+  FileText,
   GitBranch,
+  GraduationCap,
   Grid3x3,
   Keyboard,
   Layers,
@@ -28,6 +30,8 @@ const ICONS: Record<string, LucideIcon> = {
   network: Network,
   layers: Layers,
   target: Target,
+  'file-text': FileText,
+  'graduation-cap': GraduationCap,
 };
 
 export function ModuleIcon({ name, size = 20 }: { name: string; size?: number }) {
