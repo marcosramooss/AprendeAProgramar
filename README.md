@@ -1,71 +1,117 @@
-# AprendeAProgramar · Java desde cero
+<div align="center">
 
-Plataforma web para aprender a programar en Java con **teoría, apuntes, tests y ejercicios corregidos automáticamente** sobre una **JVM real**. El temario sigue el orden y el estilo de Programación de 1.º de DAW/DAM: `BufferedReader leer`, peticiones con `System.out.print("Introduce ...: ")`, menús con `boolean salir` + `do-while` + `switch`, métodos, recursividad, excepciones propias, arrays y matrices, POO, herencia y colecciones.
+<img src="frontend/public/favicon.svg" alt="AprendeAProgramar" width="88" height="88" />
 
-## Qué incluye
+# AprendeAProgramar
 
-- **12 módulos · 34 lecciones · 62 ejercicios** con pruebas visibles y ocultas, incluido un módulo de **repaso para el examen** (chuleta, test tipo examen y ejercicios finales con menú, métodos, recursividad, validación y excepciones propias).
-- **Apuntes**: resumen automático de cada lección (idea clave, sintaxis, tablas y avisos) con vista de IDE: explorador de archivos, índice con seguimiento, búsqueda global (`/`) e impresión a PDF.
-- **Editor de código** (CodeMirror) con resaltado, autocompletado y errores marcados en la línea exacta.
-- **Ejecución real**: el servidor compila con `javac` y ejecuta en una JVM aparte, con entrada estándar (`stdin`).
-- **Pistas en español** para los errores de compilación y las excepciones más comunes (`';' expected`, `cannot find symbol`, `NumberFormatException`, `ArrayIndexOutOfBoundsException`...).
-- **Corrección flexible**: ignora los mensajes con los que se piden los datos, las mayúsculas, las tildes y la coma/punto decimal.
-- **Test por lección**, pistas progresivas y solución (sin XP si se consulta antes de resolver).
-- **Progreso y gamificación**: XP, niveles, racha diaria y lección siguiente sugerida (se guarda en el navegador).
-- **Playground** con plantillas para practicar libremente.
-- Tema claro/oscuro, diseño adaptado a móvil y accesible por teclado.
+### Aprende Java escribiendo Java.
 
-## Arquitectura
+Plataforma web para aprender a programar en **Java desde cero**: teoría clara, apuntes, tests
+y **62 ejercicios corregidos automáticamente** sobre una **JVM real**.
 
-```
-backend/   Spring Boot 3.5 · Java 21
-  execution/  Compilación (javax.tools) y ejecución aislada en JVM hija
-  grading/    Corrección por casos de prueba
-  notes/      Resumen automático de las lecciones para el apartado de Apuntes
-  course/     Temario en YAML (src/main/resources/course/*.yml)
-frontend/  React 19 · TypeScript · Vite · CodeMirror 6 · TanStack Query · Zustand
-```
+[![CI](https://github.com/marcosramooss/aprendeaprogramar/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/marcosramooss/aprendeaprogramar/actions/workflows/ci.yml)
+![Java 21](https://img.shields.io/badge/Java-21-ED8B00?logo=openjdk&logoColor=white)
+![Spring Boot 3.5](https://img.shields.io/badge/Spring%20Boot-3.5-6DB33F?logo=springboot&logoColor=white)
+![React 19](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)
+![Vite](https://img.shields.io/badge/Vite-646CFF?logo=vite&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-ready-2496ED?logo=docker&logoColor=white)
+[![Licencia MIT](https://img.shields.io/badge/licencia-MIT-blue.svg)](LICENSE)
 
-En producción el frontend compilado se sirve desde el propio Spring Boot (un único contenedor).
+[Características](#-características) ·
+[Demo](#-demo) ·
+[Instalación](#-instalación) ·
+[Arquitectura](#-arquitectura) ·
+[Desarrollo](#-desarrollo) ·
+[API](#-api)
 
-### Límites de ejecución
+<br />
 
-Cada programa del alumno se ejecuta en un proceso `java` independiente con:
+<img src="docs/media/ejercicio.gif" alt="Resolver un ejercicio: el compilador marca el error con una pista en español, se corrige y se envía a corrección" width="100%" />
 
-| Límite | Valor por defecto | Variable |
-|--------|-------------------|----------|
-| Tiempo | 5 s | `APP_EXEC_TIMEOUT` |
-| Memoria | 128 MB | `APP_EXEC_MEMORY_MB` |
-| Ejecuciones simultáneas | 4 | `APP_EXEC_CONCURRENCY` |
-| Peticiones por IP y minuto | 40 | `APP_RATE_LIMIT` |
-| Salida | 64 KB | — |
+<sub>Escribe el código, ejecútalo en una JVM real, entiende el error con una pista en español y envíalo a corrección.</sub>
 
-El entorno del proceso hijo se vacía y su directorio de trabajo es temporal. `docker-compose.yml` añade sistema de ficheros de solo lectura, `cap_drop: ALL`, `no-new-privileges`, límite de procesos y de memoria.
+</div>
 
-> Para abrirla al público en Internet conviene añadir un aislamiento más fuerte del código ejecutado (gVisor, nsjail o un contenedor efímero por ejecución).
+---
 
-## Instalar en tu ordenador (recomendado)
+## 📖 Sobre el proyecto
 
-Solo necesitas **Java 21 (JDK)**; Maven y Node se descargan solos.
+**AprendeAProgramar** acompaña a quien empieza a programar desde el primer `println` hasta la
+programación orientada a objetos. El temario sigue el orden y el estilo de la asignatura de
+Programación de 1.º de **DAW/DAM**: `BufferedReader leer`, peticiones con
+`System.out.print("Introduce ...: ")`, menús con `boolean salir` + `do-while` + `switch`, métodos,
+recursividad, excepciones propias, arrays y matrices, POO, herencia y colecciones.
 
-- **Windows:** doble clic en `instalar.bat` (si no tienes Java, lo instala con `winget`). Después, para abrirla, `iniciar.bat`. Si Windows tiene activado *Smart App Control* (que bloquea binarios sin firmar de las herramientas de la web), el instalador lo detecta y compila la web con una versión sin binarios nativos (`frontend/scripts/build-sin-nativos.mjs`).
-- **Mac / Linux:** `./instalar.sh` y después `./iniciar.sh`.
+Cada ejercicio se compila con `javac` y se ejecuta en una JVM independiente en el servidor, y se
+corrige contra pruebas visibles y ocultas. No es una simulación: es Java de verdad.
 
-La app se abre en http://localhost:8080. Equivale a `cd backend && ./mvnw -Papp package && java -jar target/aprendeaprogramar.jar`.
+## ✨ Características
 
-## Desarrollo
+| | |
+|---|---|
+| 📚 **Temario completo** | 12 módulos · 34 lecciones · 62 ejercicios, con un módulo de **repaso para el examen** (chuleta, test tipo examen y ejercicios finales). |
+| ⚙️ **Ejecución real** | El servidor compila con `javax.tools` y ejecuta en una JVM hija aislada, con entrada estándar (`stdin`). |
+| 🧭 **Errores que se entienden** | Pistas en español para los errores de compilación y excepciones más comunes (`';' expected`, `cannot find symbol`, `NumberFormatException`…), marcados en la línea exacta. |
+| ✅ **Corrección flexible** | Ignora los mensajes con los que se piden datos, las mayúsculas, las tildes y la coma/punto decimal. |
+| 📝 **Apuntes con vista de IDE** | Resumen automático de cada lección con explorador de archivos, índice, búsqueda global (`/`) e impresión a PDF. |
+| 🧪 **Tests por lección** | Preguntas con explicación, pistas progresivas y solución (sin XP si se consulta antes de resolver). |
+| 🏆 **Gamificación** | XP, niveles, racha diaria y lección siguiente sugerida. |
+| 🛝 **Playground** | Editor libre con plantillas para practicar lo que quieras. |
+| 🎨 **Cuidado al detalle** | Tema claro y oscuro, diseño adaptado a móvil y accesible por teclado. |
 
-Requisitos: **JDK 21** (no basta un JRE), **Maven 3.9+**, **Node 22+**.
+## 🎬 Demo
+
+### Recorrido: del inicio a la primera lección
+
+<img src="docs/media/recorrido.gif" alt="Recorrido por la página de inicio, el temario y una lección con su test" width="100%" />
+
+### Apuntes con explorador y búsqueda global
+
+<img src="docs/media/apuntes.gif" alt="Apuntes con explorador de archivos tipo IDE y búsqueda con la tecla /" width="100%" />
+
+### Playground con entrada por teclado
+
+<img src="docs/media/playground.gif" alt="Playground: plantilla con BufferedReader, entrada estándar y ejecución" width="100%" />
+
+### Capturas
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/media/inicio.png" alt="Página de inicio" /><p align="center"><sub>Inicio y progreso</sub></p></td>
+    <td width="50%"><img src="docs/media/temario.png" alt="Temario" /><p align="center"><sub>Temario por módulos</sub></p></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/media/apuntes.png" alt="Apuntes" /><p align="center"><sub>Apuntes resumidos</sub></p></td>
+    <td width="50%"><img src="docs/media/playground.png" alt="Playground" /><p align="center"><sub>Playground</sub></p></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/media/tema-claro.png" alt="Lección en tema claro" /><p align="center"><sub>Tema claro</sub></p></td>
+    <td width="50%" align="center"><img src="docs/media/movil.png" alt="Vista móvil" height="420" /><p align="center"><sub>Vista móvil</sub></p></td>
+  </tr>
+</table>
+
+## 🚀 Instalación
+
+Solo necesitas **Java 21 (JDK)**: Maven y Node se descargan solos.
+
+| Sistema | Instalar | Abrir |
+|---|---|---|
+| **Windows** | doble clic en `instalar.bat` | `iniciar.bat` |
+| **macOS / Linux** | `./instalar.sh` | `./iniciar.sh` |
+
+La aplicación se abre en **http://localhost:8080**.
+
+> [!TIP]
+> En Windows, si no tienes Java, `instalar.bat` lo instala con `winget`. Si tienes activado
+> **Smart App Control** (que bloquea binarios sin firmar de las herramientas de la web), el instalador
+> lo detecta y compila la web con una versión sin binarios nativos
+> ([`frontend/scripts/build-sin-nativos.mjs`](frontend/scripts/build-sin-nativos.mjs)).
+
+Equivale a:
 
 ```bash
-# Terminal 1: API en http://localhost:8080
-cd backend
-mvn spring-boot:run
-
-# Terminal 2: web en http://localhost:5173 (redirige /api al backend)
-cd frontend
-npm install
-npm run dev
+cd backend && ./mvnw -Papp package && java -jar target/aprendeaprogramar.jar
 ```
 
 ### Con Docker
@@ -75,24 +121,77 @@ docker compose up --build
 # http://localhost:8080
 ```
 
-### Un único JAR
+## 🏗️ Arquitectura
 
-```bash
-cd frontend && npm ci && npm run build && cd ..
-rm -rf backend/src/main/resources/static && cp -r frontend/dist backend/src/main/resources/static
-cd backend && mvn package && java -jar target/aprendeaprogramar.jar
+```mermaid
+flowchart LR
+    U["Navegador<br/>React 19 · CodeMirror 6"] -- "REST /api" --> S["Spring Boot 3.5<br/>Java 21"]
+    S --> T[("Temario<br/>YAML")]
+    S --> N["Apuntes<br/>resumen automático"]
+    S --> C["Compilación<br/>javax.tools"]
+    C --> J["JVM hija aislada<br/>tiempo · memoria · salida"]
+    J --> G["Corrección<br/>casos de prueba"]
 ```
 
-## Tests
+```
+backend/      Spring Boot 3.5 · Java 21
+  execution/    Compilación (javax.tools) y ejecución aislada en JVM hija
+  grading/      Corrección por casos de prueba
+  notes/        Resumen automático de las lecciones para el apartado de Apuntes
+  course/       Temario en YAML (src/main/resources/course/*.yml)
+frontend/     React 19 · TypeScript · Vite · CodeMirror 6 · TanStack Query · Zustand
+```
+
+En producción el frontend compilado se sirve desde el propio Spring Boot: **un único JAR o un
+único contenedor**.
+
+### Seguridad y límites de ejecución
+
+Cada programa se ejecuta en un proceso `java` independiente, con el entorno vaciado y un directorio
+de trabajo temporal:
+
+| Límite | Valor por defecto | Variable |
+|--------|-------------------|----------|
+| Tiempo | 5 s | `APP_EXEC_TIMEOUT` |
+| Memoria | 128 MB | `APP_EXEC_MEMORY_MB` |
+| Ejecuciones simultáneas | 4 | `APP_EXEC_CONCURRENCY` |
+| Peticiones por IP y minuto | 40 | `APP_RATE_LIMIT` |
+| Salida | 64 KB | — |
+
+`docker-compose.yml` añade sistema de ficheros de solo lectura, `cap_drop: ALL`,
+`no-new-privileges` y límites de procesos y memoria.
+
+> [!NOTE]
+> Para abrirla al público en Internet conviene un aislamiento más fuerte del código ejecutado
+> (gVisor, nsjail o un contenedor efímero por ejecución).
+
+## 🛠️ Desarrollo
+
+Requisitos: **JDK 21** (no basta un JRE), **Maven 3.9+** y **Node 22+**.
+
+```bash
+# Terminal 1 · API en http://localhost:8080
+cd backend
+mvn spring-boot:run
+
+# Terminal 2 · web en http://localhost:5173 (redirige /api al backend)
+cd frontend
+npm install
+npm run dev
+```
+
+### Tests
 
 ```bash
 cd backend && mvn test     # motor, corrección, API y validación de TODO el temario
 cd frontend && npm test    # niveles y rachas
 ```
 
-`CourseContentTest` compila y ejecuta **la solución oficial de cada ejercicio contra todas sus pruebas** y comprueba que el código inicial no aprueba por sí solo. Si añades un ejercicio con un error en sus pruebas, el build falla.
+`CourseContentTest` compila y ejecuta **la solución oficial de cada ejercicio contra todas sus
+pruebas** y comprueba que el código inicial no aprueba por sí solo: si un ejercicio tiene un error
+en sus pruebas, el build falla. La integración continua ejecuta ambos conjuntos en cada push.
 
-## Añadir contenido
+### Añadir contenido
 
 Cada módulo es un fichero YAML en `backend/src/main/resources/course/` (se ordenan por nombre):
 
@@ -134,17 +233,30 @@ lessons:
             hidden: false
 ```
 
-- `contains`: cada línea esperada debe aparecer, en orden, dentro de la salida (permite que el alumno pida los datos con el texto que quiera).
+- `contains`: cada línea esperada debe aparecer, en orden, dentro de la salida (permite pedir los
+  datos con el texto que se quiera).
 - `exact`: la salida completa debe coincidir línea a línea.
 
-## API
+## 🔌 API
 
 | Método | Ruta | Descripción |
 |--------|------|-------------|
-| GET | `/api/course` | Temario resumido |
-| GET | `/api/lessons/{id}` | Lección completa (sin tests ocultos ni soluciones) |
-| POST | `/api/run` | `{ code, stdin }` → compila y ejecuta |
-| POST | `/api/exercises/{id}/submit` | `{ code }` → corrige con todas las pruebas |
-| GET | `/api/exercises/{id}/solution` | Solución propuesta |
-| GET | `/api/notes` | Apuntes resumidos de todo el temario |
-| GET | `/actuator/health` | Estado del servicio |
+| `GET` | `/api/course` | Temario resumido |
+| `GET` | `/api/lessons/{id}` | Lección completa (sin tests ocultos ni soluciones) |
+| `POST` | `/api/run` | `{ code, stdin }` → compila y ejecuta |
+| `POST` | `/api/exercises/{id}/submit` | `{ code }` → corrige con todas las pruebas |
+| `GET` | `/api/exercises/{id}/solution` | Solución propuesta |
+| `GET` | `/api/notes` | Apuntes resumidos de todo el temario |
+| `GET` | `/actuator/health` | Estado del servicio |
+
+## 📄 Licencia
+
+Distribuido bajo la licencia **MIT**. Consulta [`LICENSE`](LICENSE) para más información.
+
+---
+
+<div align="center">
+
+Diseñado y desarrollado por **[Marcos Ramos](https://github.com/marcosramooss)**
+
+</div>

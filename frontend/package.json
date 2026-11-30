@@ -2,6 +2,9 @@
   "name": "aprendeaprogramar-web",
   "private": true,
   "version": "1.0.0",
+  "description": "Web de AprendeAProgramar: aprende Java desde cero con ejercicios corregidos automáticamente.",
+  "author": "Marcos Ramos (https://github.com/marcosramooss)",
+  "license": "MIT",
   "type": "module",
   "scripts": {
     "dev": "vite",

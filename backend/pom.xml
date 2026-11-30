@@ -16,6 +16,22 @@
     <version>1.0.0</version>
     <name>AprendeAProgramar</name>
     <description>Plataforma para aprender Java con ejecución real de código</description>
+    <url>https://github.com/marcosramooss/aprendeaprogramar</url>
+    <inceptionYear>2026</inceptionYear>
+
+    <licenses>
+        <license>
+            <name>MIT License</name>
+            <url>https://opensource.org/licenses/MIT</url>
+        </license>
+    </licenses>
+
+    <developers>
+        <developer>
+            <name>Marcos Ramos</name>
+            <url>https://github.com/marcosramooss</url>
+        </developer>
+    </developers>
 
     <properties>
         <java.version>21</java.version>
