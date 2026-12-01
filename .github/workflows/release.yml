@@ -53,7 +53,7 @@ jobs:
       - name: Runtime de Java con el compilador
         shell: bash
         run: |
-          jlink --add-modules java.se,jdk.compiler,jdk.unsupported,jdk.zipfs,jdk.crypto.ec,jdk.management,jdk.localedata \
+          jlink --add-modules java.se,jdk.compiler,jdk.jdi,jdk.jdwp.agent,jdk.unsupported,jdk.zipfs,jdk.crypto.ec,jdk.management,jdk.localedata \
                 --include-locales=es,en \
                 --strip-debug --no-man-pages --no-header-files --compress=zip-6 \
                 --output build/runtime

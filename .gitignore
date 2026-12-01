@@ -23,3 +23,6 @@ backend/src/main/resources/static/
 Thumbs.db
 .env
 *.tsbuildinfo
+site/
+browser-runtime/build/
+deploy/oracle/.env

@@ -18,7 +18,8 @@ y **117 ejercicios corregidos automáticamente** sobre una **JVM real**.
 ![Docker](https://img.shields.io/badge/Docker-ready-2496ED?logo=docker&logoColor=white)
 [![Licencia MIT](https://img.shields.io/badge/licencia-MIT-blue.svg)](LICENSE)
 
-**[▶ Probar online](https://aprendeaprogramar.onrender.com)** ·
+**[▶ Probar en el navegador](https://marcosramooss.github.io/AprendeAProgramar/)** ·
+**[Versión con servidor](https://aprendeaprogramar.onrender.com)** ·
 **[⬇ Descargar](https://github.com/marcosramooss/AprendeAProgramar/releases/latest)** ·
 [Características](#-características) ·
 [Demo](#-demo) ·
@@ -64,6 +65,8 @@ corrige contra pruebas visibles y ocultas. No es una simulación: es Java de ver
 | 🧭 **Errores que se entienden** | Pistas en español para los errores de compilación y excepciones más comunes (`';' expected`, `cannot find symbol`, `NumberFormatException`…), marcados en la línea exacta. |
 | ✅ **Corrección flexible** | Ignora los mensajes con los que se piden datos, las mayúsculas, las tildes y la coma/punto decimal. |
 | 🔍 **Qué falla, línea a línea** | Si una prueba falla, compara lo esperado con lo que muestra tu programa, resalta la diferencia y la explica («solo cambian mayúsculas», «sobra una línea», «aparece en otro orden»…). |
+| 👣 **Paso a paso** | Ejecuta el programa línea a línea con el depurador de Java: la línea resaltada en el editor, la pila de llamadas y las variables de cada método (arrays como casillas, matrices como tablas, listas, mapas y objetos), marcando las que cambian. |
+| 🌐 **Sin servidor** | La versión de GitHub Pages compila, ejecuta y corrige Java **en tu navegador** con CheerpJ: nunca se duerme y no necesita instalar nada. |
 | 🪜 **Ayuda por niveles** | Pistas → **esquema de la solución** (la estructura sin el código de cada paso, sin perder XP) → solución completa. |
 | ⏱️ **Modo examen** | Reloj de 30 a 120 minutos, sin teoría, pistas ni solución, y nota sobre 10 al terminar. |
 | 📈 **Mi progreso** | Repaso de los ejercicios que más te han costado, historial de exámenes y **copia de seguridad** del progreso para pasarlo a otro equipo. |
@@ -110,7 +113,14 @@ corrige contra pruebas visibles y ocultas. No es una simulación: es Java de ver
 
 ## 🚀 Usar la aplicación
 
-### Online, sin instalar nada
+### En el navegador, sin servidor
+
+Abre **https://marcosramooss.github.io/AprendeAProgramar/**. El código se compila y se ejecuta en tu
+propio navegador con [CheerpJ](https://cheerpj.com) (una JVM en WebAssembly), así que está siempre
+disponible. La primera ejecución tarda unos segundos mientras se descarga Java; después va fluida.
+Todo funciona igual salvo el **paso a paso**, que necesita el servidor.
+
+### Online, con servidor
 
 Abre **https://aprendeaprogramar.onrender.com**. Está en el plan gratuito de Render: si nadie la ha
 usado en un rato, la primera visita tarda cerca de un minuto en despertar (la app lo avisa).
@@ -225,6 +235,11 @@ esta API, así que en esas versiones el aislamiento recae solo en el contenedor)
 `docker-compose.yml` añade sistema de ficheros de solo lectura, `cap_drop: ALL`,
 `no-new-privileges` y límites de procesos y memoria.
 
+### Desplegar en Oracle Cloud (gratis)
+
+Con una máquina *Always Free* de Oracle Cloud y un solo script: Docker, HTTPS automático y
+actualización cada noche. Guía completa en [`deploy/oracle`](deploy/oracle/README.md).
+
 ### Desplegar en Render
 
 El repositorio incluye [`render.yaml`](render.yaml), preparado para el plan gratuito (una ejecución a
@@ -312,6 +327,7 @@ lessons:
 | `GET` | `/api/course` | Temario resumido |
 | `GET` | `/api/lessons/{id}` | Lección completa (sin tests ocultos ni soluciones) |
 | `POST` | `/api/run` | `{ code, stdin }` → compila y ejecuta |
+| `POST` | `/api/trace` | `{ code, stdin }` → ejecución paso a paso (variables y salida en cada línea) |
 | `POST` | `/api/exercises/{id}/submit` | `{ code }` → corrige con todas las pruebas |
 | `GET` | `/api/exercises/{id}/outline` | Esquema de la solución (estructura sin el código de cada paso) |
 | `GET` | `/api/exercises/{id}/solution` | Solución propuesta |

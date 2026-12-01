@@ -1,5 +1,14 @@
 import { useToasts } from '../store/toasts';
-import type { CourseOverview, ExecutionResult, LessonDetail, NotesOverview, Solution, SubmissionResult } from './types';
+import { BASE, STATIC } from '../lib/mode';
+import type {
+  CourseOverview,
+  ExecutionResult,
+  LessonDetail,
+  NotesOverview,
+  Solution,
+  SubmissionResult,
+  TraceResult,
+} from './types';
 
 export class ApiError extends Error {
   constructor(
@@ -57,13 +66,51 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   return response.json() as Promise<T>;
 }
 
-export const api = {
+/** Versión sin servidor: el temario está en ficheros JSON junto a la web. */
+function staticJson<T>(path: string): Promise<T> {
+  return request<T>(`${BASE}api/${path}.json`).catch((e) => {
+    throw e instanceof ApiError && e.status === 404 ? new ApiError('Recurso no encontrado', 404) : e;
+  });
+}
+
+const engine = () => import('../lib/browserEngine');
+
+const staticApi = {
+  course: () => staticJson<CourseOverview>('course'),
+  notes: () => staticJson<NotesOverview>('notes'),
+  lesson: (id: string) => staticJson<LessonDetail>(`lessons/${encodeURIComponent(id)}`),
+  run: async (code: string, stdin: string, exerciseId?: string) => {
+    const files = exerciseId
+      ? (await staticJson<{ files: Record<string, string> }>(`exercises/${exerciseId}/tests`)).files
+      : {};
+    return (await engine()).runInBrowser(code, stdin, files);
+  },
+  trace: async (): Promise<TraceResult> => {
+    throw new ApiError(
+      'El paso a paso necesita el servidor: úsalo en la app instalada o en la versión online con servidor.',
+      501,
+    );
+  },
+  submit: async (exerciseId: string, code: string) => {
+    const tests = await staticJson<import('../lib/browserEngine').ExerciseTests>(
+      `exercises/${encodeURIComponent(exerciseId)}/tests`,
+    );
+    return (await engine()).gradeInBrowser(tests, code);
+  },
+  solution: (exerciseId: string) => staticJson<Solution>(`exercises/${encodeURIComponent(exerciseId)}/solution`),
+  outline: (exerciseId: string) => staticJson<Solution>(`exercises/${encodeURIComponent(exerciseId)}/outline`),
+};
+
+const serverApi = {
   course: () => request<CourseOverview>('/api/course'),
   notes: () => request<NotesOverview>('/api/notes'),
   lesson: (id: string) => request<LessonDetail>(`/api/lessons/${encodeURIComponent(id)}`),
   /** Si se indica el ejercicio, el programa se ejecuta con sus ficheros de datos. */
   run: (code: string, stdin: string, exerciseId?: string) =>
     request<ExecutionResult>('/api/run', { method: 'POST', body: JSON.stringify({ code, stdin, exerciseId }) }),
+  /** Ejecución paso a paso: variables y salida en cada línea. */
+  trace: (code: string, stdin: string, exerciseId?: string) =>
+    request<TraceResult>('/api/trace', { method: 'POST', body: JSON.stringify({ code, stdin, exerciseId }) }),
   submit: (exerciseId: string, code: string) =>
     request<SubmissionResult>(`/api/exercises/${encodeURIComponent(exerciseId)}/submit`, {
       method: 'POST',
@@ -72,3 +119,5 @@ export const api = {
   solution: (exerciseId: string) => request<Solution>(`/api/exercises/${encodeURIComponent(exerciseId)}/solution`),
   outline: (exerciseId: string) => request<Solution>(`/api/exercises/${encodeURIComponent(exerciseId)}/outline`),
 };
+
+export const api = STATIC ? staticApi : serverApi;

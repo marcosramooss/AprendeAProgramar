@@ -30,3 +30,15 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
+
+## CheerpJ (versión sin servidor)
+
+La versión publicada en GitHub Pages carga [CheerpJ](https://cheerpj.com), de Leaning Technologies,
+desde su CDN para ejecutar Java en el navegador. Se usa con su licencia gratuita para proyectos
+educativos y de código abierto sin ánimo de lucro, que pide mostrar el crédito «Built with CheerpJ»
+(aparece al pie de esa versión). CheerpJ no forma parte de este repositorio.
+
+## ASM
+
+El motor del navegador (`browser-runtime/`) incluye [ASM](https://asm.ow2.io) para añadir el control
+de tiempo a los bucles. Licencia BSD de 3 cláusulas, © INRIA, France Telecom.

@@ -2,7 +2,7 @@ import { expect, type Page, test } from '@playwright/test';
 
 /** Sustituye el contenido del editor de CodeMirror como si el alumno lo pegara. */
 async function writeCode(page: Page, code: string) {
-  const editor = page.locator('.lesson-practice .cm-content');
+  const editor = page.locator('.lesson-practice .cm-content, .pg-editor .cm-content').first();
   await editor.click();
   await page.keyboard.press('ControlOrMeta+a');
   await page.evaluate((text) => document.execCommand('insertText', false, text), code);
@@ -73,4 +73,33 @@ test('copia de seguridad: exportar el progreso descarga un JSON', async ({ page 
   await page.getByRole('button', { name: 'Exportar progreso' }).click();
   const file = await download;
   expect(file.suggestedFilename()).toMatch(/^aprendeaprogramar-progreso-.*\.json$/);
+});
+
+test('paso a paso: avanza línea a línea mostrando las variables', async ({ page }) => {
+  await page.goto('/playground');
+  await writeCode(
+    page,
+    `public class Main {
+public static void main(String[] args) {
+int[] v = {3, 1, 2};
+int suma = 0;
+for (int i = 0; i < v.length; i++) {
+suma += v[i];
+}
+System.out.println("Suma: " + suma);
+}
+}
+`,
+  );
+  // Espera a que el estado del editor recoja el código antes de pedir la traza.
+  await page.waitForTimeout(300);
+  await page.getByRole('button', { name: 'Paso a paso' }).click();
+  await expect(page.locator('.step-count')).toContainText('Paso 1 de');
+  await expect(page.locator('.cm-trace-line')).toHaveCount(1);
+
+  await page.getByRole('button', { name: 'Último paso' }).click();
+  await expect(page.locator('.var-row', { hasText: 'suma' })).toContainText('6');
+  await expect(page.locator('.var-cells')).toContainText('3');
+  await page.getByRole('button', { name: 'Paso anterior' }).click();
+  await expect(page.locator('.step-output')).toBeVisible();
 });

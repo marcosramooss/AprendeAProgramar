@@ -1,0 +1,58 @@
+name: Web sin servidor (GitHub Pages)
+
+# Publica en GitHub Pages la versión que compila y ejecuta Java en el navegador (CheerpJ).
+# Requisito único: Settings → Pages → Source: «GitHub Actions».
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Compilar la app
+        working-directory: backend
+        run: chmod +x mvnw && ./mvnw -B -Papp -DskipTests package
+      - name: Generar la web estática
+        run: |
+          (cd frontend && npm ci)
+          chmod +x scripts/build-static.sh browser-runtime/build.sh
+          scripts/build-static.sh "/${{ github.event.repository.name }}/"
+      - name: Probarla en un navegador
+        run: |
+          mkdir -p /tmp/pages && cp -r site /tmp/pages/${{ github.event.repository.name }}
+          node e2e/serve-static.mjs /tmp/pages 8098 &
+          cd e2e && npm ci && npx playwright install --with-deps chromium
+          STATIC_URL="http://127.0.0.1:8098/${{ github.event.repository.name }}/" npx playwright test -c playwright.static.config.ts
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

@@ -13,6 +13,7 @@ import {
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { useEffect } from 'react';
 import { computeStreak } from '../lib/gamification';
+import { STATIC } from '../lib/mode';
 import { useProgress } from '../store/progress';
 import { useTheme } from '../store/theme';
 import { Toasts } from './Toasts';
@@ -89,6 +90,15 @@ export function Layout() {
       <main id="main">
         <Outlet />
       </main>
+      {STATIC && (
+        <footer className="static-credit">
+          Versión sin servidor: tu código se compila y se ejecuta en tu navegador. Built with{' '}
+          <a href="https://cheerpj.com" target="_blank" rel="noreferrer">
+            CheerpJ
+          </a>
+          .
+        </footer>
+      )}
       <Toasts />
     </>
   );

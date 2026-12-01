@@ -29,4 +29,12 @@ public class ExecutionController {
                 : repository.exercise(request.exerciseId()).map(ref -> ref.exercise().files()).orElse(Map.of());
         return runner.compileAndRun(request.code(), request.stdin(), files);
     }
+
+    /** Ejecución paso a paso: variables y salida en cada línea. */
+    @PostMapping("/trace")
+    public TraceResult trace(@Valid @RequestBody RunRequest request) {
+        Map<String, String> files = request.exerciseId() == null ? Map.of()
+                : repository.exercise(request.exerciseId()).map(ref -> ref.exercise().files()).orElse(Map.of());
+        return runner.compileAndTrace(request.code(), request.stdin(), files);
+    }
 }

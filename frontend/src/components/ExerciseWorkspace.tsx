@@ -1,16 +1,29 @@
 import { useMutation } from '@tanstack/react-query';
 import type { ReactCodeMirrorRef } from '@uiw/react-codemirror';
 import clsx from 'clsx';
-import { CheckCircle2, Eye, Lightbulb, ListTree, Loader2, Play, RotateCcw, Send, Sparkles } from 'lucide-react';
+import {
+  CheckCircle2,
+  Eye,
+  Footprints,
+  Lightbulb,
+  ListTree,
+  Loader2,
+  Play,
+  RotateCcw,
+  Send,
+  Sparkles,
+} from 'lucide-react';
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { api, ApiError } from '../api/client';
-import type { ExecutionResult, ExerciseView, SubmissionResult } from '../api/types';
+import type { ExecutionResult, ExerciseView, SubmissionResult, TraceResult } from '../api/types';
 import { useExam } from '../store/exam';
 import { useProgress } from '../store/progress';
 import { toastXp } from '../store/toasts';
 import { jumpToLine } from '../lib/editor';
 import { Markdown } from './Markdown';
 import { EmptyConsole, RunOutput, SubmissionOutput } from './OutputConsole';
+import { StepViewer } from './StepViewer';
+import { STATIC } from '../lib/mode';
 
 const CodeEditor = lazy(() => import('./CodeEditor').then((m) => ({ default: m.CodeEditor })));
 
@@ -24,7 +37,11 @@ const FALLBACK = `public class Main {
 }
 `;
 
-type Output = { kind: 'run'; data: ExecutionResult } | { kind: 'submit'; data: SubmissionResult } | null;
+type Output =
+  | { kind: 'run'; data: ExecutionResult }
+  | { kind: 'submit'; data: SubmissionResult }
+  | { kind: 'trace'; data: TraceResult }
+  | null;
 
 /** Motivo resumido del fallo de una entrega, para el repaso de errores. */
 function failureReason(r: SubmissionResult): string {
@@ -77,9 +94,13 @@ export function ExerciseWorkspace({ exercise, examMode = false }: { exercise: Ex
     setConfirmSolution(false);
   }, [exercise.id]);
 
+  const [traceStep, setTraceStep] = useState(0);
+
   const updateCode = (value: string) => {
     setCode(value);
     saveCode(codeKey, value);
+    // Si cambia el código, el paso a paso ya no corresponde a lo que se ve.
+    setOutput((o) => (o?.kind === 'trace' ? null : o));
   };
 
   const showConsole = () => {
@@ -94,6 +115,18 @@ export function ExerciseWorkspace({ exercise, examMode = false }: { exercise: Ex
     onSuccess: (data) => {
       touch();
       setOutput({ kind: 'run', data });
+      showConsole();
+    },
+    onError: (e) => setError(e instanceof ApiError ? e.message : 'Error inesperado'),
+  });
+
+  const trace = useMutation({
+    mutationFn: () => api.trace(code, stdin, exercise.files?.length ? exercise.id : undefined),
+    onMutate: () => setError(null),
+    onSuccess: (data) => {
+      touch();
+      setTraceStep(0);
+      setOutput({ kind: 'trace', data });
       showConsole();
     },
     onError: (e) => setError(e instanceof ApiError ? e.message : 'Error inesperado'),
@@ -119,8 +152,10 @@ export function ExerciseWorkspace({ exercise, examMode = false }: { exercise: Ex
     onError: (e) => setError(e instanceof ApiError ? e.message : 'Error inesperado'),
   });
 
-  const busy = run.isPending || submit.isPending;
+  const busy = run.isPending || submit.isPending || trace.isPending;
   const doRun = () => !busy && run.mutate();
+  const doTrace = () => !busy && trace.mutate();
+  const traced = output?.kind === 'trace' ? output.data.steps[traceStep] : undefined;
   const doSubmit = () => !busy && submit.mutate();
 
   const revealSolution = async () => {
@@ -323,6 +358,8 @@ export function ExerciseWorkspace({ exercise, examMode = false }: { exercise: Ex
               onSubmit={doSubmit}
               ariaLabel={`Código del ejercicio ${exercise.title}`}
               editorRef={editorRef}
+              traceLine={traced?.line ?? null}
+              traceError={!!traced?.exception}
             />
           </Suspense>
         </div>
@@ -345,6 +382,17 @@ export function ExerciseWorkspace({ exercise, examMode = false }: { exercise: Ex
               <kbd>Ctrl</kbd> + <kbd>Espacio</kbd> autocompletar
             </span>
           </span>
+          {!STATIC && (
+            <button
+              className="btn btn-ghost"
+              onClick={doTrace}
+              disabled={busy}
+              title="Ejecuta línea a línea y muestra cómo cambian las variables"
+            >
+              {trace.isPending ? <Loader2 size={16} className="spin" /> : <Footprints size={16} />}
+              Paso a paso
+            </button>
+          )}
           <button className="btn" onClick={doRun} disabled={busy}>
             {run.isPending ? <Loader2 size={16} className="spin" /> : <Play size={16} />}
             Ejecutar
@@ -358,10 +406,21 @@ export function ExerciseWorkspace({ exercise, examMode = false }: { exercise: Ex
 
       <div className="console" ref={consoleRef} aria-live="polite">
         <div className="console-head">
-          <span>{output?.kind === 'submit' ? 'Resultado de la corrección' : 'Consola'}</span>
+          <span>
+            {output?.kind === 'submit'
+              ? 'Resultado de la corrección'
+              : output?.kind === 'trace'
+                ? 'Paso a paso'
+                : 'Consola'}
+          </span>
           {busy && (
             <span className="muted small">
-              <Loader2 size={13} className="spin" /> {submit.isPending ? 'Corrigiendo…' : 'Compilando y ejecutando…'}
+              <Loader2 size={13} className="spin" />{' '}
+              {submit.isPending
+                ? 'Corrigiendo…'
+                : trace.isPending
+                  ? 'Ejecutando paso a paso…'
+                  : 'Compilando y ejecutando…'}
             </span>
           )}
         </div>
@@ -370,6 +429,15 @@ export function ExerciseWorkspace({ exercise, examMode = false }: { exercise: Ex
           {!error && !output && <EmptyConsole />}
           {!error && output?.kind === 'run' && (
             <RunOutput result={output.data} onJump={(l) => jumpToLine(editorRef.current, l)} />
+          )}
+          {!error && output?.kind === 'trace' && (
+            <StepViewer
+              result={output.data}
+              step={traceStep}
+              onStep={setTraceStep}
+              onClose={() => setOutput(null)}
+              onJump={(l) => jumpToLine(editorRef.current, l)}
+            />
           )}
           {!error && output?.kind === 'submit' && (
             <SubmissionOutput result={output.data} onJump={(l) => jumpToLine(editorRef.current, l)} />

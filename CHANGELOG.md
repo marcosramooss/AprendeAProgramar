@@ -3,6 +3,22 @@
 Todas las novedades de cada versión de AprendeAProgramar. Cada sección se publica también como notas de la
 [Release](https://github.com/marcosramooss/AprendeAProgramar/releases) correspondiente.
 
+## [1.3.0]
+
+### Novedades
+
+- **Paso a paso.** Nuevo botón en los ejercicios y en el Playground: ejecuta el programa línea a línea
+  con el depurador de Java y muestra la línea que se va a ejecutar, la pila de llamadas, las variables
+  de cada método (resaltando las que cambian), arrays como casillas, matrices como tablas, `ArrayList`,
+  `HashMap`, objetos de tus clases y la salida hasta ese momento. Se avanza con los botones, la barra o
+  las flechas del teclado, o en reproducción automática.
+- **Versión sin servidor en GitHub Pages.** La web compila, ejecuta y corrige Java **en tu navegador**
+  con [CheerpJ](https://cheerpj.com) (una JVM en WebAssembly): mismas pistas de error, misma corrección,
+  entrada por teclado, `Lecturas`, ficheros de datos y control de bucles infinitos. No necesita
+  servidor y no se duerme nunca. El paso a paso sigue necesitando el servidor.
+- **Despliegue en Oracle Cloud (Always Free)** con un solo script: Docker, HTTPS automático con Caddy y
+  actualización cada noche. Guía paso a paso en [`deploy/oracle`](deploy/oracle/README.md).
+
 ## [1.2.0]
 
 ### Novedades
@@ -37,6 +53,7 @@ Todas las novedades de cada versión de AprendeAProgramar. Cada sección se publ
 Primera versión publicada: temario de 15 módulos, corrección automática, autocompletado al estilo de Eclipse,
 apuntes, playground e instaladores con Java incluido para Windows, macOS y Linux.
 
+[1.3.0]: https://github.com/marcosramooss/AprendeAProgramar/releases/tag/v1.3.0
 [1.2.0]: https://github.com/marcosramooss/AprendeAProgramar/releases/tag/v1.2.0
 [1.1.0]: https://github.com/marcosramooss/AprendeAProgramar/releases/tag/v1.1.0
 [1.0.0]: https://github.com/marcosramooss/AprendeAProgramar/releases/tag/v1.0.0

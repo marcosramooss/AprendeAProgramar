@@ -158,9 +158,33 @@ public class JavaCodeRunner {
             return execute(this, stdin == null ? "" : stdin, files == null ? Map.of() : files);
         }
 
+        /**
+         * Ejecuta el programa paso a paso bajo el depurador y devuelve, para cada línea
+         * ejecutada, las variables y la salida mostrada hasta ese momento.
+         */
+        public TraceResult trace(String stdin, Map<String, String> files) {
+            if (!success()) {
+                return TraceResult.compileError(diagnostics);
+            }
+            String input = stdin == null ? "" : stdin;
+            Map<String, String> data = files == null ? Map.of() : files;
+            return withSlot(() -> {
+                Path runDir = prepareRunDir(this, data);
+                return new ProgramTracer(props, diagnostics, mainClass,
+                        extra -> buildCommand(this, runDir, extra)).trace(input);
+            });
+        }
+
         @Override
         public void close() {
             deleteRecursively(workDir);
+        }
+    }
+
+    /** Compila y ejecuta paso a paso. */
+    public TraceResult compileAndTrace(String source, String stdin, Map<String, String> files) {
+        try (CompiledProgram program = compile(source)) {
+            return program.trace(stdin, files);
         }
     }
 
@@ -289,6 +313,11 @@ public class JavaCodeRunner {
     }
 
     private ExecutionResult execute(CompiledProgram program, String stdin, Map<String, String> files) {
+        return withSlot(() -> doExecute(program, stdin, prepareRunDir(program, files)));
+    }
+
+    /** Ejecuta la tarea cuando hay un hueco libre (se limitan las JVM simultáneas). */
+    private <T> T withSlot(java.util.function.Supplier<T> task) {
         boolean acquired;
         try {
             acquired = slots.tryAcquire(props.queueTimeout().toMillis(), TimeUnit.MILLISECONDS);
@@ -300,7 +329,7 @@ public class JavaCodeRunner {
             throw new ExecutionBusyException();
         }
         try {
-            return doExecute(program, stdin, prepareRunDir(program, files));
+            return task.get();
         } finally {
             slots.release();
         }
@@ -372,7 +401,8 @@ public class JavaCodeRunner {
                 .collect(java.util.stream.Collectors.joining("\n"));
     }
 
-    private ExecutionResult doExecute(CompiledProgram program, String stdin, Path runDir) {
+    /** Orden para arrancar la JVM del alumno; {@code extraJvmArgs} va antes del classpath. */
+    private ProcessBuilder buildCommand(CompiledProgram program, Path runDir, List<String> extraJvmArgs) {
         List<String> cmd = new ArrayList<>(List.of(
                 javaBinary.toString(),
                 "-Xmx" + props.maxMemoryMb() + "m",
@@ -390,6 +420,7 @@ public class JavaCodeRunner {
                 "-cp", program.classesDir + java.io.File.pathSeparator + launcherDir,
                 LAUNCHER,
                 program.mainClass));
+        cmd.addAll(cmd.indexOf("-cp"), extraJvmArgs);
         if (SANDBOX) {
             try {
                 Path policy = writePolicy(program, runDir);
@@ -403,6 +434,15 @@ public class JavaCodeRunner {
         pb.environment().clear();
         pb.environment().put("LANG", "C.UTF-8");
         pb.environment().put("PATH", "/usr/bin:/bin");
+        return pb;
+    }
+
+    static String cleanErr(String stderr) {
+        return cleanStderr(stderr);
+    }
+
+    private ExecutionResult doExecute(CompiledProgram program, String stdin, Path runDir) {
+        ProcessBuilder pb = buildCommand(program, runDir, List.of());
 
         long start = System.nanoTime();
         Process process;
@@ -464,7 +504,7 @@ public class JavaCodeRunner {
         return new ExecutionResult(status, program.diagnostics(), stdout, stderr, exit, ms, truncated, hint);
     }
 
-    private static final class LimitedCapture {
+    static final class LimitedCapture {
 
         private final int limit;
         private final ByteArrayOutputStream buffer = new ByteArrayOutputStream();
@@ -498,6 +538,15 @@ public class JavaCodeRunner {
         String text() {
             synchronized (buffer) {
                 return buffer.toString(StandardCharsets.UTF_8).replace("\r\n", "\n");
+            }
+        }
+
+        /** Los primeros {@code n} bytes como texto: la salida mostrada hasta un paso. */
+        String prefix(long n) {
+            synchronized (buffer) {
+                byte[] all = buffer.toByteArray();
+                int len = (int) Math.max(0, Math.min(all.length, n));
+                return new String(all, 0, len, StandardCharsets.UTF_8).replace("\r\n", "\n");
             }
         }
 

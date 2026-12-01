@@ -1,12 +1,14 @@
 import { useMutation } from '@tanstack/react-query';
 import type { ReactCodeMirrorRef } from '@uiw/react-codemirror';
-import { Loader2, Play, RotateCcw } from 'lucide-react';
+import { Footprints, Loader2, Play, RotateCcw } from 'lucide-react';
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { api, ApiError } from '../api/client';
-import type { ExecutionResult } from '../api/types';
+import type { ExecutionResult, TraceResult } from '../api/types';
 import { EmptyConsole, RunOutput } from '../components/OutputConsole';
+import { StepViewer } from '../components/StepViewer';
 import { jumpToLine } from '../lib/editor';
+import { STATIC } from '../lib/mode';
 import { useProgress } from '../store/progress';
 
 const CodeEditor = lazy(() => import('../components/CodeEditor').then((m) => ({ default: m.CodeEditor })));
@@ -146,6 +148,8 @@ export function PlaygroundPage() {
   const [code, setCode] = useState(incoming ?? saved ?? TEMPLATES.hola.code);
   const [stdin, setStdin] = useState('');
   const [result, setResult] = useState<ExecutionResult | null>(null);
+  const [traceResult, setTraceResult] = useState<TraceResult | null>(null);
+  const [traceStep, setTraceStep] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const editorRef = useRef<ReactCodeMirrorRef | null>(null);
 
@@ -163,12 +167,27 @@ export function PlaygroundPage() {
     onMutate: () => setError(null),
     onSuccess: (data) => {
       touch();
+      setTraceResult(null);
       setResult(data);
     },
     onError: (e) => setError(e instanceof ApiError ? e.message : 'Error inesperado'),
   });
 
-  const doRun = () => !run.isPending && run.mutate();
+  const trace = useMutation({
+    mutationFn: () => api.trace(code, stdin),
+    onMutate: () => setError(null),
+    onSuccess: (data) => {
+      touch();
+      setResult(null);
+      setTraceStep(0);
+      setTraceResult(data);
+    },
+    onError: (e) => setError(e instanceof ApiError ? e.message : 'Error inesperado'),
+  });
+
+  const busy = run.isPending || trace.isPending;
+  const doRun = () => !busy && run.mutate();
+  const traced = traceResult?.steps[traceStep];
 
   const loadTemplate = (key: string) => {
     const t = TEMPLATES[key];
@@ -177,6 +196,7 @@ export function PlaygroundPage() {
     setStdin(t.stdin);
     saveCode(STORAGE_KEY, t.code);
     setResult(null);
+    setTraceResult(null);
   };
 
   return (
@@ -184,7 +204,9 @@ export function PlaygroundPage() {
       <div className="pg-toolbar container-wide">
         <div>
           <h1>Playground</h1>
-          <p className="muted small">Escribe cualquier programa Java y ejecútalo. Tu código se guarda automáticamente.</p>
+          <p className="muted small">
+            Escribe cualquier programa Java y ejecútalo. Tu código se guarda automáticamente.
+          </p>
         </div>
         <div className="pg-actions">
           <label className="select">
@@ -203,7 +225,17 @@ export function PlaygroundPage() {
           <button className="btn btn-ghost btn-sm" onClick={() => loadTemplate('hola')} title="Empezar de cero">
             <RotateCcw size={14} /> Limpiar
           </button>
-          <button className="btn btn-primary" onClick={doRun} disabled={run.isPending}>
+          {!STATIC && (
+            <button
+              className="btn"
+              onClick={() => !busy && trace.mutate()}
+              disabled={busy}
+              title="Ejecuta línea a línea y muestra cómo cambian las variables"
+            >
+              {trace.isPending ? <Loader2 size={16} className="spin" /> : <Footprints size={16} />} Paso a paso
+            </button>
+          )}
+          <button className="btn btn-primary" onClick={doRun} disabled={busy}>
             {run.isPending ? <Loader2 size={16} className="spin" /> : <Play size={16} />} Ejecutar
           </button>
         </div>
@@ -216,28 +248,46 @@ export function PlaygroundPage() {
               onChange={(v) => {
                 setCode(v);
                 saveCode(STORAGE_KEY, v);
+                setTraceResult(null);
               }}
-              diagnostics={result?.diagnostics}
+              diagnostics={result?.diagnostics ?? traceResult?.diagnostics}
               onRun={doRun}
               editorRef={editorRef}
+              traceLine={traced?.line ?? null}
+              traceError={!!traced?.exception}
             />
           </Suspense>
         </div>
         <div className="pg-side">
           <label className="card stdin pg-stdin">
             <span className="io-label">Entrada (stdin) · un dato por línea</span>
-            <textarea value={stdin} onChange={(e) => setStdin(e.target.value)} rows={5} spellCheck={false} placeholder="Datos para readLine()" />
+            <textarea
+              value={stdin}
+              onChange={(e) => setStdin(e.target.value)}
+              rows={5}
+              spellCheck={false}
+              placeholder="Datos para readLine()"
+            />
           </label>
           <div className="card console">
             <div className="console-head">
-              <span>Consola</span>
+              <span>{traceResult ? 'Paso a paso' : 'Consola'}</span>
               <span className="muted small">
                 <kbd>Ctrl</kbd> + <kbd>Enter</kbd> ejecutar · <kbd>Ctrl</kbd> + <kbd>Espacio</kbd> autocompletar
               </span>
             </div>
             <div className="console-body">
               {error && <div className="callout error">{error}</div>}
-              {!error && !result && <EmptyConsole />}
+              {!error && !result && !traceResult && <EmptyConsole />}
+              {!error && traceResult && (
+                <StepViewer
+                  result={traceResult}
+                  step={traceStep}
+                  onStep={setTraceStep}
+                  onClose={() => setTraceResult(null)}
+                  onJump={(l) => jumpToLine(editorRef.current, l)}
+                />
+              )}
               {!error && result && <RunOutput result={result} onJump={(l) => jumpToLine(editorRef.current, l)} />}
             </div>
           </div>

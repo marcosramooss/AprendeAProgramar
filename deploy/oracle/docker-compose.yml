@@ -1,0 +1,47 @@
+# AprendeAProgramar en una máquina propia (pensado para Oracle Cloud Always Free, ARM o x86).
+# Caddy sirve la web con HTTPS automático (Let's Encrypt) y reenvía a la app.
+services:
+  app:
+    build:
+      context: ../..
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      JAVA_OPTS: "-XX:MaxRAMPercentage=35 -XX:+UseSerialGC"
+      # Programas de alumnos a la vez y memoria de cada uno (ajústalo a tu máquina: ver README).
+      APP_EXEC_CONCURRENCY: "${APP_EXEC_CONCURRENCY:-4}"
+      APP_EXEC_MEMORY_MB: "${APP_EXEC_MEMORY_MB:-192}"
+      APP_EXEC_TIMEOUT: "5s"
+      APP_RATE_LIMIT: "40"
+    expose:
+      - "8080"
+    mem_limit: "${APP_MEM_LIMIT:-6g}"
+    pids_limit: 1024
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      # Sin depender de curl en la imagen: basta con que el puerto responda.
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8080"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 60s
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    depends_on:
+      - app
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DOMAIN: "${DOMAIN:?Falta DOMAIN}"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  caddy_data:
+  caddy_config:

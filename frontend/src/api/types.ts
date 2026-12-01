@@ -186,3 +186,41 @@ export interface NotesOverview {
   sections: number;
   items: ModuleNotes[];
 }
+
+export interface TraceVariable {
+  name: string;
+  type: string;
+  value: string;
+  /** Arrays y listas. */
+  items?: string[] | null;
+  /** Matrices. */
+  rows?: string[][] | null;
+  /** Atributos de objetos o pares clave → valor de mapas. */
+  fields?: TraceVariable[] | null;
+}
+
+export interface TraceFrame {
+  method: string;
+  className: string;
+  line: number;
+  variables: TraceVariable[];
+}
+
+export interface TraceStep {
+  line: number;
+  frames: TraceFrame[];
+  /** Salida mostrada hasta este paso. */
+  stdout: string;
+  exception?: string | null;
+}
+
+export interface TraceResult {
+  status: ExecutionStatus;
+  diagnostics: CompilerDiagnostic[];
+  steps: TraceStep[];
+  stdout: string;
+  stderr: string;
+  truncated: boolean;
+  timeMs: number;
+  hint?: string | null;
+}

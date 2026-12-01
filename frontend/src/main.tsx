@@ -9,7 +9,8 @@ import './styles/notes.css';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { createBrowserRouter, RouterProvider } from 'react-router-dom';
+import { createBrowserRouter, createHashRouter, RouterProvider } from 'react-router-dom';
+import { STATIC } from './lib/mode';
 import { Layout } from './components/Layout';
 import { CoursePage } from './pages/CoursePage';
 import { HomePage } from './pages/HomePage';
@@ -25,7 +26,8 @@ const queryClient = new QueryClient({
   },
 });
 
-const router = createBrowserRouter([
+// En GitHub Pages no hay servidor que redirija las rutas: se usan rutas con #.
+const router = (STATIC ? createHashRouter : createBrowserRouter)([
   {
     element: <Layout />,
     children: [

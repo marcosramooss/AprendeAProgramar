@@ -9,6 +9,7 @@ import CodeMirror, { type ReactCodeMirrorRef } from '@uiw/react-codemirror';
 import { useCallback, useEffect, useMemo, useRef, type MutableRefObject } from 'react';
 import type { CompilerDiagnostic } from '../api/types';
 import { javaCompletionSource } from '../lib/javaCompletion';
+import { showTraceLine, traceLineField, traceLineTheme } from '../lib/traceLine';
 
 /** Autocompletado estilo Eclipse: miembros tras ".", Ctrl+Espacio, plantillas e imports. */
 const javaCompletion = javaLanguage.data.of({ autocomplete: javaCompletionSource });
@@ -110,9 +111,24 @@ interface Props {
   height?: string;
   ariaLabel?: string;
   editorRef?: MutableRefObject<ReactCodeMirrorRef | null>;
+  /** Línea resaltada en el modo paso a paso. */
+  traceLine?: number | null;
+  /** La línea resaltada es donde saltó una excepción. */
+  traceError?: boolean;
 }
 
-export function CodeEditor({ value, onChange, diagnostics, onRun, onSubmit, height = '100%', ariaLabel, editorRef }: Props) {
+export function CodeEditor({
+  value,
+  onChange,
+  diagnostics,
+  onRun,
+  onSubmit,
+  height = '100%',
+  ariaLabel,
+  editorRef,
+  traceLine = null,
+  traceError = false,
+}: Props) {
   const ref = useRef<ReactCodeMirrorRef | null>(null);
   const handlers = useRef({ onRun, onSubmit, onChange });
   handlers.current = { onRun, onSubmit, onChange };
@@ -124,6 +140,8 @@ export function CodeEditor({ value, onChange, diagnostics, onRun, onSubmit, heig
       java(),
       javaCompletion,
       lintGutter(),
+      traceLineField,
+      traceLineTheme,
       baseTheme,
       EditorView.lineWrapping,
       EditorView.contentAttributes.of({ 'aria-label': ariaLabel ?? 'Editor de código Java' }),
@@ -170,6 +188,11 @@ export function CodeEditor({ value, onChange, diagnostics, onRun, onSubmit, heig
       });
     view.dispatch(setDiagnostics(view.state, items));
   }, [diagnostics]);
+
+  useEffect(() => {
+    const view = ref.current?.view;
+    if (view) showTraceLine(view, traceLine, traceError);
+  }, [traceLine, traceError]);
 
   return (
     <CodeMirror
