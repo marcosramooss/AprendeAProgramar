@@ -613,3 +613,12 @@ kbd {
   color: inherit;
   text-decoration: underline;
 }
+
+.offline-banner {
+  padding: 8px 16px;
+  text-align: center;
+  font-size: 13px;
+  background: var(--warning-soft);
+  color: var(--text);
+  border-bottom: 1px solid color-mix(in srgb, var(--warning) 30%, transparent);
+}

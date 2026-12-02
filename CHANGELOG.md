@@ -3,6 +3,17 @@
 Todas las novedades de cada versión de AprendeAProgramar. Cada sección se publica también como notas de la
 [Release](https://github.com/marcosramooss/AprendeAProgramar/releases) correspondiente.
 
+## [1.4.0]
+
+### Novedades
+
+- **App instalable.** La web se puede instalar en el móvil o en el ordenador como una app más (icono propio y
+  ventana sin barra del navegador), tanto la versión con servidor como la de GitHub Pages.
+- **Teoría y apuntes sin conexión.** La primera visita guarda todo el temario; después las lecciones y los apuntes
+  se pueden leer sin Internet. Un aviso indica cuándo no hay conexión (para ejecutar código sí hace falta).
+- **Aviso claro si la red bloquea Java en el navegador.** En la versión sin servidor, si la red impide descargar
+  CheerpJ, se explica qué pasa y qué hacer (otra conexión, una VPN o la app instalada) en vez de un error genérico.
+
 ## [1.3.0]
 
 ### Novedades
@@ -53,6 +64,7 @@ Todas las novedades de cada versión de AprendeAProgramar. Cada sección se publ
 Primera versión publicada: temario de 15 módulos, corrección automática, autocompletado al estilo de Eclipse,
 apuntes, playground e instaladores con Java incluido para Windows, macOS y Linux.
 
+[1.4.0]: https://github.com/marcosramooss/AprendeAProgramar/releases/tag/v1.4.0
 [1.3.0]: https://github.com/marcosramooss/AprendeAProgramar/releases/tag/v1.3.0
 [1.2.0]: https://github.com/marcosramooss/AprendeAProgramar/releases/tag/v1.2.0
 [1.1.0]: https://github.com/marcosramooss/AprendeAProgramar/releases/tag/v1.1.0

@@ -13,7 +13,9 @@ import {
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { useEffect } from 'react';
 import { computeStreak } from '../lib/gamification';
+import { useCourse } from '../api/queries';
 import { STATIC } from '../lib/mode';
+import { precacheCourse, useOnline } from '../lib/offline';
 import { useProgress } from '../store/progress';
 import { useTheme } from '../store/theme';
 import { Toasts } from './Toasts';
@@ -24,6 +26,12 @@ export function Layout() {
   const { theme, toggle } = useTheme();
   const streak = computeStreak(activity);
   const { pathname } = useLocation();
+  const online = useOnline();
+  const { data: course } = useCourse();
+
+  useEffect(() => {
+    if (course) void precacheCourse(course);
+  }, [course]);
 
   useEffect(() => {
     if (!pathname.startsWith('/leccion/') && !pathname.startsWith('/apuntes')) window.scrollTo(0, 0);
@@ -87,6 +95,12 @@ export function Layout() {
           </div>
         </div>
       </header>
+      {!online && (
+        <div className="offline-banner" role="status">
+          Sin conexión: puedes leer la teoría y los apuntes que ya están guardados. Para ejecutar o corregir código
+          necesitas conexión.
+        </div>
+      )}
       <main id="main">
         <Outlet />
       </main>

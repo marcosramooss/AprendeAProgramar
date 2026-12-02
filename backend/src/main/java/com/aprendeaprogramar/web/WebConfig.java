@@ -3,6 +3,10 @@ package com.aprendeaprogramar.web;
 import java.io.IOException;
 
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.web.server.MimeMappings;
+import org.springframework.boot.web.server.WebServerFactoryCustomizer;
+import org.springframework.boot.web.servlet.server.ConfigurableServletWebServerFactory;
+import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.core.io.Resource;
@@ -28,6 +32,16 @@ public class WebConfig implements WebMvcConfigurer {
             @Value("${app.cors.allowed-origins:http://localhost:5173}") String[] allowedOrigins) {
         this.rateLimit = rateLimit;
         this.allowedOrigins = allowedOrigins;
+    }
+
+    /** Tipo correcto del manifiesto de la app instalable (PWA). */
+    @Bean
+    public WebServerFactoryCustomizer<ConfigurableServletWebServerFactory> webManifestMimeType() {
+        return factory -> {
+            MimeMappings mappings = new MimeMappings(MimeMappings.DEFAULT);
+            mappings.add("webmanifest", "application/manifest+json");
+            factory.setMimeMappings(mappings);
+        };
     }
 
     @Override

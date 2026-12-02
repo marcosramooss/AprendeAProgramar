@@ -103,3 +103,25 @@ System.out.println("Suma: " + suma);
   await page.getByRole('button', { name: 'Paso anterior' }).click();
   await expect(page.locator('.step-output')).toBeVisible();
 });
+
+test('app instalable: se puede leer una lección sin conexión', async ({ page, context }) => {
+  const manifest = await page.request.get('/manifest.webmanifest');
+  expect(manifest.ok()).toBeTruthy();
+  expect((await manifest.json()).short_name).toBe('AprendeAProgramar');
+
+  await page.goto('/');
+  await page.evaluate(() => navigator.serviceWorker.ready);
+  // Segunda visita ya controlada por el service worker: guarda el temario completo.
+  await page.reload();
+  await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible();
+  await page.waitForFunction(async () => {
+    const cache = await caches.open('aap-data-v1');
+    return (await cache.keys()).length > 50;
+  });
+
+  await context.setOffline(true);
+  await page.goto('/leccion/while-do-while');
+  await expect(page.locator('.offline-banner')).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await context.setOffline(false);
+});

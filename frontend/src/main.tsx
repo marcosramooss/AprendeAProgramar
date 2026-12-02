@@ -11,6 +11,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { createBrowserRouter, createHashRouter, RouterProvider } from 'react-router-dom';
 import { STATIC } from './lib/mode';
+import { registerServiceWorker } from './lib/offline';
 import { Layout } from './components/Layout';
 import { CoursePage } from './pages/CoursePage';
 import { HomePage } from './pages/HomePage';
@@ -50,3 +51,5 @@ createRoot(document.getElementById('root')!).render(
     </QueryClientProvider>
   </StrictMode>,
 );
+
+registerServiceWorker();

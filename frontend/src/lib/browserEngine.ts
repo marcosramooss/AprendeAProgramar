@@ -1,4 +1,5 @@
 import type { CompilerDiagnostic, ExecutionResult, OutputComparison, SubmissionResult, TestResult } from '../api/types';
+import { ApiError } from '../api/client';
 import { useToasts } from '../store/toasts';
 import { BASE } from './mode';
 
@@ -38,12 +39,25 @@ export interface ExerciseTests {
 
 let motor: Promise<MotorApi> | null = null;
 
+/**
+ * Mensaje cuando no se puede descargar o arrancar Java en el navegador. Lo más habitual es que
+ * la red bloquee el servidor de CheerpJ (filtros, cortafuegos o bloqueos temporales de algunas
+ * direcciones de Cloudflare por parte del operador).
+ */
+const ENGINE_UNAVAILABLE =
+  'No se ha podido cargar Java en tu navegador: tu red está bloqueando el servidor de CheerpJ ' +
+  '(cjrtnc.leaningtech.com). Prueba con otra conexión (por ejemplo, datos del móvil) o con una VPN, ' +
+  'o usa la app instalada, que no lo necesita. La teoría y los apuntes siguen funcionando.';
+
 function loadScript(src: string): Promise<void> {
   return new Promise((resolve, reject) => {
     const s = document.createElement('script');
     s.src = src;
     s.onload = () => resolve();
-    s.onerror = () => reject(new Error('No se ha podido descargar CheerpJ. Comprueba tu conexión.'));
+    s.onerror = () => {
+      s.remove();
+      reject(new Error('No se ha podido descargar CheerpJ'));
+    };
     document.head.appendChild(s);
   });
 }
@@ -65,7 +79,8 @@ function getMotor(): Promise<MotorApi> {
       return await lib.aap.browser.Motor;
     })().catch((e) => {
       motor = null;
-      throw e;
+      console.error('CheerpJ no disponible', e);
+      throw new ApiError(ENGINE_UNAVAILABLE, 0);
     });
   }
   return motor;
@@ -74,7 +89,13 @@ function getMotor(): Promise<MotorApi> {
 /** El motor guarda el programa compilado: las llamadas van de una en una. */
 let queue: Promise<unknown> = Promise.resolve();
 function serial<T>(task: () => Promise<T>): Promise<T> {
-  const next = queue.then(task, task);
+  const guarded = () =>
+    task().catch((e: unknown) => {
+      if (e instanceof ApiError) throw e;
+      console.error('Error del motor de Java del navegador', e);
+      throw new ApiError('Java se ha detenido en el navegador. Recarga la página y vuelve a intentarlo.', 0);
+    });
+  const next = queue.then(guarded, guarded);
   queue = next.catch(() => undefined);
   return next;
 }

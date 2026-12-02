@@ -54,3 +54,26 @@ System.out.println("Doble: " + (n * 2));
   await page.getByRole('button', { name: 'Ejecutar' }).click();
   await expect(page.getByText('Tiempo excedido')).toBeVisible();
 });
+
+test('sin servidor: instalable y con las lecciones disponibles sin conexión', async ({ page, context }) => {
+  await page.goto('./');
+  await page.evaluate(() => navigator.serviceWorker.ready);
+  await page.reload();
+  await page.waitForFunction(async () => {
+    const cache = await caches.open('aap-data-v1');
+    return (await cache.keys()).length > 50;
+  });
+  await context.setOffline(true);
+  await page.goto('#/leccion/while-do-while');
+  await page.reload();
+  await expect(page.locator('.offline-banner')).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await context.setOffline(false);
+});
+
+test('sin servidor: si la red bloquea CheerpJ, lo explica en vez de un error genérico', async ({ page }) => {
+  await page.route('https://cjrtnc.leaningtech.com/**', (route) => route.abort('failed'));
+  await page.goto('#/playground');
+  await page.getByRole('button', { name: 'Ejecutar' }).click();
+  await expect(page.locator('.callout.error')).toContainText('tu red está bloqueando el servidor de CheerpJ');
+});

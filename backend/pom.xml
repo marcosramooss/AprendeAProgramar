@@ -13,7 +13,7 @@
 
     <groupId>com.aprendeaprogramar</groupId>
     <artifactId>aprendeaprogramar</artifactId>
-    <version>1.3.0</version>
+    <version>1.4.0</version>
     <name>AprendeAProgramar</name>
     <description>Plataforma para aprender Java con ejecución real de código</description>
     <url>https://github.com/marcosramooss/AprendeAProgramar</url>

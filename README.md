@@ -66,6 +66,7 @@ corrige contra pruebas visibles y ocultas. No es una simulación: es Java de ver
 | ✅ **Corrección flexible** | Ignora los mensajes con los que se piden datos, las mayúsculas, las tildes y la coma/punto decimal. |
 | 🔍 **Qué falla, línea a línea** | Si una prueba falla, compara lo esperado con lo que muestra tu programa, resalta la diferencia y la explica («solo cambian mayúsculas», «sobra una línea», «aparece en otro orden»…). |
 | 👣 **Paso a paso** | Ejecuta el programa línea a línea con el depurador de Java: la línea resaltada en el editor, la pila de llamadas y las variables de cada método (arrays como casillas, matrices como tablas, listas, mapas y objetos), marcando las que cambian. |
+| 📱 **Instalable y sin conexión** | Se instala como una app en el móvil o el ordenador, y la teoría y los apuntes se pueden leer sin Internet. |
 | 🌐 **Sin servidor** | La versión de GitHub Pages compila, ejecuta y corrige Java **en tu navegador** con CheerpJ: nunca se duerme y no necesita instalar nada. |
 | 🪜 **Ayuda por niveles** | Pistas → **esquema de la solución** (la estructura sin el código de cada paso, sin perder XP) → solución completa. |
 | ⏱️ **Modo examen** | Reloj de 30 a 120 minutos, sin teoría, pistas ni solución, y nota sobre 10 al terminar. |
