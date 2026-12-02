@@ -501,7 +501,7 @@ export function findDeclarations(code: string): Declaration[] {
     out.push({ name, type, pos: match.index ?? 0 });
   }
   // declaraciones múltiples: "int a = 1, b, c;"
-  const multi = /(?<![\w$.])([A-Za-z_$][\w$<>\[\], ]*?)\s+[A-Za-z_$][\w$]*\s*(?:=[^;,()]*)?((?:,\s*[A-Za-z_$][\w$]*\s*(?:=[^;,()]*)?)+);/g;
+  const multi = /(?<![\w$.])([A-Za-z_$][\w$<>[\], ]*?)\s+[A-Za-z_$][\w$]*\s*(?:=[^;,()]*)?((?:,\s*[A-Za-z_$][\w$]*\s*(?:=[^;,()]*)?)+);/g;
   for (const match of clean.matchAll(multi)) {
     const type = match[1].replace(/\s+/g, '');
     const validType = /^[A-Za-z_$][\w$]*(<.*>)?(\[\])*$/.test(type);
@@ -542,14 +542,14 @@ export function findClasses(code: string): ClassInfo[] {
       level1 += i > open && depth === 1 && ch !== '}' ? ch : ch === '\n' ? '\n' : ' ';
     }
     const members: Member[] = [];
-    const methodRe = /((?:(?:public|private|protected|static|final|abstract|synchronized)\s+)*)([A-Za-z_$][\w$<>\[\], ]*?)\s+([A-Za-z_$][\w$]*)\s*\(([^)]*)\)/g;
+    const methodRe = /((?:(?:public|private|protected|static|final|abstract|synchronized)\s+)*)([A-Za-z_$][\w$<>[\], ]*?)\s+([A-Za-z_$][\w$]*)\s*\(([^)]*)\)/g;
     for (const mm of level1.matchAll(methodRe)) {
       const type = mm[2].replace(/\s+/g, '');
       // los constructores ("public Punto(...)") no son métodos que se puedan llamar con "."
       if (NOT_TYPES.has(type) || MODIFIERS.has(type) || KEYWORD_SET.has(mm[3]) || mm[3] === match[1]) continue;
       members.push(m(mm[3], mm[4].trim().replace(/\s+/g, ' '), type, undefined, { isStatic: /\bstatic\b/.test(mm[1]) }));
     }
-    const fieldRe = /((?:(?:public|private|protected|static|final)\s+)*)([A-Za-z_$][\w$<>\[\], ]*?)\s+([A-Za-z_$][\w$]*)\s*(?=[=;])/g;
+    const fieldRe = /((?:(?:public|private|protected|static|final)\s+)*)([A-Za-z_$][\w$<>[\], ]*?)\s+([A-Za-z_$][\w$]*)\s*(?=[=;])/g;
     for (const fm of level1.matchAll(fieldRe)) {
       const type = fm[2].replace(/\s+/g, '');
       if (NOT_TYPES.has(type) || KEYWORD_SET.has(fm[3])) continue;
@@ -566,7 +566,7 @@ export function baseType(type: string): string {
 }
 
 function isArray(type: string): boolean {
-  return /\[\]$/.test(type.replace(/\s+/g, ''));
+  return type.replace(/\s+/g, '').endsWith('[]');
 }
 
 export interface Resolved {

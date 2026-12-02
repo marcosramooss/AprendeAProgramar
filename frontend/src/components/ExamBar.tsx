@@ -65,7 +65,7 @@ export function ExamBar({ lesson }: { lesson: LessonDetail }) {
   const exam = useExam((s) => s.active);
   const finish = useExam((s) => s.finish);
   const saveExam = useProgress((s) => s.saveExam);
-  const [now, setNow] = useState(Date.now());
+  const [now, setNow] = useState(() => Date.now());
 
   useEffect(() => {
     const id = window.setInterval(() => setNow(Date.now()), 1000);

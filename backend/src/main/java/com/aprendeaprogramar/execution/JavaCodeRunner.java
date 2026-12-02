@@ -84,7 +84,7 @@ public class JavaCodeRunner {
             Path dir = Files.createTempDirectory("aap-lanzador-");
             Path src = dir.resolve("src").resolve("Lanzador.java");
             Path out = dir.resolve("classes");
-            Files.createDirectories(src.getParent());
+            Files.createDirectories(Objects.requireNonNull(src.getParent()));
             Files.createDirectories(out);
             Files.writeString(src, loadResource("/runtime/Lanzador.java"), StandardCharsets.UTF_8);
             DiagnosticCollector<JavaFileObject> collector = new DiagnosticCollector<>();
@@ -214,7 +214,7 @@ public class JavaCodeRunner {
         try {
             SourceAnalyzer.SourceInfo info = SourceAnalyzer.analyze(source);
             Path sourceFile = srcDir.resolve(info.relativePath());
-            Files.createDirectories(sourceFile.getParent());
+            Files.createDirectories(Objects.requireNonNull(sourceFile.getParent()));
             Files.createDirectories(classesDir);
             Files.writeString(sourceFile, source, StandardCharsets.UTF_8);
 
@@ -453,8 +453,10 @@ public class JavaCodeRunner {
         }
         LimitedCapture out = new LimitedCapture(props.maxOutputBytes());
         LimitedCapture err = new LimitedCapture(props.maxOutputBytes());
-        CompletableFuture<Void> outTask = CompletableFuture.runAsync(() -> out.drain(process.getInputStream()), Thread::startVirtualThread);
-        CompletableFuture<Void> errTask = CompletableFuture.runAsync(() -> err.drain(process.getErrorStream()), Thread::startVirtualThread);
+        CompletableFuture<Void> outTask = CompletableFuture.runAsync(() -> out.drain(process.getInputStream()),
+                Thread::startVirtualThread);
+        CompletableFuture<Void> errTask = CompletableFuture.runAsync(() -> err.drain(process.getErrorStream()),
+                Thread::startVirtualThread);
         Thread.startVirtualThread(() -> {
             try (OutputStream in = process.getOutputStream()) {
                 in.write(stdin.getBytes(StandardCharsets.UTF_8));

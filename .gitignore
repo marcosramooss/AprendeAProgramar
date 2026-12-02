@@ -26,3 +26,4 @@ Thumbs.db
 site/
 browser-runtime/build/
 deploy/oracle/.env
+frontend/coverage/

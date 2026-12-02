@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Avisos de SpotBugs que no aplican a este proyecto. -->
+<FindBugsFilter>
+    <!-- Los records y los beans de Spring exponen sus colecciones a propósito (son inmutables o de solo lectura). -->
+    <Match>
+        <Bug pattern="EI_EXPOSE_REP,EI_EXPOSE_REP2"/>
+    </Match>
+    <!-- Ejecutar la JVM del alumno es justo lo que hace la aplicación. -->
+    <Match>
+        <Bug pattern="COMMAND_INJECTION,PATH_TRAVERSAL_IN"/>
+    </Match>
+    <!-- Beans de Spring: si fallan al construirse la aplicación no arranca; no hay ataque por finalizador. -->
+    <Match>
+        <Bug pattern="CT_CONSTRUCTOR_THROW"/>
+    </Match>
+    <!-- La exportación estática es un comando: termina la JVM al acabar a propósito. -->
+    <Match>
+        <Class name="com.aprendeaprogramar.export.StaticExporter"/>
+        <Bug pattern="DM_EXIT"/>
+    </Match>
+    <!-- El fichero de política de seguridad de Java usa 
+, no el salto de línea del sistema. -->
+    <Match>
+        <Class name="com.aprendeaprogramar.execution.JavaCodeRunner"/>
+        <Method name="writePolicy"/>
+        <Bug pattern="VA_FORMAT_STRING_USES_NEWLINE"/>
+    </Match>
+</FindBugsFilter>

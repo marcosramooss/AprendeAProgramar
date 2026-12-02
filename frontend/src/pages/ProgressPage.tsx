@@ -2,6 +2,7 @@ import { AlertCircle, Download, Eye, GraduationCap, RotateCcw, Upload } from 'lu
 import { useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useCourse } from '../api/queries';
+import { StatsSection } from '../components/StatsSection';
 import type { CourseOverview } from '../api/types';
 import { EXPORT_FORMAT, PROGRESS_KEYS, useProgress } from '../store/progress';
 
@@ -114,11 +115,13 @@ export function ProgressPage() {
       <div className="container narrow">
         <header className="page-head">
           <span className="eyebrow">Mi progreso</span>
-          <h1>Repaso y copia de seguridad</h1>
+          <h1>Tu progreso</h1>
           <p className="muted">
             {progress.xp} XP · {lessonsCount} lecciones completadas · {solvedCount} ejercicios resueltos.
           </p>
         </header>
+
+        {course && <StatsSection course={course} />}
 
         <section className="card progress-section">
           <h2>

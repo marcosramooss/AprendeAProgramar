@@ -1233,7 +1233,7 @@
 .step-controls .icon-btn.primary {
   background: var(--accent);
   border-color: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
 }
 
 .step-count {

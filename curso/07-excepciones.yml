@@ -299,6 +299,67 @@ lessons:
             expected: La posición -1 no existe en la palabra
             hidden: true
 
+      - id: excepciones-6
+        title: División segura
+        difficulty: facil
+        statement: |
+          Pide dos números enteros y muestra la división entera: `Resultado: 10 / 3 = 3`.
+
+          El programa no debe terminar con un error:
+
+          - Si alguno no es un número entero, muestra `Error: debes introducir números enteros`.
+          - Si el divisor es 0, muestra `Error: no se puede dividir entre cero`.
+        starterCode: |
+          package Excepciones;
+
+          import java.io.*;
+
+          public class Ejercicio6 {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+
+              }
+          }
+        solution: |
+          package Excepciones;
+
+          import java.io.*;
+
+          public class Ejercicio6 {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+                  try {
+                      System.out.print("Introduce el dividendo: ");
+                      int a = Integer.parseInt(leer.readLine());
+                      System.out.print("Introduce el divisor: ");
+                      int b = Integer.parseInt(leer.readLine());
+                      int resultado = a / b;
+                      System.out.println("Resultado: " + a + " / " + b + " = " + resultado);
+                  } catch (NumberFormatException e) {
+                      System.out.println("Error: debes introducir números enteros");
+                  } catch (ArithmeticException e) {
+                      System.out.println("Error: no se puede dividir entre cero");
+                  }
+              }
+          }
+        hints:
+          - "`Integer.parseInt` lanza `NumberFormatException` si el texto no es un número."
+          - Dividir un `int` entre 0 lanza `ArithmeticException`. Pon un `catch` para cada una.
+        tests:
+          - name: División normal
+            input: "10\n3\n"
+            expected: "Resultado: 10 / 3 = 3"
+          - name: Divisor cero
+            input: "8\n0\n"
+            expected: "Error: no se puede dividir entre cero"
+          - name: No es un número
+            input: "hola\n2\n"
+            expected: "Error: debes introducir números enteros"
+            hidden: true
+
+
   - id: finally-throw
     title: finally, throw y throws
     summary: Código que se ejecuta siempre, lanzar excepciones y propagarlas.
@@ -843,4 +904,78 @@ lessons:
               Contraseña no válida: Debe tener al menos una minúscula
               Contraseña no válida: Debe tener al menos un número
               Contraseña aceptada
+            hidden: true
+
+      - id: excepciones-7
+        title: Edad válida
+        difficulty: media
+        statement: |
+          Crea la excepción propia `EdadInvalidaException` (hereda de `Exception`) y un método
+          `static void comprobarEdad(int edad) throws EdadInvalidaException` que la lance con el mensaje
+          `La edad X no es válida` cuando la edad sea menor que 0 o mayor que 120.
+
+          En el `main`, pide la edad hasta que sea válida. Cada vez que no lo sea, muestra el mensaje de la
+          excepción. Al final muestra `Edad registrada: X`.
+        starterCode: |
+          package Excepciones;
+
+          import java.io.*;
+
+          public class Ejercicio7 {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+
+              }
+          }
+        solution: |
+          package Excepciones;
+
+          import java.io.*;
+
+          public class Ejercicio7 {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+                  boolean valida = false;
+                  int edad = 0;
+                  while (!valida) {
+                      System.out.print("Introduce tu edad: ");
+                      edad = Integer.parseInt(leer.readLine());
+                      try {
+                          comprobarEdad(edad);
+                          valida = true;
+                      } catch (EdadInvalidaException e) {
+                          System.out.println(e.getMessage());
+                      }
+                  }
+                  System.out.println("Edad registrada: " + edad);
+              }
+
+              static void comprobarEdad(int edad) throws EdadInvalidaException {
+                  if (edad < 0 || edad > 120) {
+                      throw new EdadInvalidaException("La edad " + edad + " no es válida");
+                  }
+              }
+          }
+
+          class EdadInvalidaException extends Exception {
+
+              public EdadInvalidaException(String mensaje) {
+                  super(mensaje);
+              }
+          }
+        hints:
+          - El constructor de la excepción solo tiene que llamar a `super(mensaje)`.
+          - Usa un `boolean` que pase a `true` cuando `comprobarEdad` no lance la excepción.
+        tests:
+          - name: Dos errores y una válida
+            input: "150\n-3\n25\n"
+            expected: |
+              La edad 150 no es válida
+              La edad -3 no es válida
+              Edad registrada: 25
+          - name: Límites válidos
+            input: "120\n"
+            expected: "Edad registrada: 120"
             hidden: true

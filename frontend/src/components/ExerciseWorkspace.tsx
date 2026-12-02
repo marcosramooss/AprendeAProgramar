@@ -68,6 +68,7 @@ export function ExerciseWorkspace({ exercise, examMode = false }: { exercise: Ex
   const markSolved = useProgress((s) => s.markSolved);
   const markSolutionViewed = useProgress((s) => s.markSolutionViewed);
   const registerFailure = useProgress((s) => s.registerFailure);
+  const completeDaily = useProgress((s) => s.completeDaily);
   const markExamPassed = useExam((s) => s.markPassed);
   const touch = useProgress((s) => s.touch);
 
@@ -143,6 +144,7 @@ export function ExerciseWorkspace({ exercise, examMode = false }: { exercise: Ex
       if (data.passed) {
         const gained = markSolved(exercise.id, data.xp);
         toastXp(gained, `Ejercicio «${exercise.title}» superado`);
+        toastXp(completeDaily(exercise.id), '¡Reto del día superado!');
         if (examMode) markExamPassed(exercise.id);
       } else {
         registerFailure(exercise.id, failureReason(data));

@@ -57,8 +57,11 @@ public final class SourceAnalyzer {
         int depth = 0;
         for (int i = 0; i < end; i++) {
             char c = code.charAt(i);
-            if (c == '{') depth++;
-            else if (c == '}') depth--;
+            if (c == '{') {
+                depth++;
+            } else if (c == '}') {
+                depth--;
+            }
         }
         return depth;
     }

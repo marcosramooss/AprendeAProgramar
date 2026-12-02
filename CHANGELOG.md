@@ -3,6 +3,26 @@
 Todas las novedades de cada versión de AprendeAProgramar. Cada sección se publica también como notas de la
 [Release](https://github.com/marcosramooss/AprendeAProgramar/releases) correspondiente.
 
+## [1.5.0]
+
+### Novedades
+
+- **Reto del día.** Cada día, un ejercicio pendiente distinto en el inicio, con +25 XP extra si se supera ese día.
+- **Estadísticas** en «Progreso»: ejercicios resueltos por semana, avance por módulo, días de práctica y cifras
+  clave (resueltos a la primera, intentos por ejercicio, test acertados a la primera).
+- **12 ejercicios nuevos** en las unidades con menos práctica: excepciones, arrays y matrices, POO, herencia e
+  interfaces, colecciones y ficheros (129 en total).
+
+### Calidad
+
+- **Accesibilidad WCAG 2.1 AA** comprobada con axe en las páginas principales, en tema claro y oscuro: mejor
+  contraste de textos secundarios, comentarios de código, botones y etiquetas de dificultad; bloques de código
+  accesibles con teclado.
+- **Cobertura de pruebas** con mínimo exigido en la CI (JaCoCo en el backend y Vitest en la web).
+- **Análisis estático**: Checkstyle y SpotBugs en Java, oxlint en la web.
+- **Temario fuera del código**, en la carpeta `curso/`, con guía de formato y validación propia en la CI.
+- **Documento de arquitectura** con diagramas y decisiones de diseño: `docs/ARQUITECTURA.md`.
+
 ## [1.4.0]
 
 ### Novedades
@@ -64,6 +84,7 @@ Todas las novedades de cada versión de AprendeAProgramar. Cada sección se publ
 Primera versión publicada: temario de 15 módulos, corrección automática, autocompletado al estilo de Eclipse,
 apuntes, playground e instaladores con Java incluido para Windows, macOS y Linux.
 
+[1.5.0]: https://github.com/marcosramooss/AprendeAProgramar/releases/tag/v1.5.0
 [1.4.0]: https://github.com/marcosramooss/AprendeAProgramar/releases/tag/v1.4.0
 [1.3.0]: https://github.com/marcosramooss/AprendeAProgramar/releases/tag/v1.3.0
 [1.2.0]: https://github.com/marcosramooss/AprendeAProgramar/releases/tag/v1.2.0

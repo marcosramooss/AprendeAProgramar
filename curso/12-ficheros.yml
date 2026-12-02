@@ -364,6 +364,93 @@ lessons:
                 1-Mayoría Absoluta-Partido Único-9999999999
                 2-Oposición-Otros-1
 
+      - id: ficheros-estadisticas
+        title: Estadísticas de un texto
+        difficulty: facil
+        statement: |
+          Lee el fichero `texto.txt` línea a línea y muestra cuántas líneas y palabras tiene y cuál es la
+          línea más larga (su número, empezando por 1):
+
+          ```text
+          Líneas: 3
+          Palabras: 14
+          Línea más larga: 2
+          ```
+
+          Las palabras están separadas por un espacio. Las líneas vacías no tienen palabras.
+        files:
+          texto.txt: |
+            Java es un lenguaje
+            orientado a objetos muy usado en empresas
+            y en clase
+        starterCode: |
+          package Ficheros;
+
+          import java.io.*;
+
+          public class Estadisticas {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader fichero = new BufferedReader(new FileReader("texto.txt"));
+
+                  fichero.close();
+              }
+          }
+        solution: |
+          package Ficheros;
+
+          import java.io.*;
+
+          public class Estadisticas {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader fichero = new BufferedReader(new FileReader("texto.txt"));
+                  int lineas = 0;
+                  int palabras = 0;
+                  int masLarga = 0;
+                  int longitudMax = -1;
+
+                  String linea = fichero.readLine();
+                  while (linea != null) {
+                      lineas++;
+                      if (!linea.isBlank()) {
+                          palabras += linea.trim().split(" ").length;
+                      }
+                      if (linea.length() > longitudMax) {
+                          longitudMax = linea.length();
+                          masLarga = lineas;
+                      }
+                      linea = fichero.readLine();
+                  }
+                  fichero.close();
+
+                  System.out.println("Líneas: " + lineas);
+                  System.out.println("Palabras: " + palabras);
+                  System.out.println("Línea más larga: " + masLarga);
+              }
+          }
+        hints:
+          - "`readLine()` devuelve `null` cuando se acaba el fichero."
+          - "`linea.split(\" \").length` dice cuántas palabras tiene la línea."
+        tests:
+          - name: Texto de ejemplo
+            expected: |
+              Líneas: 3
+              Palabras: 14
+              Línea más larga: 2
+          - name: Con una línea vacía
+            files:
+              texto.txt: |
+                uno dos
+
+                tres cuatro cinco
+            expected: |
+              Líneas: 3
+              Palabras: 5
+              Línea más larga: 3
+            hidden: true
+
+
   - id: ficheros-escritura
     title: "Escribir ficheros de texto"
     summary: "FileWriter, PrintWriter y la diferencia entre sobrescribir y añadir."
@@ -551,6 +638,81 @@ lessons:
               Rosa (Langostas): 334833.48 €
               Langostas: 334833.48 €
             hidden: true
+
+      - id: ficheros-mayusculas
+        title: Copia en mayúsculas
+        difficulty: media
+        statement: |
+          Lee `entrada.txt` y escribe `salida.txt` con cada línea **numerada y en mayúsculas**
+          (`1: HOLA MUNDO`). Cierra el fichero de salida y después vuelve a abrirlo para mostrar por pantalla
+          su contenido, y al final `Líneas copiadas: N`.
+        files:
+          entrada.txt: |
+            hola mundo
+            aprendo ficheros
+            en java
+        starterCode: |
+          package Ficheros;
+
+          import java.io.*;
+
+          public class Mayusculas {
+
+              public static void main(String[] args) throws IOException {
+
+              }
+          }
+        solution: |
+          package Ficheros;
+
+          import java.io.*;
+
+          public class Mayusculas {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader entrada = new BufferedReader(new FileReader("entrada.txt"));
+                  PrintWriter salida = new PrintWriter(new FileWriter("salida.txt"));
+                  int numero = 0;
+                  String linea = entrada.readLine();
+                  while (linea != null) {
+                      numero++;
+                      salida.println(numero + ": " + linea.toUpperCase());
+                      linea = entrada.readLine();
+                  }
+                  entrada.close();
+                  salida.close();
+
+                  BufferedReader copia = new BufferedReader(new FileReader("salida.txt"));
+                  linea = copia.readLine();
+                  while (linea != null) {
+                      System.out.println(linea);
+                      linea = copia.readLine();
+                  }
+                  copia.close();
+                  System.out.println("Líneas copiadas: " + numero);
+              }
+          }
+        hints:
+          - "Para escribir: `PrintWriter salida = new PrintWriter(new FileWriter(\"salida.txt\"));`"
+          - Si no cierras el `PrintWriter`, lo escrito puede no llegar al fichero.
+        tests:
+          - name: Tres líneas
+            expected: |
+              1: HOLA MUNDO
+              2: APRENDO FICHEROS
+              3: EN JAVA
+              Líneas copiadas: 3
+            match: exact
+          - name: Una línea
+            files:
+              entrada.txt: |
+                fin
+            expected: |
+              1: FIN
+              Líneas copiadas: 1
+            match: exact
+            hidden: true
+
 
   - id: ficheros-binarios
     title: "Ficheros binarios y objetos"

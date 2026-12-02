@@ -182,6 +182,110 @@ lessons:
               Marcos: 2300.0 €
             match: exact
 
+      - id: herencia-3
+        title: Empleados y jefes
+        difficulty: media
+        statement: |
+          Completa las clases:
+
+          - `Empleado` con `nombre` y `sueldoBase` (`protected`), constructor, `double calcularSueldo()` que
+            devuelve el sueldo base y `toString()` que devuelve `Ana cobra 1500.0 €`.
+          - `Jefe` **hereda** de `Empleado` y añade `plus` (`double`). Su constructor llama a `super(...)` y
+            `calcularSueldo()` devuelve el sueldo base más el plus.
+
+          El `main` ya está escrito: no lo modifiques.
+        starterCode: |
+          package Herencia;
+
+          public class Ejercicio3 {
+
+              public static void main(String[] args) {
+                  Empleado ana = new Empleado("Ana", 1500);
+                  Jefe luis = new Jefe("Luis", 2000, 600);
+                  System.out.println(ana);
+                  System.out.println(luis);
+                  System.out.println("Total nóminas: " + (ana.calcularSueldo() + luis.calcularSueldo()) + " €");
+              }
+          }
+
+          class Empleado {
+              protected String nombre;
+              protected double sueldoBase;
+
+              public Empleado(String nombre, double sueldoBase) {
+
+              }
+
+              public double calcularSueldo() {
+                  return 0;
+              }
+          }
+
+          class Jefe extends Empleado {
+              private double plus;
+
+              public Jefe(String nombre, double sueldoBase, double plus) {
+                  super(nombre, sueldoBase);
+              }
+          }
+        solution: |
+          package Herencia;
+
+          public class Ejercicio3 {
+
+              public static void main(String[] args) {
+                  Empleado ana = new Empleado("Ana", 1500);
+                  Jefe luis = new Jefe("Luis", 2000, 600);
+                  System.out.println(ana);
+                  System.out.println(luis);
+                  System.out.println("Total nóminas: " + (ana.calcularSueldo() + luis.calcularSueldo()) + " €");
+              }
+          }
+
+          class Empleado {
+              protected String nombre;
+              protected double sueldoBase;
+
+              public Empleado(String nombre, double sueldoBase) {
+                  this.nombre = nombre;
+                  this.sueldoBase = sueldoBase;
+              }
+
+              public double calcularSueldo() {
+                  return sueldoBase;
+              }
+
+              @Override
+              public String toString() {
+                  return nombre + " cobra " + calcularSueldo() + " €";
+              }
+          }
+
+          class Jefe extends Empleado {
+              private double plus;
+
+              public Jefe(String nombre, double sueldoBase, double plus) {
+                  super(nombre, sueldoBase);
+                  this.plus = plus;
+              }
+
+              @Override
+              public double calcularSueldo() {
+                  return sueldoBase + plus;
+              }
+          }
+        hints:
+          - "Si `toString()` usa `calcularSueldo()`, al imprimir un `Jefe` se usará su versión: eso es polimorfismo."
+          - "`Jefe` no necesita su propio `toString()`: hereda el de `Empleado`."
+        tests:
+          - name: Ejecución del main
+            expected: |
+              Ana cobra 1500.0 €
+              Luis cobra 2600.0 €
+              Total nóminas: 4100.0 €
+            match: exact
+
+
   - id: polimorfismo-abstractas
     title: Polimorfismo y clases abstractas
     summary: Una referencia del padre, muchos comportamientos distintos.
@@ -565,6 +669,116 @@ lessons:
           - name: Total
             expected: "Total a pagar: 2531.00 €"
             match: exact
+
+      - id: interfaces-2
+        title: Nóminas con interfaz
+        difficulty: media
+        statement: |
+          Crea la interfaz `Pagable` con el método `double calcularPago()` y dos clases que la implementan:
+
+          - `Freelance(nombre, horas, precioHora)`: cobra horas × precio por hora.
+          - `Asalariado(nombre, sueldoMensual)`: cobra su sueldo mensual.
+
+          Las dos tienen `getNombre()`. El `main` ya está escrito: recorre un array de `Pagable` y no
+          necesita saber de qué clase es cada uno.
+        starterCode: |
+          package Interfaces;
+
+          public class Ejercicio2 {
+
+              public static void main(String[] args) {
+                  Pagable[] personal = {
+                      new Freelance("Marta", 20, 35),
+                      new Asalariado("Jorge", 1800),
+                      new Freelance("Iván", 10, 50)
+                  };
+                  double total = 0;
+                  for (Pagable p : personal) {
+                      System.out.println(p.getNombre() + ": " + p.calcularPago() + " €");
+                      total += p.calcularPago();
+                  }
+                  System.out.println("Total a pagar: " + total + " €");
+              }
+          }
+        solution: |
+          package Interfaces;
+
+          public class Ejercicio2 {
+
+              public static void main(String[] args) {
+                  Pagable[] personal = {
+                      new Freelance("Marta", 20, 35),
+                      new Asalariado("Jorge", 1800),
+                      new Freelance("Iván", 10, 50)
+                  };
+                  double total = 0;
+                  for (Pagable p : personal) {
+                      System.out.println(p.getNombre() + ": " + p.calcularPago() + " €");
+                      total += p.calcularPago();
+                  }
+                  System.out.println("Total a pagar: " + total + " €");
+              }
+          }
+
+          interface Pagable {
+              double calcularPago();
+
+              String getNombre();
+          }
+
+          class Freelance implements Pagable {
+              private String nombre;
+              private int horas;
+              private double precioHora;
+
+              public Freelance(String nombre, int horas, double precioHora) {
+                  this.nombre = nombre;
+                  this.horas = horas;
+                  this.precioHora = precioHora;
+              }
+
+              @Override
+              public double calcularPago() {
+                  return horas * precioHora;
+              }
+
+              @Override
+              public String getNombre() {
+                  return nombre;
+              }
+          }
+
+          class Asalariado implements Pagable {
+              private String nombre;
+              private double sueldoMensual;
+
+              public Asalariado(String nombre, double sueldoMensual) {
+                  this.nombre = nombre;
+                  this.sueldoMensual = sueldoMensual;
+              }
+
+              @Override
+              public double calcularPago() {
+                  return sueldoMensual;
+              }
+
+              @Override
+              public String getNombre() {
+                  return nombre;
+              }
+          }
+        hints:
+          - El `main` llama a `p.getNombre()` sobre un `Pagable`, así que la interfaz también debe declararlo.
+          - Una clase que implementa una interfaz tiene que escribir todos sus métodos.
+        tests:
+          - name: Ejecución del main
+            expected: |
+              Marta: 700.0 €
+              Jorge: 1800.0 €
+              Iván: 500.0 €
+              Total a pagar: 3000.0 €
+            match: exact
+
 
   - id: practica-herencia-clase
     title: "Práctica de clase: concesionario"

@@ -1,7 +1,7 @@
 {
   "name": "aprendeaprogramar-web",
   "private": true,
-  "version": "1.4.0",
+  "version": "1.5.0",
   "description": "Web de AprendeAProgramar: aprende Java desde cero con ejercicios corregidos automáticamente.",
   "author": "Marcos Ramos (https://github.com/marcosramooss)",
   "license": "MIT",
@@ -11,7 +11,9 @@
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "typecheck": "tsc -b"
+    "typecheck": "tsc -b",
+    "test:coverage": "vitest run --coverage",
+    "lint": "oxlint src"
   },
   "dependencies": {
     "@codemirror/autocomplete": "^6.20.4",
@@ -39,6 +41,8 @@
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.0",
+    "@vitest/coverage-v8": "^5.1.2",
+    "oxlint": "^1.96.0",
     "typescript": "^7.0.2",
     "vite": "^8.4.0",
     "vitest": "^5.1.2"

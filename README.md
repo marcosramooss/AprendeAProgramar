@@ -7,7 +7,7 @@
 ### Aprende Java escribiendo Java.
 
 Plataforma web para aprender a programar en **Java desde cero**: teoría clara, apuntes, tests
-y **117 ejercicios corregidos automáticamente** sobre una **JVM real**.
+y **129 ejercicios corregidos automáticamente** sobre una **JVM real**.
 
 [![CI](https://github.com/marcosramooss/AprendeAProgramar/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/marcosramooss/AprendeAProgramar/actions/workflows/ci.yml)
 ![Java 21](https://img.shields.io/badge/Java-21-ED8B00?logo=openjdk&logoColor=white)
@@ -56,7 +56,7 @@ corrige contra pruebas visibles y ocultas. No es una simulación: es Java de ver
 
 | | |
 |---|---|
-| 📚 **Temario completo** | 15 módulos · 59 lecciones · 117 ejercicios: de los primeros pasos a POO, colecciones, **ficheros** y teoría de bases de datos y JavaFX, con un módulo de **repaso para el examen**. |
+| 📚 **Temario completo** | 15 módulos · 59 lecciones · 129 ejercicios: de los primeros pasos a POO, colecciones, **ficheros** y teoría de bases de datos y JavaFX, con un módulo de **repaso para el examen**. |
 | 🎓 **Ejercicios y exámenes de clase** | La relación de estructuras de control de la UT1, prácticas de arrays, colecciones, POO y herencia, y un módulo de **exámenes de práctica** del curso 2025/26. |
 | ⚙️ **Ejecución real** | El servidor compila con `javax.tools` y ejecuta en una JVM hija aislada. La entrada estándar llega **línea a línea**, como en la consola de Eclipse, así que varios `BufferedReader` o `Scanner` conviven sin problemas. |
 | 🧰 **Clase `Lecturas` incluida** | `Lecturas.leerEntero(...)`, `leerSiNo(...)`, `leerOpcion(...)`... funcionan sin copiarla: si tu programa la usa, se añade al compilar. |
@@ -66,6 +66,8 @@ corrige contra pruebas visibles y ocultas. No es una simulación: es Java de ver
 | ✅ **Corrección flexible** | Ignora los mensajes con los que se piden datos, las mayúsculas, las tildes y la coma/punto decimal. |
 | 🔍 **Qué falla, línea a línea** | Si una prueba falla, compara lo esperado con lo que muestra tu programa, resalta la diferencia y la explica («solo cambian mayúsculas», «sobra una línea», «aparece en otro orden»…). |
 | 👣 **Paso a paso** | Ejecuta el programa línea a línea con el depurador de Java: la línea resaltada en el editor, la pila de llamadas y las variables de cada método (arrays como casillas, matrices como tablas, listas, mapas y objetos), marcando las que cambian. |
+| ⚡ **Reto del día** | Cada día un ejercicio pendiente distinto, con XP extra si lo superas ese día. |
+| 📊 **Estadísticas** | Ejercicios por semana, avance por módulo, días de práctica y porcentaje resuelto a la primera. |
 | 📱 **Instalable y sin conexión** | Se instala como una app en el móvil o el ordenador, y la teoría y los apuntes se pueden leer sin Internet. |
 | 🌐 **Sin servidor** | La versión de GitHub Pages compila, ejecuta y corrige Java **en tu navegador** con CheerpJ: nunca se duerme y no necesita instalar nada. |
 | 🪜 **Ayuda por niveles** | Pistas → **esquema de la solución** (la estructura sin el código de cada paso, sin perder XP) → solución completa. |
@@ -193,6 +195,9 @@ docker compose up --build
 
 ## 🏗️ Arquitectura
 
+Detalle completo, con las decisiones de diseño y las alternativas descartadas, en
+[`docs/ARQUITECTURA.md`](docs/ARQUITECTURA.md).
+
 ```mermaid
 flowchart LR
     U["Navegador<br/>React 19 · CodeMirror 6"] -- "REST /api" --> S["Spring Boot 3.5<br/>Java 21"]
@@ -208,7 +213,7 @@ backend/      Spring Boot 3.5 · Java 21
   execution/    Compilación (javax.tools) y ejecución aislada en JVM hija
   grading/      Corrección por casos de prueba
   notes/        Resumen automático de las lecciones para el apartado de Apuntes
-  course/       Temario en YAML (src/main/resources/course/*.yml)
+  course/       Carga y validación del temario (los YAML están en /curso)
 frontend/     React 19 · TypeScript · Vite · CodeMirror 6 · TanStack Query · Zustand
 ```
 
@@ -264,20 +269,27 @@ npm install
 npm run dev
 ```
 
-### Tests
+### Tests y calidad
 
 ```bash
-cd backend && mvn test     # motor, corrección, API y validación de TODO el temario
-cd frontend && npm test    # niveles y rachas
+cd backend && mvn verify          # pruebas, cobertura (JaCoCo), estilo (Checkstyle) y errores probables (SpotBugs)
+cd frontend && npm run lint       # análisis estático (oxlint, incluye accesibilidad)
+cd frontend && npm run test:coverage
+scripts/validar-temario.sh        # solo el temario
+cd e2e && npx playwright test     # extremo a extremo, con la app arrancada (incluye auditoría de accesibilidad con axe)
 ```
 
 `CourseContentTest` compila y ejecuta **la solución oficial de cada ejercicio contra todas sus
 pruebas** y comprueba que el código inicial no aprueba por sí solo: si un ejercicio tiene un error
-en sus pruebas, el build falla. La integración continua ejecuta ambos conjuntos en cada push.
+en sus pruebas, el build falla.
+
+La integración continua lo ejecuta todo en cada push y exige un mínimo de cobertura: **75 %** de
+líneas en el backend (ahora mismo, más del 80 %) y **85 %** en la lógica de la web (más del 90 %).
+Las páginas principales se auditan con **axe** para cumplir WCAG 2.1 AA en tema claro y oscuro.
 
 ### Añadir contenido
 
-Cada módulo es un fichero YAML en `backend/src/main/resources/course/` (se ordenan por nombre):
+Cada módulo es un fichero YAML en [`curso/`](curso/) (se ordenan por nombre; guía completa en [`curso/README.md`](curso/README.md)):
 
 ```yaml
 id: metodos

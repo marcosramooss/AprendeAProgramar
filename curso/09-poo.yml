@@ -192,6 +192,103 @@ lessons:
               Perímetro: 9.0
             hidden: true
 
+      - id: poo-4
+        title: Rectángulos
+        difficulty: facil
+        statement: |
+          Completa la clase `Rectangulo` con los atributos `base` y `altura` (`double`), un constructor que
+          los reciba y los métodos `area()`, `perimetro()` y `esCuadrado()`.
+
+          En el `main`, pide la base y la altura, crea el rectángulo y muestra:
+
+          ```text
+          Área: 20.0
+          Perímetro: 18.0
+          Es un cuadrado: no
+          ```
+        starterCode: |
+          package POO;
+
+          import java.io.*;
+
+          public class Ejercicio4 {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+
+              }
+          }
+
+          class Rectangulo {
+              private double base;
+              private double altura;
+
+          }
+        solution: |
+          package POO;
+
+          import java.io.*;
+
+          public class Ejercicio4 {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+                  System.out.print("Introduce la base: ");
+                  double base = Double.parseDouble(leer.readLine());
+                  System.out.print("Introduce la altura: ");
+                  double altura = Double.parseDouble(leer.readLine());
+
+                  Rectangulo r = new Rectangulo(base, altura);
+                  System.out.println("Área: " + r.area());
+                  System.out.println("Perímetro: " + r.perimetro());
+                  if (r.esCuadrado()) {
+                      System.out.println("Es un cuadrado: sí");
+                  } else {
+                      System.out.println("Es un cuadrado: no");
+                  }
+              }
+          }
+
+          class Rectangulo {
+              private double base;
+              private double altura;
+
+              public Rectangulo(double base, double altura) {
+                  this.base = base;
+                  this.altura = altura;
+              }
+
+              public double area() {
+                  return base * altura;
+              }
+
+              public double perimetro() {
+                  return 2 * (base + altura);
+              }
+
+              public boolean esCuadrado() {
+                  return base == altura;
+              }
+          }
+        hints:
+          - En el constructor usa `this.base = base;` para distinguir el atributo del parámetro.
+          - "`esCuadrado()` devuelve un `boolean`: `return base == altura;`"
+        tests:
+          - name: Rectángulo 4 x 5
+            input: "4\n5\n"
+            expected: |
+              Área: 20.0
+              Perímetro: 18.0
+              Es un cuadrado: no
+          - name: Cuadrado
+            input: "3\n3\n"
+            expected: |
+              Área: 9.0
+              Perímetro: 12.0
+              Es un cuadrado: sí
+            hidden: true
+
+
   - id: encapsulacion
     title: Encapsulación, getters, setters y toString
     summary: private, validación en setters y representación de objetos como texto.
@@ -604,6 +701,93 @@ lessons:
               #1 Auriculares
               Total de productos: 1
             hidden: true
+
+      - id: poo-5
+        title: Matrícula de alumnos
+        difficulty: media
+        statement: |
+          La clase `Alumno` debe numerar automáticamente a cada alumno que se crea:
+
+          - Un atributo **estático** `total` que cuenta los alumnos creados.
+          - Atributos `numero` y `nombre`. En el constructor, `total` aumenta y `numero` toma su valor.
+          - Un método estático `getTotal()` y `toString()` que devuelva `Alumno 1: Ana`.
+
+          En el `main`, pide cuántos alumnos hay y sus nombres. Muestra cada alumno al crearlo y, al final,
+          `Total de alumnos: 3`.
+        starterCode: |
+          package POO;
+
+          import java.io.*;
+
+          public class Ejercicio5 {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+
+              }
+          }
+
+          class Alumno {
+
+          }
+        solution: |
+          package POO;
+
+          import java.io.*;
+
+          public class Ejercicio5 {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+                  System.out.print("¿Cuántos alumnos hay? ");
+                  int n = Integer.parseInt(leer.readLine());
+                  for (int i = 0; i < n; i++) {
+                      System.out.print("Nombre: ");
+                      Alumno a = new Alumno(leer.readLine());
+                      System.out.println(a);
+                  }
+                  System.out.println("Total de alumnos: " + Alumno.getTotal());
+              }
+          }
+
+          class Alumno {
+              private static int total = 0;
+              private int numero;
+              private String nombre;
+
+              public Alumno(String nombre) {
+                  total++;
+                  this.numero = total;
+                  this.nombre = nombre;
+              }
+
+              public static int getTotal() {
+                  return total;
+              }
+
+              @Override
+              public String toString() {
+                  return "Alumno " + numero + ": " + nombre;
+              }
+          }
+        hints:
+          - Un atributo `static` es compartido por todos los objetos de la clase; uno normal es de cada objeto.
+          - "Se llama con el nombre de la clase: `Alumno.getTotal()`."
+        tests:
+          - name: Tres alumnos
+            input: "3\nAna\nLuis\nEva\n"
+            expected: |
+              Alumno 1: Ana
+              Alumno 2: Luis
+              Alumno 3: Eva
+              Total de alumnos: 3
+          - name: Uno solo
+            input: "1\nPepe\n"
+            expected: |
+              Alumno 1: Pepe
+              Total de alumnos: 1
+            hidden: true
+
 
   - id: practica-poo-clase
     title: "Práctica de clase: facturas"

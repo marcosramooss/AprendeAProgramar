@@ -112,7 +112,8 @@ export function NotesPage() {
 
   return (
     <div className={clsx('notes', drawer && 'drawer-open')}>
-      <div className="notes-backdrop" onClick={() => setDrawer(false)} />
+      {/* Fondo para cerrar con el ratón o el dedo; con teclado se cierra con el botón del explorador. */}
+      <div className="notes-backdrop" role="presentation" onClick={() => setDrawer(false)} />
       <aside className="notes-sidebar" aria-label="Explorador de apuntes">
         <div className="explorer-head">
           <span>Explorador</span>

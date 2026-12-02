@@ -67,21 +67,23 @@ export function StepViewer({
   const go = (n: number) => onStep(Math.max(0, Math.min(total - 1, n)));
 
   return (
-    <div
-      className="step-viewer"
-      ref={rootRef}
-      tabIndex={-1}
-      onKeyDown={(e) => {
-        if (e.key === 'ArrowRight') {
-          e.preventDefault();
-          go(step + 1);
-        } else if (e.key === 'ArrowLeft') {
-          e.preventDefault();
-          go(step - 1);
-        }
-      }}
-    >
-      <div className="step-controls">
+    <section className="step-viewer" aria-label="Ejecución paso a paso">
+      <div
+        className="step-controls"
+        role="toolbar"
+        aria-label="Controles del paso a paso (flechas izquierda y derecha)"
+        ref={rootRef}
+        tabIndex={-1}
+        onKeyDown={(e) => {
+          if (e.key === 'ArrowRight') {
+            e.preventDefault();
+            go(step + 1);
+          } else if (e.key === 'ArrowLeft') {
+            e.preventDefault();
+            go(step - 1);
+          }
+        }}
+      >
         <div className="step-buttons">
           <button className="icon-btn" onClick={() => go(0)} disabled={step === 0} aria-label="Primer paso">
             <ChevronFirst size={16} />
@@ -171,7 +173,7 @@ export function StepViewer({
         Usa <kbd>←</kbd> y <kbd>→</kbd> para moverte. La línea resaltada en el editor es la que <em>va a</em>{' '}
         ejecutarse.
       </p>
-    </div>
+    </section>
   );
 }
 

@@ -227,8 +227,12 @@ public final class LessonSummarizer {
     private static String clipCode(List<String> lines) {
         int start = 0;
         int end = lines.size();
-        while (start < end && lines.get(start).isBlank()) start++;
-        while (end > start && lines.get(end - 1).isBlank()) end--;
+        while (start < end && lines.get(start).isBlank()) {
+            start++;
+        }
+        while (end > start && lines.get(end - 1).isBlank()) {
+            end--;
+        }
         List<String> body = lines.subList(start, end);
         if (body.size() <= MAX_CODE_LINES) {
             return String.join("\n", body);

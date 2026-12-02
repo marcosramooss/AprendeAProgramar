@@ -17,7 +17,7 @@ describe('parseImport', () => {
   });
 
   it('rechaza archivos que no son un progreso', () => {
-    expect(() => parseImport(null)).toThrow();
+    expect(() => parseImport(null)).toThrow(/progreso válido/);
     expect(() => parseImport({ hola: 1 })).toThrow(/AprendeAProgramar/);
   });
 });

@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
+import { DAILY_XP } from '../lib/daily';
 import { dayKey, LESSON_XP, QUIZ_XP } from '../lib/gamification';
 
 export interface QuizAnswer {
@@ -23,6 +24,13 @@ export interface ExamResult {
   score: number;
 }
 
+/** Reto del día: el ejercicio elegido para una fecha y si ya se superó. */
+export interface DailyChallenge {
+  date: string;
+  exerciseId: string;
+  done: boolean;
+}
+
 export interface SolvedInfo {
   at: string;
   attempts: number;
@@ -42,6 +50,9 @@ interface ProgressState {
   /** Último fallo de cada ejercicio sin resolver, para el repaso de errores. */
   failures: Record<string, FailureInfo>;
   exams: ExamResult[];
+  daily: DailyChallenge | null;
+  /** Retos del día superados en total. */
+  dailyCount: number;
 
   touch: () => void;
   setLastLesson: (lessonId: string) => void;
@@ -51,6 +62,9 @@ interface ProgressState {
   registerAttempt: (exerciseId: string) => void;
   registerFailure: (exerciseId: string, reason: string) => void;
   saveExam: (result: ExamResult) => void;
+  setDaily: (date: string, exerciseId: string) => void;
+  /** Si el ejercicio es el reto de hoy y aún no se había superado, suma el extra y lo devuelve. */
+  completeDaily: (exerciseId: string) => number;
   importData: (data: unknown) => void;
   markSolved: (exerciseId: string, xp: number) => number;
   markSolutionViewed: (exerciseId: string) => void;
@@ -70,6 +84,8 @@ const initial = {
   lastLessonId: undefined,
   failures: {},
   exams: [] as ExamResult[],
+  daily: null as DailyChallenge | null,
+  dailyCount: 0,
 };
 
 /** Campos que se guardan al exportar el progreso. */
@@ -151,6 +167,16 @@ export const useProgress = create<ProgressState>()(
 
       registerFailure: (exerciseId, reason) =>
         set((s) => ({ failures: { ...s.failures, [exerciseId]: { at: new Date().toISOString(), reason } } })),
+
+      setDaily: (date, exerciseId) => set({ daily: { date, exerciseId, done: false } }),
+
+      completeDaily: (exerciseId) => {
+        const s = get();
+        const d = s.daily;
+        if (!d || d.done || d.exerciseId !== exerciseId || d.date !== dayKey()) return 0;
+        set({ xp: s.xp + DAILY_XP, daily: { ...d, done: true }, dailyCount: s.dailyCount + 1 });
+        return DAILY_XP;
+      },
 
       saveExam: (result) => set((s) => ({ exams: [...s.exams, result].slice(-50) })),
 

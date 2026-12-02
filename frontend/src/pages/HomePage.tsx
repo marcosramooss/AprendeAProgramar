@@ -1,6 +1,7 @@
 import { ArrowRight, BookOpen, CheckCircle2, Clock, Flame, GraduationCap, ListChecks, Sparkles, Target, Trophy } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useCourse } from '../api/queries';
+import { DailyChallenge } from '../components/DailyChallenge';
 import { ModuleIcon } from '../components/ModuleIcon';
 import { ProgressRing } from '../components/ProgressRing';
 import { courseProgress, moduleProgress, nextLesson } from '../lib/courseProgress';
@@ -91,7 +92,14 @@ export function HomePage() {
                   <GraduationCap size={14} /> Nivel {level.level}
                 </span>
                 <strong className="level-title">{levelTitle(level.level)}</strong>
-                <div className="progress-bar" aria-label="Progreso hacia el siguiente nivel">
+                <div
+                  className="progress-bar"
+                  role="progressbar"
+                  aria-label="Progreso hacia el siguiente nivel"
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-valuenow={Math.round(level.progress * 100)}
+                >
                   <div style={{ width: `${level.progress * 100}%` }} />
                 </div>
                 <span className="muted small">
@@ -125,6 +133,8 @@ export function HomePage() {
             )}
           </div>
         </section>
+
+        <DailyChallenge course={course} />
 
         <section className="section">
           <div className="section-head">

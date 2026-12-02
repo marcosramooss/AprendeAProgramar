@@ -491,7 +491,7 @@
 }
 
 .sb-item.accent {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .sb-spacer {

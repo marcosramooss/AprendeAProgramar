@@ -41,7 +41,7 @@ test('resolver un ejercicio: comparación de la salida, esquema y corrección', 
 
   // La página de progreso lo cuenta como resuelto.
   await page.goto('/progreso');
-  await expect(page.getByRole('heading', { name: 'Repaso y copia de seguridad' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Tu progreso' })).toBeVisible();
   await expect(page.getByText(/1 ejercicios resueltos/)).toBeVisible();
 });
 
@@ -124,4 +124,18 @@ test('app instalable: se puede leer una lección sin conexión', async ({ page, 
   await expect(page.locator('.offline-banner')).toBeVisible();
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   await context.setOffline(false);
+});
+
+test('reto del día y estadísticas', async ({ page }) => {
+  await page.goto('/');
+  const reto = page.locator('.daily-card');
+  await expect(reto).toContainText('Reto del día');
+  await reto.getByRole('link', { name: 'Aceptar el reto' }).click();
+  await expect(page).toHaveURL(/\/leccion\/.+\?ej=/);
+
+  await page.goto('/progreso');
+  await expect(page.getByRole('heading', { name: 'Estadísticas' })).toBeVisible();
+  await expect(page.locator('.bar-col')).toHaveCount(8);
+  await expect(page.locator('.module-bars li').first()).toBeVisible();
+  await expect(page.locator('.heatmap-col')).toHaveCount(12);
 });

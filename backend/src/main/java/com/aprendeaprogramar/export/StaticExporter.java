@@ -6,6 +6,7 @@ import java.nio.file.Path;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 import com.aprendeaprogramar.course.CourseRepository;
 import com.aprendeaprogramar.course.CourseService;
@@ -64,6 +65,12 @@ public class StaticExporter implements ApplicationRunner {
     @Override
     public void run(ApplicationArguments args) throws IOException {
         Path dir = Path.of(context.getEnvironment().getRequiredProperty("aap.export.dir")).toAbsolutePath();
+        exportTo(dir);
+        System.exit(SpringApplication.exit(context, () -> 0));
+    }
+
+    /** Escribe el temario en {@code dir}/api. Devuelve cuántos ejercicios se exportaron. */
+    public int exportTo(Path dir) throws IOException {
         Path api = dir.resolve("api");
         write(api.resolve("course.json"), courses.overview());
         write(api.resolve("notes.json"), notes.notes());
@@ -87,11 +94,11 @@ public class StaticExporter implements ApplicationRunner {
             exercises++;
         }
         log.info("Temario exportado en {}: {} lecciones y {} ejercicios", dir, lessons, exercises);
-        System.exit(SpringApplication.exit(context, () -> 0));
+        return exercises;
     }
 
     private void write(Path file, Object value) throws IOException {
-        Files.createDirectories(file.getParent());
+        Files.createDirectories(Objects.requireNonNull(file.getParent()));
         mapper.writeValue(file.toFile(), value);
     }
 }

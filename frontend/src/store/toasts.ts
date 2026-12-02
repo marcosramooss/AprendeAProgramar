@@ -22,7 +22,7 @@ export const useToasts = create<ToastState>((set, get) => ({
   push: (toast) => {
     const id = ++counter;
     set({ toasts: [...get().toasts, { ...toast, id }].slice(-3) });
-    window.setTimeout(() => get().dismiss(id), toast.duration ?? 3800);
+    setTimeout(() => get().dismiss(id), toast.duration ?? 3800);
   },
   dismiss: (id) => set({ toasts: get().toasts.filter((t) => t.id !== id) }),
 }));

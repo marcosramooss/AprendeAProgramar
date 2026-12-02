@@ -298,6 +298,89 @@ lessons:
               Invertido: [3, 0, 7, -2, 9]
             hidden: true
 
+      - id: arrays-4
+        title: Temperaturas de la semana
+        difficulty: facil
+        statement: |
+          Lee las temperaturas de los 7 días de la semana (una por línea) y guárdalas en un array `double[]`.
+          Después muestra:
+
+          ```text
+          Media: 21.3
+          Máxima: 25.0 (día 3)
+          Días por encima de la media: 3
+          ```
+
+          La media con un decimal: `String.format("%.1f", media)`. Los días se numeran del 1 al 7.
+        starterCode: |
+          package Arrays;
+
+          import java.io.*;
+
+          public class Ejercicio4 {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+                  double[] temperaturas = new double[7];
+
+              }
+          }
+        solution: |
+          package Arrays;
+
+          import java.io.*;
+
+          public class Ejercicio4 {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+                  double[] temperaturas = new double[7];
+                  double suma = 0;
+                  for (int i = 0; i < temperaturas.length; i++) {
+                      System.out.print("Temperatura del día " + (i + 1) + ": ");
+                      temperaturas[i] = Double.parseDouble(leer.readLine());
+                      suma += temperaturas[i];
+                  }
+                  double media = suma / temperaturas.length;
+
+                  int diaMaxima = 0;
+                  for (int i = 1; i < temperaturas.length; i++) {
+                      if (temperaturas[i] > temperaturas[diaMaxima]) {
+                          diaMaxima = i;
+                      }
+                  }
+
+                  int porEncima = 0;
+                  for (double t : temperaturas) {
+                      if (t > media) {
+                          porEncima++;
+                      }
+                  }
+
+                  System.out.println("Media: " + String.format("%.1f", media));
+                  System.out.println("Máxima: " + temperaturas[diaMaxima] + " (día " + (diaMaxima + 1) + ")");
+                  System.out.println("Días por encima de la media: " + porEncima);
+              }
+          }
+        hints:
+          - Calcula la suma mientras lees; la media la necesitas antes de contar los días que la superan.
+          - Para la máxima guarda la **posición**, no solo el valor, así sabes qué día fue.
+        tests:
+          - name: Semana normal
+            input: "20\n22\n25\n19\n18\n24\n21\n"
+            expected: |
+              Media: 21.3
+              Máxima: 25.0 (día 3)
+              Días por encima de la media: 3
+          - name: Máxima el último día
+            input: "10\n10\n10\n10\n10\n10\n17\n"
+            expected: |
+              Media: 11.0
+              Máxima: 17.0 (día 7)
+              Días por encima de la media: 1
+            hidden: true
+
+
   - id: foreach-arrays-clase
     title: for-each, copias y la clase Arrays
     summary: Recorrido abreviado, copia por referencia, clone, sort y copyOf.
@@ -762,6 +845,93 @@ lessons:
               2 5
               3 6
             match: exact
+
+      - id: matrices-3
+        title: Sumas de filas y columnas
+        difficulty: media
+        statement: |
+          Lee el número de filas y de columnas de una matriz de enteros y después sus valores, uno por
+          línea, fila a fila. Muestra cada fila con su suma y después la suma de cada columna:
+
+          ```text
+          Fila 1: 1 2 3 -> 6
+          Fila 2: 4 5 6 -> 15
+          Columna 1: 5
+          Columna 2: 7
+          Columna 3: 9
+          ```
+        starterCode: |
+          package Matrices;
+
+          import java.io.*;
+
+          public class Ejercicio3 {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+
+              }
+          }
+        solution: |
+          package Matrices;
+
+          import java.io.*;
+
+          public class Ejercicio3 {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+                  System.out.print("Número de filas: ");
+                  int filas = Integer.parseInt(leer.readLine());
+                  System.out.print("Número de columnas: ");
+                  int columnas = Integer.parseInt(leer.readLine());
+                  int[][] matriz = new int[filas][columnas];
+                  for (int i = 0; i < filas; i++) {
+                      for (int j = 0; j < columnas; j++) {
+                          System.out.print("Valor [" + i + "][" + j + "]: ");
+                          matriz[i][j] = Integer.parseInt(leer.readLine());
+                      }
+                  }
+
+                  for (int i = 0; i < filas; i++) {
+                      int suma = 0;
+                      String linea = "Fila " + (i + 1) + ":";
+                      for (int j = 0; j < columnas; j++) {
+                          linea += " " + matriz[i][j];
+                          suma += matriz[i][j];
+                      }
+                      System.out.println(linea + " -> " + suma);
+                  }
+                  for (int j = 0; j < columnas; j++) {
+                      int suma = 0;
+                      for (int i = 0; i < filas; i++) {
+                          suma += matriz[i][j];
+                      }
+                      System.out.println("Columna " + (j + 1) + ": " + suma);
+                  }
+              }
+          }
+        hints:
+          - Para sumar una fila, el bucle de fuera recorre las filas (`i`) y el de dentro las columnas (`j`).
+          - "Para sumar una columna, al revés: el de fuera recorre las columnas y el de dentro las filas."
+        tests:
+          - name: Matriz 2x3
+            input: "2\n3\n1\n2\n3\n4\n5\n6\n"
+            expected: |
+              Fila 1: 1 2 3 -> 6
+              Fila 2: 4 5 6 -> 15
+              Columna 1: 5
+              Columna 2: 7
+              Columna 3: 9
+          - name: Matriz 3x1
+            input: "3\n1\n4\n-2\n7\n"
+            expected: |
+              Fila 1: 4 -> 4
+              Fila 2: -2 -> -2
+              Fila 3: 7 -> 7
+              Columna 1: 9
+            hidden: true
+
 
   - id: practica-arrays-clase
     title: "Práctica de clase: el cine"

@@ -175,6 +175,94 @@ lessons:
             expected: "Tu lista (0 productos):"
             hidden: true
 
+      - id: arraylist-2
+        title: Notas y aprobados
+        difficulty: media
+        statement: |
+          Lee notas (`double`, una por línea) hasta que se introduzca `-1` y guárdalas en un
+          `ArrayList<Double>`. Después muestra cuántas hay, la media con un decimal y la lista de aprobados
+          (nota mayor o igual que 5), en el orden en que se introdujeron:
+
+          ```text
+          Notas: 4
+          Media: 5.9
+          Aprobados: [7.0, 8.5, 5.0]
+          ```
+
+          Si no hay notas, muestra solo `No hay notas`.
+        starterCode: |
+          package Colecciones;
+
+          import java.io.*;
+          import java.util.ArrayList;
+
+          public class Ejercicio3 {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+                  ArrayList<Double> notas = new ArrayList<>();
+
+              }
+          }
+        solution: |
+          package Colecciones;
+
+          import java.io.*;
+          import java.util.ArrayList;
+
+          public class Ejercicio3 {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+                  ArrayList<Double> notas = new ArrayList<>();
+
+                  System.out.print("Introduce una nota (-1 para terminar): ");
+                  double nota = Double.parseDouble(leer.readLine());
+                  while (nota != -1) {
+                      notas.add(nota);
+                      System.out.print("Introduce una nota (-1 para terminar): ");
+                      nota = Double.parseDouble(leer.readLine());
+                  }
+
+                  if (notas.isEmpty()) {
+                      System.out.println("No hay notas");
+                  } else {
+                      double suma = 0;
+                      ArrayList<Double> aprobados = new ArrayList<>();
+                      for (double n : notas) {
+                          suma += n;
+                          if (n >= 5) {
+                              aprobados.add(n);
+                          }
+                      }
+                      System.out.println("Notas: " + notas.size());
+                      System.out.println("Media: " + String.format("%.1f", suma / notas.size()));
+                      System.out.println("Aprobados: " + aprobados);
+                  }
+              }
+          }
+        hints:
+          - Lee la primera nota antes del bucle y la siguiente al final de cada vuelta.
+          - Puedes imprimir un `ArrayList` directamente; muestra los elementos entre corchetes.
+        tests:
+          - name: Cuatro notas
+            input: "7\n3.2\n8.5\n5\n-1\n"
+            expected: |
+              Notas: 4
+              Media: 5.9
+              Aprobados: [7.0, 8.5, 5.0]
+          - name: Sin notas
+            input: "-1\n"
+            expected: "No hay notas"
+            hidden: true
+          - name: Todos suspensos
+            input: "2\n4.5\n-1\n"
+            expected: |
+              Notas: 2
+              Aprobados: []
+            hidden: true
+
+
   - id: hashmap
     title: HashMap
     summary: Asocia claves con valores para buscar al instante.
@@ -324,6 +412,80 @@ lessons:
               daw: 1
               java: 3
             hidden: true
+
+      - id: hashmap-2
+        title: Contar palabras
+        difficulty: media
+        statement: |
+          Lee una frase y cuenta cuántas veces aparece cada palabra, sin distinguir mayúsculas. Guarda el
+          recuento en un `TreeMap<String, Integer>` (así salen en orden alfabético) y muestra:
+
+          ```text
+          hola: 2
+          mundo: 1
+          que: 1
+          ```
+
+          Las palabras están separadas por espacios: usa `frase.split(" ")`.
+        starterCode: |
+          package Colecciones;
+
+          import java.io.*;
+          import java.util.TreeMap;
+
+          public class Ejercicio4 {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+                  TreeMap<String, Integer> recuento = new TreeMap<>();
+
+              }
+          }
+        solution: |
+          package Colecciones;
+
+          import java.io.*;
+          import java.util.TreeMap;
+
+          public class Ejercicio4 {
+
+              public static void main(String[] args) throws IOException {
+                  BufferedReader leer = new BufferedReader(new InputStreamReader(System.in));
+                  TreeMap<String, Integer> recuento = new TreeMap<>();
+
+                  System.out.print("Escribe una frase: ");
+                  String frase = leer.readLine().toLowerCase();
+                  for (String palabra : frase.split(" ")) {
+                      if (palabra.isEmpty()) {
+                          continue;
+                      }
+                      if (recuento.containsKey(palabra)) {
+                          recuento.put(palabra, recuento.get(palabra) + 1);
+                      } else {
+                          recuento.put(palabra, 1);
+                      }
+                  }
+                  for (String palabra : recuento.keySet()) {
+                      System.out.println(palabra + ": " + recuento.get(palabra));
+                  }
+              }
+          }
+        hints:
+          - Si la palabra ya está en el mapa, súmale 1; si no, guárdala con un 1.
+          - "Para recorrer el mapa: `for (String palabra : recuento.keySet())`."
+        tests:
+          - name: Frase con repetidas
+            input: "Hola que tal hola mundo\n"
+            expected: |
+              hola: 2
+              mundo: 1
+              que: 1
+              tal: 1
+          - name: Todas iguales
+            input: "si SI Si\n"
+            expected: "si: 3"
+            hidden: true
+
 
   - id: practica-colecciones-clase
     title: "Práctica de clase: listas y mapas"

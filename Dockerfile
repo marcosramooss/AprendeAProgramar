@@ -14,6 +14,7 @@ WORKDIR /api
 COPY backend/pom.xml ./
 RUN mvn -q -B dependency:go-offline
 COPY backend/src ./src
+COPY curso /curso
 COPY --from=web /web/dist ./src/main/resources/static
 RUN mvn -q -B package -DskipTests
 

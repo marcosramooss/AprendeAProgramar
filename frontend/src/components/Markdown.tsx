@@ -55,7 +55,8 @@ function CodeBlock({ node, children }: { node?: HastNode; children?: ReactNode }
           </button>
         </div>
       </div>
-      <pre>{children}</pre>
+      {/* Enfocable para poder desplazar con el teclado los bloques de código anchos. */}
+      <pre tabIndex={0}>{children}</pre>
     </div>
   );
 }
