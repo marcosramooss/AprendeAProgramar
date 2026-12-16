@@ -16,7 +16,12 @@ jobs:
           cache: maven
       - name: Tests, cobertura (JaCoCo), estilo (Checkstyle) y errores probables (SpotBugs)
         working-directory: backend
-        run: mvn -B verify
+        run: mvn -B verify 2>&1 | tee verify.log
+        shell: bash
+      - name: Mostrar los errores de Maven como anotaciones
+        if: failure()
+        working-directory: backend
+        run: grep -E '^\[ERROR\]' verify.log | grep -vE 'Help 1|Re-run Maven|full stack trace' | head -8 | cut -c1-600 | sed 's/^/::error::/'
       - name: Resumen de cobertura
         if: always()
         working-directory: backend
